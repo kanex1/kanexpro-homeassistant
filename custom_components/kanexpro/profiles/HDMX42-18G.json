@@ -1,0 +1,443 @@
+{
+ "model": "HDMX42-18G",
+ "version": "1.0.0",
+ "wire": {
+  "end": "\r",
+  "port": 23,
+  "quiet": 0.35,
+  "timeout": 1.5,
+  "telnet": true
+ },
+ "refuse": {
+  "re": "(\\b[eE][rR][rR][oO][rR]\\b|\\b[eE][rR][rR]\\b|[uU][nN][kK][nN][oO][wW][nN]|[iI][nN][vV][aA][lL][iI][dD]|[iI][lL][lL][eE][gG][aA][lL]|\\b[fF][aA][iI][lL]([eE][dD]|[uU][rR][eE])?\\b|[nN][oO][tT] [sS][uU][pP][pP][oO][rR][tT]|[uU][nN][sS][uU][pP][pP][oO][rR][tT][eE][dD]|[wW][rR][oO][nN][gG]|[oO][uU][tT] [oO][fF] [rR][aA][nN][gG][eE]|[cC][oO][mM][mM][aA][nN][dD] [nN][oO][tT] [fF][oO][uU][nN][dD])",
+  "names": [
+   null,
+   null
+  ],
+  "m": false,
+  "a0": false,
+  "a1": false
+ },
+ "inputs": [
+  "Input 1",
+  "Input 2",
+  "Input 3",
+  "Input 4"
+ ],
+ "outputs": [
+  "Output A",
+  "Output B"
+ ],
+ "ops": {
+  "route": {
+   "Cmd": "{out} {in}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 2,
+     "Words": [
+      "OUT",
+      "A",
+      "B"
+     ]
+    },
+    {
+     "Name": "in",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 4
+    }
+   ]
+  },
+  "power": {
+   "Cmd": "P{on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "1",
+     "Off": "0",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "in_hdcp": {
+   "Cmd": "HDCPIN {in} {x}",
+   "Args": [
+    {
+     "Name": "in",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 4
+    },
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 1
+    }
+   ]
+  },
+  "edid_mode": {
+   "Cmd": "EDIDMODE {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 1
+    }
+   ]
+  },
+  "edid_all": {
+   "Cmd": "EDIDALL {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 6
+    }
+   ]
+  },
+  "edid_in": {
+   "Cmd": "EDIDIN {in} {x}",
+   "Args": [
+    {
+     "Name": "in",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 4
+    },
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 6
+    }
+   ]
+  }
+ },
+ "ctls": [
+  {
+   "name": "route_out_all",
+   "label": "All outputs Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 0
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4"
+   ],
+   "lo": 1,
+   "idx": 0,
+   "group": "Route"
+  },
+  {
+   "name": "route_out1",
+   "label": "Output A Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 1
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4"
+   ],
+   "lo": 1,
+   "idx": 1,
+   "group": "Route"
+  },
+  {
+   "name": "route_out2",
+   "label": "Output B Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 2
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4"
+   ],
+   "lo": 1,
+   "idx": 2,
+   "group": "Route"
+  },
+  {
+   "name": "power_on",
+   "label": "Power On",
+   "kind": "trigger",
+   "op": "power",
+   "fixed": {
+    "on": true
+   },
+   "group": "Power"
+  },
+  {
+   "name": "power_standby",
+   "label": "Power Standby",
+   "kind": "trigger",
+   "op": "power",
+   "fixed": {
+    "on": false
+   },
+   "group": "Power"
+  },
+  {
+   "name": "in_hdcp_in1",
+   "label": "Input 1 HDCP mode",
+   "kind": "combo",
+   "op": "in_hdcp",
+   "fixed": {
+    "in": 1
+   },
+   "value": "x",
+   "choices": [
+    "Standard",
+    "Apple mode"
+   ],
+   "lo": 0,
+   "idx": 1,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_hdcp_in2",
+   "label": "Input 2 HDCP mode",
+   "kind": "combo",
+   "op": "in_hdcp",
+   "fixed": {
+    "in": 2
+   },
+   "value": "x",
+   "choices": [
+    "Standard",
+    "Apple mode"
+   ],
+   "lo": 0,
+   "idx": 2,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_hdcp_in3",
+   "label": "Input 3 HDCP mode",
+   "kind": "combo",
+   "op": "in_hdcp",
+   "fixed": {
+    "in": 3
+   },
+   "value": "x",
+   "choices": [
+    "Standard",
+    "Apple mode"
+   ],
+   "lo": 0,
+   "idx": 3,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_hdcp_in4",
+   "label": "Input 4 HDCP mode",
+   "kind": "combo",
+   "op": "in_hdcp",
+   "fixed": {
+    "in": 4
+   },
+   "value": "x",
+   "choices": [
+    "Standard",
+    "Apple mode"
+   ],
+   "lo": 0,
+   "idx": 4,
+   "group": "Inputs"
+  },
+  {
+   "name": "edid_mode",
+   "label": "EDID mode",
+   "kind": "combo",
+   "op": "edid_mode",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Each input its own (Appoint)",
+    "One for every input (All)"
+   ],
+   "lo": 0,
+   "group": "EDID"
+  },
+  {
+   "name": "edid_all",
+   "label": "EDID for all inputs (All mode)",
+   "kind": "combo",
+   "op": "edid_all",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Output A's screen (SINK A)",
+    "Output B's screen (SINK B)",
+    "720p",
+    "1080p",
+    "4K (4K_3G)",
+    "4K 4:2:0 (4K_Y420)",
+    "4K (4K_6G)"
+   ],
+   "lo": 0,
+   "group": "EDID"
+  },
+  {
+   "name": "edid_in_in1",
+   "label": "Input 1 EDID per input (Appoint mode)",
+   "kind": "combo",
+   "op": "edid_in",
+   "fixed": {
+    "in": 1
+   },
+   "value": "x",
+   "choices": [
+    "Output A's screen (SINK A)",
+    "Output B's screen (SINK B)",
+    "720p",
+    "1080p",
+    "4K (4K_3G)",
+    "4K 4:2:0 (4K_Y420)",
+    "4K (4K_6G)"
+   ],
+   "lo": 0,
+   "idx": 1,
+   "group": "EDID"
+  },
+  {
+   "name": "edid_in_in2",
+   "label": "Input 2 EDID per input (Appoint mode)",
+   "kind": "combo",
+   "op": "edid_in",
+   "fixed": {
+    "in": 2
+   },
+   "value": "x",
+   "choices": [
+    "Output A's screen (SINK A)",
+    "Output B's screen (SINK B)",
+    "720p",
+    "1080p",
+    "4K (4K_3G)",
+    "4K 4:2:0 (4K_Y420)",
+    "4K (4K_6G)"
+   ],
+   "lo": 0,
+   "idx": 2,
+   "group": "EDID"
+  },
+  {
+   "name": "edid_in_in3",
+   "label": "Input 3 EDID per input (Appoint mode)",
+   "kind": "combo",
+   "op": "edid_in",
+   "fixed": {
+    "in": 3
+   },
+   "value": "x",
+   "choices": [
+    "Output A's screen (SINK A)",
+    "Output B's screen (SINK B)",
+    "720p",
+    "1080p",
+    "4K (4K_3G)",
+    "4K 4:2:0 (4K_Y420)",
+    "4K (4K_6G)"
+   ],
+   "lo": 0,
+   "idx": 3,
+   "group": "EDID"
+  },
+  {
+   "name": "edid_in_in4",
+   "label": "Input 4 EDID per input (Appoint mode)",
+   "kind": "combo",
+   "op": "edid_in",
+   "fixed": {
+    "in": 4
+   },
+   "value": "x",
+   "choices": [
+    "Output A's screen (SINK A)",
+    "Output B's screen (SINK B)",
+    "720p",
+    "1080p",
+    "4K (4K_3G)",
+    "4K 4:2:0 (4K_Y420)",
+    "4K (4K_6G)"
+   ],
+   "lo": 0,
+   "idx": 4,
+   "group": "EDID"
+  },
+  {
+   "name": "version",
+   "label": "Firmware",
+   "kind": "text",
+   "key": "version",
+   "group": "Readings"
+  }
+ ],
+ "qs": [
+  {
+   "key": "version",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "([vV]?\\d+\\.[\\d.]*)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  }
+ ],
+ "asks": [
+  {
+   "cmd": "VER",
+   "keys": [
+    "version"
+   ],
+   "qs": [
+    {
+     "q": 1,
+     "n": 0
+    }
+   ]
+  }
+ ],
+ "events": [],
+ "zones": [
+  {
+   "name": "zone_out1",
+   "label": "Output A",
+   "source": "route_out1"
+  },
+  {
+   "name": "zone_out2",
+   "label": "Output B",
+   "source": "route_out2"
+  }
+ ]
+}

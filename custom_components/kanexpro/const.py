@@ -32,6 +32,7 @@ RARE_OPS = frozenset((
     "auto_power_timer", "osd_off", "osd_info", "button_red", "button_blue", "red", "blue", "backlight", "fan",
     "in_sensitivity", "in_stereo", "out_stereo", "eq_stereo", "in_eq_stereo", "delay", "in_delay", "auto_standby",
     "front_lock", "front_keys", "menu_lock", "ir", "standby_mode", "macro_stop", "trigger_off",
+    "route_signal", "route_av", "route_rs232", "route_usb",
 ))
 
 
@@ -48,6 +49,8 @@ def look(ctl, zone_parts=frozenset()):
         return "diagnostic", True
     if op in RARE_OPS:
         return "config", False
+    if op == "route" and (ctl.get("fixed") or {}).get("out") == 0 and not ctl.get("key"):
+        return "config", True
     if ctl["name"] in zone_parts or op not in EVERYDAY_OPS:
         return "config", True
     return None, True

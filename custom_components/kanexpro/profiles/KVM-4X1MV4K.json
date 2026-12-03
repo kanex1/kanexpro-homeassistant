@@ -1,6 +1,6 @@
 {
  "model": "KVM-4X1MV4K",
- "version": "1.0.9",
+ "version": "1.0.11",
  "wire": {
   "end": "!",
   "port": 8001,

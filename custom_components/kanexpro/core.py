@@ -9,12 +9,22 @@ from __future__ import annotations
 import json
 import os
 import re
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROFILES = os.path.join(HERE, "profiles")
 PROMPT_RE = re.compile(r"^[A-Z][A-Z0-9]*>")
 DEFAULT_ON = r"^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+
+
+NO_WALL = [re.compile(r"no\s+video\s+wall", re.I), re.compile(r"\bwall\b.*\bnot\s+exist", re.I),
+           re.compile(r"\bnot\s+(?:be\s+)?assign(?:ed)?\s+to\s+(?:a\s+|any\s+)?video\s*wall", re.I)]
+WALL_HAS = re.compile(r"^(?:DEC\s*\d+\s+H\s*\d+|C\s*\d+\s+R\s*\d+\b|Name\s*:\s*\S|Preset\s*\d+)", re.I)
+
+
+def no_wall(line: str) -> bool:
+    t = re.sub(r"^\s*[A-Z][A-Z0-9]*>\s*", "", line).strip()
+    return bool(t) and not re.match(r"^(GET|APPLY|SET)\s+WALL\b", t, re.I) and any(r.search(t) for r in NO_WALL)
 
 
 def models() -> List[str]:
@@ -138,6 +148,8 @@ class Box:
         self.events = [dict(e, pat=Pattern(e["re"])) for e in profile.get("events", [])]
         self.state: Dict[str, Any] = {}
         self.ctl_seen: Optional[Dict[str, Any]] = None
+        self.walls: Dict[int, bool] = {}
+        self.walls_at: Optional[float] = None
         self.ebuf = ""
         self.listeners: List[Callable[[str], None]] = []
 
@@ -398,6 +410,39 @@ class Box:
                 self.put(q["key"], None, (row or {}).get("source") or 0)
             else:
                 self.put(q["key"], None, (row or {}).get(f) is True)
+
+    def wall_asks(self) -> List[Tuple[int, str]]:
+        """(wall number, its read) for each wall_preset control, in the model's own number form (one model pads 01);
+        [] off the controllers whose wall preset is APPLY WALL {x} (only they have GET WALL n STATUS)."""
+        o = self.ops.get("wall_preset") or {}
+        if not str(o.get("Cmd") or "").startswith("APPLY WALL {x}"):
+            return []
+        a = next((g for g in o.get("Args") or [] if g.get("Name") == "x"), {})
+        out: List[Tuple[int, str]] = []
+        for c in self.ctls():
+            x = (c.get("fixed") or {}).get("x") if c.get("op") == "wall_preset" else None
+            if x is None or any(n == int(x) for n, _ in out):
+                continue
+            word = str(x)
+            if a.get("Words"):
+                i = int(x) - (a.get("Lo") or 1)
+                if not 0 <= i < len(a["Words"]):
+                    continue
+                word = a["Words"][i]
+            out.append((int(x), "GET WALL %s STATUS" % word))
+        return out
+
+    def wall_read(self, x: int, cmd: str, raw: str) -> Optional[bool]:
+        """Wall x from its GET WALL n STATUS reply: False when the box says it is not there ('s words: 'No Video Wall', '[ERROR]Video wall 01 not exist.', '... not assign to video wall'), True only
+        when the reply describes a wall (a decoder in it, its size, a name or a preset), None (cannot tell) otherwise."""
+        lines = self.clean_reply(raw, cmd)
+        if any(no_wall(t) for t in lines):
+            return False
+        if any(t.startswith("[ERROR]") for t in lines):
+            return None
+        if any(WALL_HAS.search(t) for t in lines):
+            return True
+        return None
 
     def event_data(self, chunk: str) -> List[Dict[str, Any]]:
         """Whole lines the unit sent; returns what each meant (for the event bus)."""

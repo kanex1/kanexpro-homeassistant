@@ -4,6 +4,8 @@ from homeassistant.components.switch import SwitchEntity
 
 from .entity import KanexProEntity, ctls_for
 
+PARALLEL_UPDATES = 1
+
 
 async def async_setup_entry(hass, entry, add):
     add(KanexProSwitch(entry.runtime_data, entry, c) for c in ctls_for(entry, "switch"))

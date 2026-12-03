@@ -12,8 +12,11 @@ import time
 from typing import Any, Callable, Dict, List, Optional
 
 from .core import Box, BoxItself, PROMPT_RE, untelnet
+from .health import Health
 
 SLOW_LINE, SLOW_CAP = 1.0, 12.0
+WALL_EVERY = 600.0
+WALL_FIRST = 4.0
 SETTLE, BUSY_RETRY = 0.5, 0.5
 BUSY_RE = re.compile(r"^\s*E00\s*$")
 SELF_INDEXED = ("inout", "iv")
@@ -37,6 +40,7 @@ class Link:
         self.buf = ""
         self.got = asyncio.Event()
         self.pending = False
+        self.health = Health()
 
     @property
     def connected(self) -> bool:
@@ -96,13 +100,26 @@ class Link:
             return False
         return re.search(r"\n\s*" + PROMPT_RE.pattern.lstrip("^") + r"\s*$", clean[i + len(cmd):]) is not None
 
-    async def send(self, cmd: str, ask: Optional[Dict[str, Any]] = None) -> str:
-        """Send one command (the line ending is added) and return what came back for it."""
+    async def send(self, cmd: str, ask: Optional[Dict[str, Any]] = None, first: Optional[float] = None) -> str:
+        """Send one command (the line ending is added) and return what came back for it. first: how long to wait for
+        the reply to start, when longer than the box's own timeout."""
         async with self.lock:
-            return await self._send(cmd, ask)
+            return await self._send(cmd, ask, first)
 
-    async def _send(self, cmd: str, ask: Optional[Dict[str, Any]] = None) -> str:
-        """send with the link already held."""
+    async def _send(self, cmd: str, ask: Optional[Dict[str, Any]] = None, first: Optional[float] = None) -> str:
+        """send with the link already held; what came back (or did not) is kept in self.health."""
+        try:
+            raw = await self._send_raw(cmd, ask, first)
+        except LinkError as err:
+            self.health.silent(cmd, str(err))
+            raise
+        if raw.strip():
+            self.health.reply(cmd, raw)
+        elif ask is not None:
+            self.health.silent(cmd, "no answer", offline=False)
+        return raw
+
+    async def _send_raw(self, cmd: str, ask: Optional[Dict[str, Any]] = None, first: Optional[float] = None) -> str:
         await self.connect()
         assert self.writer is not None
         self.buf, self.pending = "", True
@@ -111,7 +128,7 @@ class Link:
         try:
             self.writer.write((cmd + self.wire["end"]).encode("utf-8"))
             await self.writer.drain()
-            wait = self.wire.get("timeout", 1.5)
+            wait = max(self.wire.get("timeout", 1.5), first or 0)
             while True:
                 try:
                     await asyncio.wait_for(self.got.wait(), wait)
@@ -143,6 +160,25 @@ class Link:
         for ask in self._asks_for(keys):
             raw = await self.send(ask["cmd"], ask)
             self.box.read(ask, raw)
+        if keys is None:
+            await self.read_walls()
+
+    async def read_walls(self, force: bool = False) -> None:
+        """The controller's own word on each video wall (Box.wall_read); a wall it cannot tell about is not shown."""
+        asks = self.box.wall_asks()
+        at = self.box.walls_at
+        if not asks or (not force and at is not None and time.monotonic() - at < WALL_EVERY):
+            return
+        got: Dict[int, bool] = {}
+        for x, cmd in asks:
+            raw = await self.send(cmd, first=WALL_FIRST)
+            if not self.box.clean_reply(raw, cmd):
+                break
+            v = self.box.wall_read(x, cmd, raw)
+            if v is not None:
+                got[x] = v
+        self.box.walls = got
+        self.box.walls_at = time.monotonic()
 
     def busy(self, raw: str, cmd: str) -> bool:
         """The box answered E00: busy with the last set, not a refusal of this read."""
@@ -166,6 +202,7 @@ class Link:
             raw = await self._send(cmd)
             lines = self.box.clean_reply(raw, cmd)
             if lines and self.box.refuse.first(lines) is not None:
+                self.health.refusal(cmd, raw)
                 raise LinkError("refused: %s" % cmd)
             key = ctl.get("key")
             if not key:
@@ -192,6 +229,7 @@ class BoxLink:
         self.timeout = box.wire.get("timeout", 5)
         self.lock = asyncio.Lock()
         self.connected = False
+        self.health = Health()
 
     async def connect(self) -> None:
         """Nothing is held open: each request is its own connection."""
@@ -223,6 +261,7 @@ class BoxLink:
             except (OSError, asyncio.TimeoutError) as err:
                 self.connected = False
                 self.box.online = False
+                self.health.silent(path, "no answer (%s)" % (err or type(err).__name__))
                 raise LinkError("no answer from %s:%s (%s)" % (self.host, self.port, err or type(err).__name__)) from err
             finally:
                 if writer is not None:
@@ -231,7 +270,9 @@ class BoxLink:
         if code == 0:
             self.connected = False
             self.box.online = False
+            self.health.silent(path, "no answer")
             raise LinkError("no answer from %s:%s" % (self.host, self.port))
+        self.health.reply(path, "HTTP %d %s" % (code, text))
         return code, text
 
     async def poll(self, keys: Optional[List[str]] = None) -> None:
@@ -244,6 +285,8 @@ class BoxLink:
                 self.box.online = self.connected = True
             elif code != 200:
                 self.box.online = self.connected = False
+                self.health.refusal(r, "HTTP %d" % code)
+                self.health.online = False
                 raise LinkError("no answer from the box (HTTP %d)" % code)
 
     async def set(self, ctl: Dict[str, Any], value: Any = None) -> None:
@@ -255,6 +298,7 @@ class BoxLink:
             raise LinkError("the box did not answer: %s" % ctl["label"])
         self.box.online = self.connected = True
         if not done:
+            self.health.refusal(path, "HTTP %d %s" % (code, text))
             raise LinkError("refused: %s" % ctl["label"])
         await self.poll(self.box.reads_after(op))
 

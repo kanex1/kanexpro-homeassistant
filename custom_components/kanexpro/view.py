@@ -1,0 +1,187 @@
+"""How a box looks in Home Assistant: the dealer's words and groups (Sources, Displays, Walls, Presets, Settings).
+
+No Home Assistant import: the entities (entity.py) and the card's layout (websocket) both read it.
+
+A controller (one that reads its encoders and decoders with GET STATUS) only shows the boxes it lists: a decoder's
+controls, its zone and its screen reading are made for the decoders in its list, each encoder in it is a Source with its
+state (Live / No signal / Offline), and one that drops out of the list reads unavailable, never On.
+"""
+from __future__ import annotations
+
+import re
+from typing import Any, Dict, List, Optional, Set, Tuple
+
+BREAKAWAY_OPS = frozenset(("route_signal", "route_av", "route_rs232", "route_usb"))
+PRESET_OPS = ("preset", "matrix_preset")
+SOURCE_LIVE, SOURCE_NO_SIGNAL, SOURCE_OFFLINE = "Live", "No signal", "Offline"
+SOURCE_STATES = [SOURCE_LIVE, SOURCE_NO_SIGNAL, SOURCE_OFFLINE]
+
+
+def is_controller(profile: Dict[str, Any]) -> bool:
+    """A controller of encoders and decoders: its GET STATUS lists them (not a box reached through one)."""
+    return not profile["wire"].get("box") and any(q.get("kind") == "ctl" and q.get("ctl") == "routes" for q in profile["qs"])
+
+
+def endpoint_of(profile: Dict[str, Any], ctl: Dict[str, Any]) -> Optional[Tuple[str, int]]:
+    """('dec', n) for a controller's control of decoder n, ('enc', n) for its Source n; None for the box's own."""
+    if ctl.get("ctlrow"):
+        return ctl["ctlrow"][0], ctl["ctlrow"][1]
+    if not is_controller(profile):
+        return None
+    out = (ctl.get("fixed") or {}).get("out")
+    if isinstance(out, int) and out >= 1:
+        return "dec", out
+    return None
+
+
+def listed(box: Any) -> Optional[Set[Tuple[str, int]]]:
+    """The encoders and decoders the controller lists now; None before its first read (or for any other box)."""
+    seen = getattr(box, "ctl_seen", None)
+    if not is_controller(box.p) or seen is None:
+        return None
+    return {("enc", int(n)) for n in seen.get("enc") or {}} | {("dec", int(n)) for n in seen.get("dec") or {}}
+
+
+def shown(box: Any, ctl: Dict[str, Any], now: Optional[Set[Tuple[str, int]]] = None) -> bool:
+    """Is this control of an endpoint the controller lists? (Always, for a box's own controls.)"""
+    end = endpoint_of(box.p, ctl)
+    if end is None:
+        return True
+    now = listed(box) if now is None else now
+    return now is not None and end in now
+
+
+def label(profile: Dict[str, Any], ctl: Dict[str, Any]) -> str:
+    """The entity's name. A controller's decoder picks its picture with ONE select, 'Decoder N Picture from'; the
+    picture-only switch (a breakaway) says so; the write-only every-decoder select says what it does."""
+    lab = ctl["label"]
+    if not is_controller(profile):
+        return lab
+    op, out = ctl.get("op"), (ctl.get("fixed") or {}).get("out")
+    if op == "route" and out == 0:
+        return "All decoders: picture from"
+    if op == "route":
+        return re.sub(r"\s+Encoder$", " Picture from", lab)
+    if op in BREAKAWAY_OPS and lab.endswith(" Picture from"):
+        return lab[: -len(" Picture from")] + " Picture only from"
+    return lab
+
+
+def write_only_all(ctl: Dict[str, Any]) -> bool:
+    """'All outputs' / 'All decoders': sends to every output at once and reads nothing back."""
+    return ctl.get("op") == "route" and (ctl.get("fixed") or {}).get("out") == 0 and not ctl.get("key")
+
+
+def extra_ctls(box: Any) -> List[Dict[str, Any]]:
+    """A controller's readings per listed box, from its GET STATUS rows: each encoder's state (a Source), each
+    decoder's screen (connected or not). They are made only for the boxes it lists."""
+    now = listed(box)
+    if now is None:
+        return []
+    out: List[Dict[str, Any]] = []
+    for role, n in sorted(now):
+        if role == "enc":
+            out.append({"name": "source_in%d" % n, "label": "Encoder %d" % n, "kind": "text", "ctlrow": ["enc", n, "state"]})
+        else:
+            out.append({"name": "screen_out%d" % n, "label": "Decoder %d Screen connected" % n, "kind": "led", "ctlrow": ["dec", n, "hdmi"]})
+    return out
+
+
+def row_value(box: Any, ctl: Dict[str, Any]) -> Any:
+    role, n, f = ctl["ctlrow"]
+    row = ((getattr(box, "ctl_seen", None) or {}).get(role) or {}).get(n)
+    if row is None:
+        return None
+    if f == "state":
+        if not row.get("online"):
+            return SOURCE_OFFLINE
+        return SOURCE_LIVE if row.get("signal") else SOURCE_NO_SIGNAL
+    return row.get(f)
+
+
+def box_count(box: Any) -> Optional[int]:
+    seen = getattr(box, "ctl_seen", None)
+    if not seen:
+        return None
+    return len(seen.get("enc") or {}) + len(seen.get("dec") or {})
+
+
+def _num(s: str) -> int:
+    m = re.search(r"(\d+)\D*$", s or "")
+    return int(m.group(1)) if m else 0
+
+
+def kind_of(profile: Dict[str, Any]) -> str:
+    m = profile["model"].upper()
+    if is_controller(profile):
+        return "controller"
+    if m.startswith(("AUD", "DSP", "AMP")):
+        return "audio"
+    if m.startswith(("MMX", "HDMX", "MX")):
+        return "matrix"
+    if m.startswith(("SW", "COL")):
+        return "switcher"
+    if m.startswith("AVO"):
+        return "avoip"
+    if m.startswith("CR"):
+        return "panel"
+    return "box"
+
+
+def layout(box: Any, zones: List[Tuple[Dict[str, Any], Dict[str, Any]]]) -> Dict[str, Any]:
+    """What the card shows for one box, by control name. zones = media_player.zones_for (already only listed ones)."""
+    p = box.p
+    by = {c["name"]: c for c in box.ctls()}
+    now = listed(box)
+    ok = lambda c: c is not None and shown(box, c, now)
+    out: Dict[str, Any] = {"kind": kind_of(p), "model": p["model"], "displays": [], "sources": [], "presets": [], "walls": [], "box": {}}
+    names = lambda ref: ref if isinstance(ref, str) else None
+
+    for z, parts in zones:
+        d: Dict[str, Any] = {"name": z.get("label") or p["model"], "zone": z["name"]}
+        src = parts.get("source")
+        if src:
+            d["source"] = src["name"]
+        for k in ("volume", "mute"):
+            if parts.get(k) and "pair" not in parts[k]:
+                d[k] = parts[k]["name"]
+        pw = names(z.get("power"))
+        if pw and pw in by and by[pw]["kind"] == "toggle":
+            d["power"] = pw
+        if src:
+            scr = "screen_out%d" % ((src.get("fixed") or {}).get("out") or 0)
+            if now is not None and ("dec", _num(scr)) in now:
+                d["screen"] = scr
+        out["displays"].append(d)
+
+    if now is not None:
+        out["sources"] = [{"name": "Encoder %d" % n, "state": "source_in%d" % n} for r, n in sorted(now) if r == "enc"]
+    else:
+        sig = [c for c in box.ctls() if c["kind"] == "led" and c["name"].startswith("signal_in")]
+        if sig:
+            out["sources"] = [{"name": re.sub(r"\s+Signal$", "", c["label"]), "state": c["name"]} for c in sig]
+        elif out["displays"] and out["displays"][0].get("source"):
+            ch = by[out["displays"][0]["source"]].get("choices") or []
+            out["sources"] = [{"name": c} for c in ch if str(c).strip().lower() not in ("nothing", "off", "none")]
+
+    for c in box.ctls():
+        if not ok(c):
+            continue
+        op = c.get("op")
+        if op in PRESET_OPS and c["kind"] == "trigger":
+            out["presets"].append({"name": "Preset %d" % _num(c["name"]), "button": c["name"]})
+        elif op == "wall_preset":
+            if (getattr(box, "walls", None) or {}).get(int((c.get("fixed") or {}).get("x") or 0)) is not True:
+                continue
+            out["walls"].append({"name": re.sub(r"\s+Wall preset$", "", c["label"]), "control": c["name"], "kind": c["kind"]})
+        elif op == "route" and write_only_all(c):
+            out["box"]["all"] = c["name"]
+        elif op == "power" and c["kind"] == "trigger":
+            out["box"]["on" if (c.get("fixed") or {}).get("on") else "standby"] = c["name"]
+        elif op in ("volume", "mute") and not (c.get("fixed") or {}) and c["kind"] in ("knob", "toggle"):
+            out["box"][op] = c["name"]
+        elif op in ("layout", "multiview") and c["kind"] == "combo":
+            out["box"].setdefault("layouts", []).append(c["name"])
+    if any(c["name"] == "boxes" for c in box.ctls()):
+        out["box"]["count"] = "boxes"
+    return out

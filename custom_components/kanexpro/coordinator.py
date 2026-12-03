@@ -15,6 +15,7 @@ from .core import Box
 from .link import LinkError, link_for
 
 _LOGGER = logging.getLogger(__name__)
+MISSES = 3
 
 
 class KanexProCoordinator(DataUpdateCoordinator):
@@ -23,6 +24,7 @@ class KanexProCoordinator(DataUpdateCoordinator):
         self.box = box
         self.host = host
         self.link = link_for(box, host, port, self._event)
+        self.misses = 0
 
     @callback
     def _event(self, ev: Dict[str, Any]) -> None:
@@ -33,7 +35,12 @@ class KanexProCoordinator(DataUpdateCoordinator):
         try:
             await self.link.poll()
         except LinkError as err:
+            self.misses += 1
+            if self.data is not None and self.misses < MISSES:
+                _LOGGER.debug("%s: read missed (%s), keeping the last reading", self.host, err)
+                return self.data
             raise UpdateFailed(str(err)) from err
+        self.misses = 0
         return dict(self.box.state)
 
     async def async_set(self, ctl: Dict[str, Any], value: Any = None) -> None:

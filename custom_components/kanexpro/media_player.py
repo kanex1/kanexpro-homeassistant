@@ -15,6 +15,9 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
 from .coordinator import KanexProCoordinator
+from .view import endpoint_of, listed, shown
+
+PARALLEL_UPDATES = 1
 
 NOT_AN_INPUT = {"nothing", "off", "none", "picture muted", "test pattern"}
 
@@ -50,8 +53,11 @@ def zones_for(entry) -> list:
                     parts[part] = {"pair": (by_name[ref["on"]], by_name[ref["off"]]), "key": ref.get("key")}
             elif ref in by_name:
                 parts[part] = by_name[ref]
-        if parts.get("source") or parts.get("volume"):
-            out.append((z, parts))
+        if not (parts.get("source") or parts.get("volume")):
+            continue
+        if any(isinstance(c, dict) and "name" in c and not shown(box, c) for c in parts.values()):
+            continue
+        out.append((z, parts))
     return out
 
 
@@ -87,6 +93,8 @@ class KanexProZone(CoordinatorEntity[KanexProCoordinator], MediaPlayerEntity):
             f |= MediaPlayerEntityFeature.VOLUME_MUTE
         self._attr_supported_features = f
         self._sent: Dict[str, Any] = {}
+        src = parts.get("source")
+        self._end = endpoint_of(coord.box.p, src) if isinstance(src, dict) and "name" in src else None
         self._attr_assumed_state = not any(self._key(p) for p in ("source", "power", "volume", "mute") if p in parts)
 
     @staticmethod
@@ -110,10 +118,24 @@ class KanexProZone(CoordinatorEntity[KanexProCoordinator], MediaPlayerEntity):
         return self._sent.get(part) if r is None else r
 
     @property
+    def available(self) -> bool:
+        """A decoder the controller no longer lists reads unavailable, never On."""
+        if not super().available:
+            return False
+        if self._end is None:
+            return True
+        now = listed(self.coordinator.box)
+        return now is not None and self._end in now
+
+    @property
     def state(self) -> MediaPlayerState:
         if self.parts.get("power"):
             on = self._read("power")
             if on is False:
+                return MediaPlayerState.OFF
+        if self._end is not None and self._end[0] == "dec" and self._sent.get("power") is None:
+            row = ((self.coordinator.box.ctl_seen or {}).get("dec") or {}).get(self._end[1]) or {}
+            if row.get("hdmi") is False:
                 return MediaPlayerState.OFF
         return MediaPlayerState.ON
 

@@ -4,6 +4,8 @@ from homeassistant.components.number import NumberEntity, NumberMode
 
 from .entity import KanexProEntity, ctls_for
 
+PARALLEL_UPDATES = 1
+
 
 async def async_setup_entry(hass, entry, add):
     add(KanexProNumber(entry.runtime_data, entry, c) for c in ctls_for(entry, "number"))

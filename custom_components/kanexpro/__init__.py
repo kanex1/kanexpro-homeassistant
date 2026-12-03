@@ -1,6 +1,8 @@
 """KanexPro: control a KanexPro box over its network control port. Works with Home Assistant."""
 from __future__ import annotations
 
+import os
+
 from homeassistant.config_entries import SOURCE_INTEGRATION_DISCOVERY, ConfigEntry
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
@@ -10,6 +12,8 @@ from .const import CONF_BOX, CONF_CONNECT, CONF_MODEL, CONF_POLL, CONF_ROLE, DEF
 from .coordinator import KanexProCoordinator
 from .core import CONNECT_BOX, load_profile, make_box
 from .discovery import data as disc_data
+from .panel import async_setup_frontend
+from .view import listed
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -21,8 +25,32 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     entry.runtime_data = coord
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_reload))
+    _watch_listed(hass, entry, coord)
     await _offer_listed(hass, entry, box)
+    await async_setup_frontend(hass, await hass.async_add_executor_job(_version))
     return True
+
+
+def _version() -> str:
+    import json
+    with open(os.path.join(os.path.dirname(__file__), "manifest.json"), encoding="utf-8") as fh:
+        return str(json.load(fh).get("version") or "0")
+
+
+def _watch_listed(hass: HomeAssistant, entry: ConfigEntry, coord) -> None:
+    """A controller's entities are made for the boxes it lists at setup; one that joins its list later gets its
+    entities by reloading the entry (once), one that leaves reads unavailable until it is back."""
+    made = listed(coord.box)
+    if made is None:
+        return
+    asked = []
+
+    def check() -> None:
+        now = listed(coord.box)
+        if now is not None and now - made and not asked:
+            asked.append(True)
+            hass.config_entries.async_schedule_reload(entry.entry_id)
+    entry.async_on_unload(coord.async_add_listener(check))
 
 
 async def _offer_listed(hass: HomeAssistant, entry: ConfigEntry, box) -> None:
