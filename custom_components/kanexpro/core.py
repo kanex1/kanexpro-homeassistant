@@ -137,6 +137,7 @@ class Box:
             self.qs.append(q)
         self.events = [dict(e, pat=Pattern(e["re"])) for e in profile.get("events", [])]
         self.state: Dict[str, Any] = {}
+        self.ctl_seen: Optional[Dict[str, Any]] = None
         self.ebuf = ""
         self.listeners: List[Callable[[str], None]] = []
 
@@ -382,6 +383,7 @@ class Box:
         if q.get("role") and q["role"] != self.role:
             return
         R = self.ctl_rows(lines)
+        self.ctl_seen = R
         what = q["ctl"]
         if what == "routes":
             for ident, d in R["dec"].items():

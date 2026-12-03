@@ -1,13 +1,15 @@
 """KanexPro: control a KanexPro box over its network control port. Works with Home Assistant."""
 from __future__ import annotations
 
-from homeassistant.config_entries import ConfigEntry
+from homeassistant.config_entries import SOURCE_INTEGRATION_DISCOVERY, ConfigEntry
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import discovery_flow
 
-from .const import CONF_BOX, CONF_CONNECT, CONF_MODEL, CONF_POLL, CONF_ROLE, DEFAULT_POLL, PLATFORMS
+from .const import CONF_BOX, CONF_CONNECT, CONF_MODEL, CONF_POLL, CONF_ROLE, DEFAULT_POLL, DOMAIN, PLATFORMS
 from .coordinator import KanexProCoordinator
-from .core import load_profile, make_box
+from .core import CONNECT_BOX, load_profile, make_box
+from .discovery import data as disc_data
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -19,7 +21,26 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     entry.runtime_data = coord
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_reload))
+    await _offer_listed(hass, entry, box)
     return True
+
+
+async def _offer_listed(hass: HomeAssistant, entry: ConfigEntry, box) -> None:
+    """A controller: each encoder and decoder in its list (its GET STATUS, already read) as a card of its own. Boxes
+    already set up, and cards the dealer ignored, do not come back."""
+    if entry.data.get(CONF_CONNECT) == CONNECT_BOX or not getattr(box, "ctl_seen", None):
+        return
+    ctls = (await hass.async_add_executor_job(disc_data))["controllers"]
+    by = ctls.get(entry.data[CONF_MODEL])
+    if not by:
+        return
+    for role in ("enc", "dec"):
+        if not by.get(role):
+            continue
+        for n in sorted(box.ctl_seen.get(role) or {}):
+            discovery_flow.async_create_flow(hass, DOMAIN, context={"source": SOURCE_INTEGRATION_DISCOVERY}, data={
+                "host": entry.data[CONF_HOST], "controller_uid": entry.unique_id or "", "role": role, "box_number": int(n),
+                "models": list(by[role])})
 
 
 async def _reload(hass: HomeAssistant, entry: ConfigEntry) -> None:

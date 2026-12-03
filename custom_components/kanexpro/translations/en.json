@@ -1,36 +1,65 @@
 {
   "config": {
+    "flow_title": "{name}",
     "step": {
       "user": {
         "title": "KanexPro",
         "description": "Pick the model of the KanexPro box.",
-        "data": { "model": "Model" }
+        "data": {
+          "model": "Model"
+        }
       },
       "connect": {
         "title": "KanexPro {model}",
         "description": "Controller (the default): {via} The box itself: the box's own IP address, port 80, with no controller.",
-        "data": { "connect_to": "Connect to" }
+        "data": {
+          "connect_to": "Connect to"
+        }
       },
       "box": {
         "title": "KanexPro {model}",
         "description": "The box's IP address and control port. {via}",
-        "data": { "host": "IP address", "port": "Port", "box_number": "Number in the controller's list", "role": "Installed as" }
+        "data": {
+          "host": "IP address",
+          "port": "Port",
+          "box_number": "Number in the controller's list",
+          "role": "Installed as"
+        }
       },
       "box_itself": {
         "title": "KanexPro {model}",
         "description": "The {model}'s own IP address. It is reached on port {port}, with no controller.",
-        "data": { "host": "IP address" }
+        "data": {
+          "host": "IP address"
+        }
+      },
+      "discovery_confirm": {
+        "title": "{name}",
+        "description": "Found on the network: {name}. Add it to Home Assistant? Setting up only reads the box; nothing on it is changed. If it is more than one model could be, pick its model ({models}).",
+        "data": {
+          "model": "Model"
+        }
       }
     },
-    "error": { "cannot_connect": "Cannot reach the box on that address and port." },
+    "error": {
+      "cannot_connect": "Cannot reach the box on that address and port."
+    },
     "abort": {
       "already_configured": "This box is already set up.",
-      "no_models": "No model files found in custom_components/kanexpro/profiles."
+      "no_models": "No model files found in custom_components/kanexpro/profiles.",
+      "not_kanexpro": "Not a KanexPro box.",
+      "through_controller": "This box is set up through its controller.",
+      "already_in_progress": "This box is already being set up."
     }
   },
   "options": {
     "step": {
-      "init": { "title": "KanexPro", "data": { "poll_seconds": "Read the box every (seconds)" } }
+      "init": {
+        "title": "KanexPro",
+        "data": {
+          "poll_seconds": "Read the box every (seconds)"
+        }
+      }
     }
   }
 }

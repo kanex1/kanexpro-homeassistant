@@ -1,0 +1,322 @@
+"""Which KanexPro model a box on the network is, read-only, before Home Assistant shows a card for it.
+
+The maker prefix a DHCP request carries (6C:DF:FB) is on other brands' boxes too, so a prefix or an announced name only
+starts the look; the card shows only when the box answers as one of our models. The look is the same one the KanexPro
+app makes when a box is plugged in: which ports open, what the box says by itself when a port opens, its web page's
+title (no login), its announced name, and its answer to the read-only identity questions ("r ..." / "get ..." reads,
+"cr status", "ID?"). It never logs in, never sends to 21, 22, 24 or 25, and never sends a setting.
+
+fingerprints.dat holds the fingerprints, the ports and questions, and which models a controller drives.
+
+Plain Python with no Home Assistant import, so it runs anywhere.
+"""
+from __future__ import annotations
+
+import asyncio
+import base64
+import json
+import os
+import re
+import time
+from typing import Any, Dict, List, Optional
+
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+DATA_FILE = os.path.join(HERE, "fingerprints.dat")
+_DATA: Optional[Dict[str, Any]] = None
+
+
+def data() -> Dict[str, Any]:
+    """The fingerprints, the ports and questions of the look, and each controller's models (read once)."""
+    global _DATA
+    if _DATA is None:
+        with open(DATA_FILE, encoding="ascii") as fh:
+            _DATA = json.loads(base64.b64decode(fh.read().strip()).decode("utf-8"))
+    return _DATA
+
+
+def oui(mac: str) -> str:
+    """The maker prefix: 6 hex digits. KanexPro's own block 8C:1F:64:3B:F reads as 6cdffb (the same line's boxes)."""
+    h = re.sub(r"[^0-9a-f]", "", (mac or "").lower())
+    return "6cdffb" if h.startswith("8c1f643bf") else h[:6]
+
+
+def mac_of(text: str) -> str:
+    """A whole MAC in an announced name (a decoder's name ends in it), as aa:bb:cc:dd:ee:ff; '' when there is none."""
+    m = re.search(r"(6cdffb[0-9a-f]{6})(?![0-9a-f])", (text or "").lower())
+    if not m:
+        return ""
+    h = m.group(1)
+    return ":".join(h[i:i + 2] for i in range(0, 12, 2))
+
+
+def norm_mac(mac: str) -> str:
+    h = re.sub(r"[^0-9a-f]", "", (mac or "").lower())
+    return ":".join(h[i:i + 2] for i in range(0, 12, 2)) if len(h) == 12 else ""
+
+
+async def _conn(host: str, port: int, timeout: float):
+    return await asyncio.wait_for(asyncio.open_connection(host, port), timeout)
+
+
+async def _close(w) -> None:
+    try:
+        w.close()
+        await asyncio.wait_for(w.wait_closed(), 1)
+    except Exception:
+        pass
+
+
+async def _try(host: str, port: int, timeout: float = 0.8) -> str:
+    """'open', 'timeout' (nothing answered) or 'refused' (an answer: worth one more try)."""
+    try:
+        _, w = await _conn(host, port, timeout)
+    except asyncio.TimeoutError:
+        return "timeout"
+    except OSError:
+        return "refused"
+    await _close(w)
+    return "open"
+
+
+def _clean(b: bytes) -> str:
+    """Text from raw bytes: telnet negotiation removed, control characters squeezed."""
+    out, i = bytearray(), 0
+    while i < len(b):
+        if b[i] == 255 and i + 1 < len(b):
+            i += 3 if b[i + 1] in (251, 252, 253, 254) else 2
+            continue
+        out.append(b[i])
+        i += 1
+    return re.sub(r"[\x00-\x08\x0b-\x1f\x7f]+", " ", out.decode("latin-1")).strip()
+
+
+async def _read(r: asyncio.StreamReader, total: float, quiet: float = 0.5) -> bytes:
+    buf, end, last = b"", time.monotonic() + total, time.monotonic()
+    while time.monotonic() < end:
+        try:
+            c = await asyncio.wait_for(r.read(4096), 0.15)
+        except asyncio.TimeoutError:
+            if buf and time.monotonic() - last > quiet:
+                break
+            continue
+        if not c:
+            break
+        buf, last = buf + c, time.monotonic()
+    return buf
+
+
+async def greeting(host: str, port: int) -> str:
+    """What the box says on its own when a connection opens; nothing is sent."""
+    try:
+        r, w = await _conn(host, port, 1.5)
+    except (OSError, asyncio.TimeoutError) as e:
+        return "<%s>" % type(e).__name__
+    try:
+        return _clean(await _read(r, 1.5))[:160]
+    finally:
+        await _close(w)
+
+
+def may_ask(cmd: str, port: int, quiet: List[int]) -> bool:
+    """Only a read is ever sent: "r ..." / "get ...", "cr status" and "ID?"; never on a quiet port."""
+    return bool(re.match(r"(?i)^(r|get)\s", cmd) or cmd in ("cr status", "ID?")) and port not in quiet
+
+
+async def ask(host: str, port: int, cmd: str, end: str, quiet: List[int]) -> str:
+    """One read-only identity question; the reply's text."""
+    if not may_ask(cmd, port, quiet):
+        return ""
+    out = await _ask1(host, port, cmd, end)
+    if out in ("<ConnectionResetError>", "<ConnectionRefusedError>", "<BrokenPipeError>"):
+        await asyncio.sleep(0.6)
+        out = await _ask1(host, port, cmd, end)
+    if end.startswith("!") and re.fullmatch(r"E\d{2}", out.strip()):
+        await asyncio.sleep(0.3)
+        out = await _ask1(host, port, cmd, end, flush=True)
+    return out
+
+
+async def _ask1(host: str, port: int, cmd: str, end: str, flush: bool = False) -> str:
+    try:
+        r, w = await _conn(host, port, 1.5)
+    except (OSError, asyncio.TimeoutError) as e:
+        return "<%s>" % type(e).__name__
+    try:
+        await _read(r, 1.0, 0.4)
+        if flush:
+            w.write(b"!")
+            await w.drain()
+            await _read(r, 2.0, 0.6)
+        w.write((cmd + end).encode())
+        await w.drain()
+        out = _clean(await _read(r, 4.0, 1.2))[:200]
+        if "\r" not in end and "\n" not in end:
+            w.write(b"\r\n")
+            await w.drain()
+            await _read(r, 1.5, 0.4)
+        return out
+    except OSError as e:
+        return "<%s>" % type(e).__name__
+    finally:
+        await _close(w)
+
+
+async def web(host: str) -> Dict[str, str]:
+    """The web page's title and server header (GET /, no login)."""
+    out: Dict[str, str] = {}
+    try:
+        r, w = await _conn(host, 80, 3)
+    except (OSError, asyncio.TimeoutError):
+        return out
+    try:
+        w.write(("GET / HTTP/1.0\r\nHost: %s\r\nUser-Agent: KanexPro-HomeAssistant\r\n\r\n" % host).encode())
+        await w.drain()
+        raw = await _read(r, 3.0, 0.8)
+    except OSError:
+        return out
+    finally:
+        await _close(w)
+    head, _, body = raw.partition(b"\r\n\r\n")
+    text = body[:20000].decode("utf-8", "replace")
+    m = re.search(r"(?is)<title>(.*?)</title>", text)
+    out["title"] = re.sub(r"\s+", " ", m.group(1)).strip()[:80] if m else ""
+    sm = re.search(rb"(?im)^server:\s*(.*)$", head)
+    out["server"] = sm.group(1).decode("latin-1").strip()[:60] if sm else ""
+    return out
+
+
+POWER_OFF = re.compile(r"(?i)power (is )?off")
+
+
+def ident_key(i: Dict[str, Any]) -> str:
+    return "%s|%s|%s" % (i["port"], i["cmd"], json.dumps(i.get("end") or "")[1:-1])
+
+
+async def probe(host: str, mac: str = "", name: str = "", d: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """Everything this box says about itself, read-only."""
+    d = d or data()
+    ports_all: List[int] = d["ports"]
+    first = dict(zip(ports_all, await asyncio.gather(*(_try(host, p) for p in ports_all))))
+    ports = [p for p in ports_all if first[p] == "open"]
+    for p in [p for p in ports_all if first[p] == "refused"]:
+        await asyncio.sleep(0.25)
+        if await _try(host, p) == "open":
+            ports.append(p)
+    ports.sort()
+    obs: Dict[str, Any] = {"ip": host, "oui": oui(mac), "ports": ports, "name": name or ""}
+    if 80 in ports:
+        obs["web"] = await web(host)
+    gp = [p for p in d["greet"] if p in ports]
+    obs["greet"] = dict(zip([str(p) for p in gp], await asyncio.gather(*(greeting(host, p) for p in gp))))
+    asked: Dict[str, str] = {}
+    standby = set()
+    idents = sorted(d["idents"], key=lambda i: not re.match(r"(?i)^(r|get)\s+power\b", str(i.get("cmd") or "")))
+    for i in idents:
+        if i.get("port") in ports and i.get("cmd") and i["port"] not in standby:
+            key = ident_key(i)
+            if key not in asked:
+                asked[key] = await ask(host, int(i["port"]), i["cmd"], i.get("end") or "\r\n", d["quiet"])
+                if POWER_OFF.search(asked[key]):
+                    standby.add(i["port"])
+    obs["ident"] = asked
+    return obs
+
+
+_PROMPT_NAME = re.compile(r"(?:^|\n)[ \t]*([A-Z][A-Z0-9_-]{3,})>[ \t]*$")
+GENERIC_PROMPTS = {"CONTROLLER"}
+
+
+def _norm(x: Any) -> str:
+    return re.sub(r"[^A-Z0-9]", "", str(x or "").upper())
+
+
+def prompt_name(obs: Dict[str, Any]) -> str:
+    for v in (obs.get("ident") or {}).values():
+        m = _PROMPT_NAME.search(str(v or "").rstrip())
+        if m and m.group(1) not in GENERIC_PROMPTS:
+            return m.group(1)
+    return ""
+
+
+def ruled_out(obs: Dict[str, Any], fp: Dict[str, Any]) -> bool:
+    t, w = _norm(prompt_name(obs)), _norm((fp.get("ident") or {}).get("want"))
+    return bool(t and w and t not in w and w not in t)
+
+
+def score(obs: Dict[str, Any], fp: Dict[str, Any]) -> Dict[str, Any]:
+    """How well a box's look fits one fingerprint. Another maker prefix, or a prompt naming another model, rules it out."""
+    s = 0
+    if ruled_out(obs, fp):
+        return {"sku": fp["sku"], "score": -1}
+    if fp.get("oui"):
+        if obs.get("oui") and obs["oui"] != fp["oui"]:
+            return {"sku": fp["sku"], "score": -1}
+        if obs.get("oui") == fp["oui"]:
+            s += 1
+    ports, want = set(obs.get("ports") or []), set(fp.get("ports") or [])
+    if want and ports == want:
+        s += 2
+    elif want and want <= ports:
+        s += 1
+    elif want and len(want & ports) < max(1, len(want) // 2):
+        s -= 2
+    idf, said_it = fp.get("ident"), False
+    if idf:
+        reply = (obs.get("ident") or {}).get(ident_key(idf), "")
+        if reply and idf["want"] in reply:
+            s, said_it = s + 6, True
+        elif reply and not reply.startswith("<"):
+            s -= 3
+    g = fp.get("greet")
+    if g:
+        said = re.sub(r"\s+", " ", (obs.get("greet") or {}).get(str(g["port"]), ""))
+        if said and re.search(g["re"], said):
+            s += 3
+        elif said and not said.startswith("<"):
+            s -= 3
+    if fp.get("title") and (obs.get("web") or {}).get("title") == fp["title"]:
+        if fp["title"] == fp["sku"]:
+            s, said_it = s + 6, True
+        else:
+            s += 2
+    if fp.get("name_re") and re.search(fp["name_re"], (obs.get("name") or "").split(".")[0]):
+        s += 3
+    return {"sku": fp["sku"], "score": s, "need": bool(fp.get("module") and idf and not said_it)}
+
+
+def match(obs: Dict[str, Any], fps: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """{sku, sure, also}: sure when the best fit is strong (>= 6) and clear of the next by 3; nothing when nothing fits."""
+    ranked = sorted((score(obs, f) for f in fps), key=lambda r: -r["score"])
+    ranked = [r for r in ranked if r["score"] >= 3]
+    if not ranked:
+        return {"sku": "", "sure": False, "also": []}
+    top = ranked[0]
+    nxt = ranked[1]["score"] if len(ranked) > 1 else 0
+    sure = top["score"] >= 6 and top["score"] - nxt >= 3 and not top.get("need")
+    return {"sku": top["sku"], "sure": sure, "score": top["score"],
+            "also": [r["sku"] for r in ranked[1:4] if r["score"] >= top["score"] - 2]}
+
+
+STRONG = 6
+
+
+def candidates(m: Dict[str, Any], fps: List[Dict[str, Any]], have: List[str], reachable) -> List[str]:
+    """The models this box may be, of those this copy carries and can set up at the box's own address (reachable(model)).
+    A fingerprint shared by a family (every JPEG 2000 encoder looks the same from outside) lists the family."""
+    if not m.get("sku") or m.get("score", 0) < STRONG:
+        return []
+    by = {f["sku"]: f for f in fps}
+    out: List[str] = []
+    for s in [m["sku"]] + list(m.get("also") or []):
+        for x in [s] + list((by.get(s) or {}).get("family") or []):
+            if x in have and x not in out and reachable(x):
+                out.append(x)
+    return out
+
+
+async def identify(host: str, mac: str = "", name: str = "", d: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """The look and its match: {sku, sure, also, obs}."""
+    d = d or data()
+    obs = await probe(host, mac, name, d)
+    return dict(match(obs, d["fps"]), obs=obs)

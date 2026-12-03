@@ -10,10 +10,39 @@
   ],
   "config_flow": true,
   "dependencies": [],
+  "dhcp": [
+    {
+      "macaddress": "6CDFFB*"
+    },
+    {
+      "macaddress": "8C1F643BF*"
+    }
+  ],
   "documentation": "https://www.kanexpro.com/control-systems/homeassistant",
   "integration_type": "device",
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/kanex1/kanexpro-homeassistant/issues",
   "requirements": [],
-  "version": "1.0.1"
+  "version": "1.1.0",
+  "zeroconf": [
+    {
+      "type": "_http._tcp.local.",
+      "name": "avp-*"
+    },
+    {
+      "type": "_http._tcp.local.",
+      "name": "controller-*"
+    },
+    {
+      "type": "_http._tcp.local.",
+      "name": "ip-module-*"
+    },
+    {
+      "type": "_http._tcp.local.",
+      "name": "streamer-*"
+    },
+    {
+      "type": "_netaudio-arc._udp.local."
+    }
+  ]
 }
