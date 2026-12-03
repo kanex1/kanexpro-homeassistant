@@ -106,6 +106,9 @@ async def _read(r: asyncio.StreamReader, total: float, quiet: float = 0.5) -> by
     return buf
 
 
+GREET_WAIT = 3.0
+
+
 async def greeting(host: str, port: int) -> str:
     """What the box says on its own when a connection opens; nothing is sent."""
     try:
@@ -113,7 +116,7 @@ async def greeting(host: str, port: int) -> str:
     except (OSError, asyncio.TimeoutError) as e:
         return "<%s>" % type(e).__name__
     try:
-        return _clean(await _read(r, 1.5))[:160]
+        return _clean(await _read(r, GREET_WAIT))[:160]
     finally:
         await _close(w)
 
@@ -123,34 +126,42 @@ def may_ask(cmd: str, port: int, quiet: List[int]) -> bool:
     return bool(re.match(r"(?i)^(r|get)\s", cmd) or cmd in ("cr status", "ID?")) and port not in quiet
 
 
-async def ask(host: str, port: int, cmd: str, end: str, quiet: List[int]) -> str:
-    """One read-only identity question; the reply's text."""
+async def ask(host: str, port: int, cmd: str, end: str, quiet: List[int], greets: bool = False) -> str:
+    """One read-only identity question; the reply's text. greets: this port greeted the look (wait for that first)."""
     if not may_ask(cmd, port, quiet):
         return ""
-    out = await _ask1(host, port, cmd, end)
+    out = await _ask1(host, port, cmd, end, greets=greets)
     if out in ("<ConnectionResetError>", "<ConnectionRefusedError>", "<BrokenPipeError>"):
         await asyncio.sleep(0.6)
-        out = await _ask1(host, port, cmd, end)
+        out = await _ask1(host, port, cmd, end, greets=greets)
     if end.startswith("!") and re.fullmatch(r"E\d{2}", out.strip()):
         await asyncio.sleep(0.3)
-        out = await _ask1(host, port, cmd, end, flush=True)
+        out = await _ask1(host, port, cmd, end, flush=True, greets=greets)
     return out
 
 
-async def _ask1(host: str, port: int, cmd: str, end: str, flush: bool = False) -> str:
+def _reply(raw: bytes, cmd: str) -> str:
+    """The reply's text from where the box echoes the question: a greeting that came late is not the answer (it pushed
+    a controller's status past the cut and the controller was not found, 12-03)."""
+    text = _clean(raw)
+    i = text.find(cmd)
+    return (text[i:] if i > 0 else text)[:200]
+
+
+async def _ask1(host: str, port: int, cmd: str, end: str, flush: bool = False, greets: bool = False) -> str:
     try:
         r, w = await _conn(host, port, 1.5)
     except (OSError, asyncio.TimeoutError) as e:
         return "<%s>" % type(e).__name__
     try:
-        await _read(r, 1.0, 0.4)
+        await _read(r, GREET_WAIT if greets else 1.0, 0.4)
         if flush:
             w.write(b"!")
             await w.drain()
             await _read(r, 2.0, 0.6)
         w.write((cmd + end).encode())
         await w.drain()
-        out = _clean(await _read(r, 4.0, 1.2))[:200]
+        out = _reply(await _read(r, 4.0, 1.2), cmd)
         if "\r" not in end and "\n" not in end:
             w.write(b"\r\n")
             await w.drain()
@@ -216,7 +227,9 @@ async def probe(host: str, mac: str = "", name: str = "", d: Optional[Dict[str, 
         if i.get("port") in ports and i.get("cmd") and i["port"] not in standby:
             key = ident_key(i)
             if key not in asked:
-                asked[key] = await ask(host, int(i["port"]), i["cmd"], i.get("end") or "\r\n", d["quiet"])
+                said = obs["greet"].get(str(i["port"])) or ""
+                asked[key] = await ask(host, int(i["port"]), i["cmd"], i.get("end") or "\r\n", d["quiet"],
+                                       greets=bool(said) and not said.startswith("<"))
                 if POWER_OFF.search(asked[key]):
                     standby.add(i["port"])
     obs["ident"] = asked

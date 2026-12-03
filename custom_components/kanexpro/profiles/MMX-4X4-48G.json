@@ -1,6 +1,6 @@
 {
  "model": "MMX-4X4-48G",
- "version": "1.0.7",
+ "version": "1.0.8",
  "wire": {
   "end": "!",
   "port": 8000,
