@@ -1,0 +1,790 @@
+{
+ "model": "SP-HDMI2X4-8K",
+ "version": "1.0.5",
+ "wire": {
+  "end": "\r\n",
+  "port": 8001,
+  "quiet": 0.6,
+  "timeout": 1.5,
+  "via": "RS-232 only: through a KanexPro control expander's serial port wired to it: the expander's IP address and that port's TCP port."
+ },
+ "refuse": {
+  "re": "^\\s*(E0\\d|\\[ERROR\\].*)\\s*$",
+  "names": [
+   null
+  ],
+  "m": true,
+  "a0": true,
+  "a1": true
+ },
+ "inputs": [
+  "HDMI 1",
+  "HDMI 2"
+ ],
+ "outputs": [
+  "HDMI out 1",
+  "HDMI out 2",
+  "HDMI out 3",
+  "HDMI out 4"
+ ],
+ "ops": {
+  "input": {
+   "Cmd": "set input {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 2
+    }
+   ]
+  },
+  "auto_switch": {
+   "Cmd": "set auto switch {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "on",
+     "Off": "off",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "downscale": {
+   "Cmd": "set output {out} downscale {x}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 4
+    },
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 2
+    }
+   ]
+  },
+  "hdcp": {
+   "Cmd": "set output {out} hdcp {x}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 4
+    },
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 4
+    }
+   ]
+  },
+  "analog_gain": {
+   "Cmd": "set analog gain {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": -79,
+     "Hi": 0
+    }
+   ]
+  },
+  "analog_mute": {
+   "Cmd": "set analog mute {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "on",
+     "Off": "off",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "front_keys": {
+   "Cmd": "set key {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "on",
+     "Off": "off",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "ir": {
+   "Cmd": "set ir {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "on",
+     "Off": "off",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  }
+ },
+ "ctls": [
+  {
+   "name": "input",
+   "label": "Show",
+   "kind": "combo",
+   "op": "input",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "HDMI 1",
+    "HDMI 2"
+   ],
+   "lo": 1,
+   "key": "source",
+   "group": "Show"
+  },
+  {
+   "name": "auto_switch",
+   "label": "Switch to a new source by itself",
+   "kind": "toggle",
+   "op": "auto_switch",
+   "fixed": {},
+   "value": "on",
+   "key": "auto_switch",
+   "group": "Show"
+  },
+  {
+   "name": "downscale_out1",
+   "label": "HDMI out 1 Scale down",
+   "kind": "combo",
+   "op": "downscale",
+   "fixed": {
+    "out": 1
+   },
+   "value": "x",
+   "choices": [
+    "Auto",
+    "Never",
+    "Always 1080p"
+   ],
+   "lo": 0,
+   "idx": 1,
+   "group": "Picture"
+  },
+  {
+   "name": "downscale_out2",
+   "label": "HDMI out 2 Scale down",
+   "kind": "combo",
+   "op": "downscale",
+   "fixed": {
+    "out": 2
+   },
+   "value": "x",
+   "choices": [
+    "Auto",
+    "Never",
+    "Always 1080p"
+   ],
+   "lo": 0,
+   "idx": 2,
+   "group": "Picture"
+  },
+  {
+   "name": "downscale_out3",
+   "label": "HDMI out 3 Scale down",
+   "kind": "combo",
+   "op": "downscale",
+   "fixed": {
+    "out": 3
+   },
+   "value": "x",
+   "choices": [
+    "Auto",
+    "Never",
+    "Always 1080p"
+   ],
+   "lo": 0,
+   "idx": 3,
+   "group": "Picture"
+  },
+  {
+   "name": "downscale_out4",
+   "label": "HDMI out 4 Scale down",
+   "kind": "combo",
+   "op": "downscale",
+   "fixed": {
+    "out": 4
+   },
+   "value": "x",
+   "choices": [
+    "Auto",
+    "Never",
+    "Always 1080p"
+   ],
+   "lo": 0,
+   "idx": 4,
+   "group": "Picture"
+  },
+  {
+   "name": "hdcp_out1",
+   "label": "HDMI out 1 HDCP",
+   "kind": "combo",
+   "op": "hdcp",
+   "fixed": {
+    "out": 1
+   },
+   "value": "x",
+   "choices": [
+    "Follow the screen",
+    "Follow the source",
+    "HDCP 1.4",
+    "HDCP 2.2"
+   ],
+   "lo": 1,
+   "idx": 1,
+   "group": "Picture"
+  },
+  {
+   "name": "hdcp_out2",
+   "label": "HDMI out 2 HDCP",
+   "kind": "combo",
+   "op": "hdcp",
+   "fixed": {
+    "out": 2
+   },
+   "value": "x",
+   "choices": [
+    "Follow the screen",
+    "Follow the source",
+    "HDCP 1.4",
+    "HDCP 2.2"
+   ],
+   "lo": 1,
+   "idx": 2,
+   "group": "Picture"
+  },
+  {
+   "name": "hdcp_out3",
+   "label": "HDMI out 3 HDCP",
+   "kind": "combo",
+   "op": "hdcp",
+   "fixed": {
+    "out": 3
+   },
+   "value": "x",
+   "choices": [
+    "Follow the screen",
+    "Follow the source",
+    "HDCP 1.4",
+    "HDCP 2.2"
+   ],
+   "lo": 1,
+   "idx": 3,
+   "group": "Picture"
+  },
+  {
+   "name": "hdcp_out4",
+   "label": "HDMI out 4 HDCP",
+   "kind": "combo",
+   "op": "hdcp",
+   "fixed": {
+    "out": 4
+   },
+   "value": "x",
+   "choices": [
+    "Follow the screen",
+    "Follow the source",
+    "HDCP 1.4",
+    "HDCP 2.2"
+   ],
+   "lo": 1,
+   "idx": 4,
+   "group": "Picture"
+  },
+  {
+   "name": "analog_gain",
+   "label": "Analog out level (dB)",
+   "kind": "knob",
+   "op": "analog_gain",
+   "fixed": {},
+   "value": "x",
+   "min": -79,
+   "max": 0,
+   "key": "analog_gain",
+   "group": "Sound"
+  },
+  {
+   "name": "analog_mute",
+   "label": "Mute the analog out",
+   "kind": "toggle",
+   "op": "analog_mute",
+   "fixed": {},
+   "value": "on",
+   "key": "analog_mute",
+   "group": "Sound"
+  },
+  {
+   "name": "front_keys",
+   "label": "Front buttons work",
+   "kind": "toggle",
+   "op": "front_keys",
+   "fixed": {},
+   "value": "on",
+   "key": "front_keys",
+   "group": "Settings"
+  },
+  {
+   "name": "ir",
+   "label": "IR remote works",
+   "kind": "toggle",
+   "op": "ir",
+   "fixed": {},
+   "value": "on",
+   "key": "ir",
+   "group": "Settings"
+  },
+  {
+   "name": "power",
+   "label": "Power",
+   "kind": "led",
+   "key": "power",
+   "group": "Readings"
+  },
+  {
+   "name": "res",
+   "label": "Test pattern resolution",
+   "kind": "text",
+   "choices": [
+    "8K30Hz",
+    "4K120Hz",
+    "4K100Hz",
+    "5K60Hz",
+    "5K50Hz",
+    "5K30Hz",
+    "5K25Hz",
+    "5K24Hz",
+    "4K60Hz",
+    "4K50Hz",
+    "4K25Hz",
+    "4K24Hz",
+    "1080P60Hz",
+    "480P60Hz",
+    "5760P50Hz"
+   ],
+   "lo": 1,
+   "key": "res",
+   "group": "Readings"
+  },
+  {
+   "name": "pat",
+   "label": "Test pattern",
+   "kind": "text",
+   "choices": [
+    "Color bar",
+    "Checkboard",
+    "Strip",
+    "Red",
+    "Green",
+    "Blue",
+    "White",
+    "Ramp",
+    "Red ramp",
+    "Green ramp",
+    "Blue ramp",
+    "PRBS",
+    "Black"
+   ],
+   "lo": 1,
+   "key": "pat",
+   "group": "Readings"
+  },
+  {
+   "name": "edid_in1",
+   "label": "HDMI 1 EDID",
+   "kind": "text",
+   "key": "edid",
+   "idx": 1
+  },
+  {
+   "name": "edid_in2",
+   "label": "HDMI 2 EDID",
+   "kind": "text",
+   "key": "edid",
+   "idx": 2
+  },
+  {
+   "name": "version",
+   "label": "Firmware",
+   "kind": "text",
+   "key": "version",
+   "group": "Readings"
+  }
+ ],
+ "qs": [
+  {
+   "key": "source",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "^[iI][nN][pP][uU][tT]\\s+[hH][dD][mM][iI]\\s*(\\d)",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": false
+   },
+   "first": "#1",
+   "choices": [
+    "HDMI 1",
+    "HDMI 2"
+   ],
+   "base": 1
+  },
+  {
+   "key": "auto_switch",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "^[aA][uU][tT][oO][sS][wW][iI][tT][cC][hH]\\s+([oO][nN]|[oO][fF][fF])",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "power",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "^[pP][oO][wW][eE][rR]\\s+([oO][nN]|[oO][fF][fF])",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "front_keys",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "^[kK][eE][yY]\\s+([oO][nN]|[oO][fF][fF])",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "ir",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "[iI][rR]:\\s*([oO][nN]|[oO][fF][fF])",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "res",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "^[gG][eE][nN][eE][rR][aA][tT][oO][rR]\\s+(\\S+)",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": false
+   },
+   "first": "#1",
+   "choices": [
+    "8K30Hz",
+    "4K120Hz",
+    "4K100Hz",
+    "5K60Hz",
+    "5K50Hz",
+    "5K30Hz",
+    "5K25Hz",
+    "5K24Hz",
+    "4K60Hz",
+    "4K50Hz",
+    "4K25Hz",
+    "4K24Hz",
+    "1080P60Hz",
+    "480P60Hz",
+    "5760P50Hz"
+   ],
+   "base": 1
+  },
+  {
+   "key": "pat",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "^[gG][eE][nN][eE][rR][aA][tT][oO][rR]\\s+\\S+\\s+(.+?)\\s*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "choices": [
+    "Color bar",
+    "Checkboard",
+    "Strip",
+    "Red",
+    "Green",
+    "Blue",
+    "White",
+    "Ramp",
+    "Red ramp",
+    "Green ramp",
+    "Blue ramp",
+    "PRBS",
+    "Black"
+   ],
+   "base": 1
+  },
+  {
+   "key": "edid",
+   "kind": "each",
+   "as": "str",
+   "re": {
+    "re": "[eE][dD][iI][dD]\\s+(.+?)\\s*$",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": true
+   },
+   "first": "#1"
+  },
+  {
+   "key": "version",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "[mM][cC][uU] [vV][eE][rR][sS][iI][oO][nN]:\\s*[vV]?([\\d.]+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "analog_gain",
+   "kind": "scalar",
+   "as": "int",
+   "re": {
+    "re": "[aA][nN][aA][lL][oO][gG] [gG][aA][iI][nN]\\s*(-?\\d+)\\s*[dD][bB]",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "analog_mute",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "^([oO][nN]|[oO][fF][fF])\\s*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  }
+ ],
+ "asks": [
+  {
+   "cmd": "get input",
+   "keys": [
+    "source"
+   ],
+   "qs": [
+    {
+     "q": 1,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "get auto switch",
+   "keys": [
+    "auto_switch"
+   ],
+   "qs": [
+    {
+     "q": 2,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "get power",
+   "keys": [
+    "power"
+   ],
+   "qs": [
+    {
+     "q": 3,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "get key",
+   "keys": [
+    "front_keys"
+   ],
+   "qs": [
+    {
+     "q": 4,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "get ir",
+   "keys": [
+    "ir"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "get generator",
+   "keys": [
+    "res",
+    "pat"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 0
+    },
+    {
+     "q": 7,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "get edid 1",
+   "keys": [
+    "edid"
+   ],
+   "qs": [
+    {
+     "q": 8,
+     "n": 1
+    }
+   ]
+  },
+  {
+   "cmd": "get edid 2",
+   "keys": [
+    "edid"
+   ],
+   "qs": [
+    {
+     "q": 8,
+     "n": 2
+    }
+   ]
+  },
+  {
+   "cmd": "get fw version",
+   "keys": [
+    "version"
+   ],
+   "qs": [
+    {
+     "q": 9,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "get analog gain",
+   "keys": [
+    "analog_gain"
+   ],
+   "qs": [
+    {
+     "q": 10,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "get analog mute",
+   "keys": [
+    "analog_mute"
+   ],
+   "qs": [
+    {
+     "q": 11,
+     "n": 0
+    }
+   ]
+  }
+ ],
+ "events": [],
+ "zones": [
+  {
+   "name": "zone",
+   "source": "input"
+  }
+ ]
+}

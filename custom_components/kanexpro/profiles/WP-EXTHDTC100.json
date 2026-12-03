@@ -1,0 +1,796 @@
+{
+ "model": "WP-EXTHDTC100",
+ "version": "1.0.5",
+ "wire": {
+  "end": "\r\n",
+  "port": 8001,
+  "quiet": 0.6,
+  "timeout": 1.5,
+  "via": "RS-232 only: through a KanexPro control expander's serial port wired to it: the expander's IP address and that port's TCP port."
+ },
+ "refuse": {
+  "re": "(\\b[eE][rR][rR][oO][rR]\\b|\\b[eE][rR][rR]\\b|[uU][nN][kK][nN][oO][wW][nN]|[iI][nN][vV][aA][lL][iI][dD]|[iI][lL][lL][eE][gG][aA][lL]|\\b[fF][aA][iI][lL]([eE][dD]|[uU][rR][eE])?\\b|[nN][oO][tT] [sS][uU][pP][pP][oO][rR][tT]|[uU][nN][sS][uU][pP][pP][oO][rR][tT][eE][dD]|[wW][rR][oO][nN][gG]|[oO][uU][tT] [oO][fF] [rR][aA][nN][gG][eE]|[cC][oO][mM][mM][aA][nN][dD] [nN][oO][tT] [fF][oO][uU][nN][dD])",
+  "names": [
+   null,
+   null
+  ],
+  "m": false,
+  "a0": false,
+  "a1": false
+ },
+ "inputs": [
+  "USB-C",
+  "HDMI"
+ ],
+ "outputs": [
+  "Receiver HDMI out"
+ ],
+ "ops": {
+  "input": {
+   "Cmd": "set tx source {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 3
+    }
+   ]
+  },
+  "auto_switch": {
+   "Cmd": "set tx autoswitch {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "on",
+     "Off": "off",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "auto_switch_mode": {
+   "Cmd": "set tx autoswitch mode {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 1
+    }
+   ]
+  },
+  "usb_host": {
+   "Cmd": "set tx usb {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 2
+    }
+   ]
+  },
+  "rx_usb_power": {
+   "Cmd": "set rx usbd5v to {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 2
+    }
+   ]
+  },
+  "input_hdcp": {
+   "Cmd": "set tx input {in} hdcp declaration {x}",
+   "Args": [
+    {
+     "Name": "in",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 2
+    },
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 2
+    }
+   ]
+  },
+  "rx_display": {
+   "Cmd": "set rx output display {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 3
+    }
+   ]
+  },
+  "rx_hdcp": {
+   "Cmd": "set rx output hdcp {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 3
+    }
+   ]
+  },
+  "rx_audio_mute": {
+   "Cmd": "set rx audio mute {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "on",
+     "Off": "off",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "front_keys": {
+   "Cmd": "set tx key {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "on",
+     "Off": "off",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "display_power": {
+   "Cmd": "set display 2 power {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "on",
+     "Off": "off",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "display_auto_power": {
+   "Cmd": "set display 2 auto power function {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "on",
+     "Off": "off",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "display_on_time": {
+   "Cmd": "set display 2 auto power on time {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 1200
+    }
+   ]
+  },
+  "display_off_time": {
+   "Cmd": "set display 2 auto power off time {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 1200
+    }
+   ]
+  },
+  "display_control": {
+   "Cmd": "set display rx control type {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 7,
+     "Words": [
+      "001",
+      "010",
+      "011",
+      "100",
+      "101",
+      "110",
+      "111"
+     ]
+    }
+   ]
+  }
+ },
+ "ctls": [
+  {
+   "name": "input",
+   "label": "Show",
+   "kind": "combo",
+   "op": "input",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "USB-C",
+    "HDMI",
+    "Test pattern"
+   ],
+   "lo": 1,
+   "key": "source",
+   "group": "Show"
+  },
+  {
+   "name": "auto_switch",
+   "label": "Switch to a new source by itself",
+   "kind": "toggle",
+   "op": "auto_switch",
+   "fixed": {},
+   "value": "on",
+   "key": "auto_switch",
+   "group": "Show"
+  },
+  {
+   "name": "auto_switch_mode",
+   "label": "Auto switch when",
+   "kind": "combo",
+   "op": "auto_switch_mode",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "A cable is plugged in",
+    "A picture arrives"
+   ],
+   "lo": 0,
+   "key": "auto_switch_mode",
+   "group": "Show"
+  },
+  {
+   "name": "usb_host",
+   "label": "USB goes to",
+   "kind": "combo",
+   "op": "usb_host",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Follow the picture",
+    "USB-C laptop",
+    "USB-B computer"
+   ],
+   "lo": 0,
+   "key": "usb_host",
+   "group": "USB"
+  },
+  {
+   "name": "rx_usb_power",
+   "label": "Receiver USB port power",
+   "kind": "combo",
+   "op": "rx_usb_power",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Off",
+    "Follow the computer",
+    "Always on"
+   ],
+   "lo": 0,
+   "group": "USB"
+  },
+  {
+   "name": "input_hdcp_in1",
+   "label": "USB-C Input HDCP",
+   "kind": "combo",
+   "op": "input_hdcp",
+   "fixed": {
+    "in": 1
+   },
+   "value": "x",
+   "choices": [
+    "Off",
+    "HDCP 1.4",
+    "HDCP 2.3"
+   ],
+   "lo": 0,
+   "idx": 1,
+   "group": "Picture"
+  },
+  {
+   "name": "input_hdcp_in2",
+   "label": "HDMI Input HDCP",
+   "kind": "combo",
+   "op": "input_hdcp",
+   "fixed": {
+    "in": 2
+   },
+   "value": "x",
+   "choices": [
+    "Off",
+    "HDCP 1.4",
+    "HDCP 2.3"
+   ],
+   "lo": 0,
+   "idx": 2,
+   "group": "Picture"
+  },
+  {
+   "name": "rx_display",
+   "label": "Receiver HDMI out shows",
+   "kind": "combo",
+   "op": "rx_display",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Off",
+    "The picture",
+    "Picture muted",
+    "Test pattern"
+   ],
+   "lo": 0,
+   "group": "Picture"
+  },
+  {
+   "name": "rx_hdcp",
+   "label": "Receiver output HDCP",
+   "kind": "combo",
+   "op": "rx_hdcp",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Signal management",
+    "Follow the screen",
+    "HDCP 1.4",
+    "HDCP 2.3"
+   ],
+   "lo": 0,
+   "group": "Picture"
+  },
+  {
+   "name": "rx_audio_mute",
+   "label": "Mute the receiver's audio out",
+   "kind": "toggle",
+   "op": "rx_audio_mute",
+   "fixed": {},
+   "value": "on",
+   "key": "rx_audio_mute",
+   "group": "Sound"
+  },
+  {
+   "name": "front_keys",
+   "label": "Front buttons work",
+   "kind": "toggle",
+   "op": "front_keys",
+   "fixed": {},
+   "value": "on",
+   "key": "front_keys",
+   "group": "Settings"
+  },
+  {
+   "name": "display_power",
+   "label": "Screen power",
+   "kind": "toggle",
+   "op": "display_power",
+   "fixed": {},
+   "value": "on",
+   "group": "Screen"
+  },
+  {
+   "name": "display_auto_power",
+   "label": "Turn the screen on and off with the picture",
+   "kind": "toggle",
+   "op": "display_auto_power",
+   "fixed": {},
+   "value": "on",
+   "group": "Screen"
+  },
+  {
+   "name": "display_on_time",
+   "label": "Screen on after (s)",
+   "kind": "knob",
+   "op": "display_on_time",
+   "fixed": {},
+   "value": "x",
+   "min": 0,
+   "max": 1200,
+   "group": "Screen"
+  },
+  {
+   "name": "display_off_time",
+   "label": "Screen off after (s)",
+   "kind": "knob",
+   "op": "display_off_time",
+   "fixed": {},
+   "value": "x",
+   "min": 0,
+   "max": 1200,
+   "group": "Screen"
+  },
+  {
+   "name": "display_control",
+   "label": "Screen control by",
+   "kind": "combo",
+   "op": "display_control",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "CEC",
+    "RS-232",
+    "CEC and RS-232",
+    "IR",
+    "CEC and IR",
+    "RS-232 and IR",
+    "CEC, RS-232 and IR"
+   ],
+   "lo": 1,
+   "group": "Screen"
+  },
+  {
+   "name": "hdbt_link",
+   "label": "HDBaseT link",
+   "kind": "led",
+   "key": "hdbt_link",
+   "group": "Readings"
+  },
+  {
+   "name": "hdbt_length",
+   "label": "Cable length (m)",
+   "kind": "text",
+   "key": "hdbt_length",
+   "group": "Readings"
+  },
+  {
+   "name": "temp",
+   "label": "Temperature (C)",
+   "kind": "text",
+   "key": "temp",
+   "group": "Readings"
+  },
+  {
+   "name": "version",
+   "label": "Firmware (wall plate)",
+   "kind": "text",
+   "key": "version",
+   "group": "Readings"
+  },
+  {
+   "name": "rx_version",
+   "label": "Firmware (receiver)",
+   "kind": "text",
+   "key": "rx_version",
+   "group": "Readings"
+  }
+ ],
+ "qs": [
+  {
+   "key": "source",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "\\b([oO][fF][fF]|[uU][sS][bB]-?[cC]|[hH][dD][mM][iI]|[iI][nN][tT][eE][rR][nN][aA][lL] [pP][aA][tT][tT][eE][rR][nN])\\b",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "choices": [
+    "Off",
+    "USB-C",
+    "HDMI",
+    "Internal pattern"
+   ]
+  },
+  {
+   "key": "auto_switch",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "\\b([oO][nN]|[oO][fF][fF])\\s*$",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": true
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "auto_switch_mode",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "(5[vV] [dD][eE][tT][eE][cC][tT][iI][oO][nN]|[sS][iI][gG][nN][aA][lL] [dD][eE][tT][eE][cC][tT][iI][oO][nN])",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "choices": [
+    "5V detection",
+    "Signal detection"
+   ]
+  },
+  {
+   "key": "front_keys",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "\\b([oO][nN]|[oO][fF][fF])\\s*$",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": true
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "hdbt_link",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "[hH][dD][bB][tT] [lL][iI][nN][kK]:\\s*([oO][nN]|[oO][fF][fF])",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "hdbt_length",
+   "kind": "scalar",
+   "as": "int",
+   "re": {
+    "re": "[hH][dD][bB][tT] [lL][eE][nN][gG][tT][hH]:\\s*(\\d+)\\s*[mM]",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "temp",
+   "kind": "scalar",
+   "as": "int",
+   "re": {
+    "re": "(\\d+)\\s*[cC]\\b",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "version",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "[tT][xX] [fF][wW]\\s+[vV]?([\\d.]+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "rx_version",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "[rR][xX] [fF][wW]\\s+([vV]?[\\d.]+|[nN][oO] [lL][iI][nN][kK])",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "usb_host",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "([fF][oO][lL][lL][oO][wW] [vV][iI][dD][eE][oO]|[uU][sS][bB]-[cC] [hH][oO][sS][tT]|[uU][sS][bB]-[bB] [hH][oO][sS][tT])",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "choices": [
+    "Follow video",
+    "USB-C host",
+    "USB-B host"
+   ]
+  },
+  {
+   "key": "rx_audio_mute",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "[mM][uU][tT][eE]\\s+([oO][nN]|[oO][fF][fF])",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  }
+ ],
+ "asks": [
+  {
+   "cmd": "get tx source",
+   "keys": [
+    "source"
+   ],
+   "qs": [
+    {
+     "q": 1,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "get tx autoswitch",
+   "keys": [
+    "auto_switch"
+   ],
+   "qs": [
+    {
+     "q": 2,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "get tx autoswitch mode",
+   "keys": [
+    "auto_switch_mode"
+   ],
+   "qs": [
+    {
+     "q": 3,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "get tx key",
+   "keys": [
+    "front_keys"
+   ],
+   "qs": [
+    {
+     "q": 4,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "get hdbt link",
+   "keys": [
+    "hdbt_link"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "get hdbt length",
+   "keys": [
+    "hdbt_length"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "get temp",
+   "keys": [
+    "temp"
+   ],
+   "qs": [
+    {
+     "q": 7,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "get version",
+   "keys": [
+    "version",
+    "rx_version"
+   ],
+   "qs": [
+    {
+     "q": 8,
+     "n": 0
+    },
+    {
+     "q": 9,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "get tx usb",
+   "keys": [
+    "usb_host"
+   ],
+   "qs": [
+    {
+     "q": 10,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "get rx audio mute",
+   "keys": [
+    "rx_audio_mute"
+   ],
+   "qs": [
+    {
+     "q": 11,
+     "n": 0
+    }
+   ]
+  }
+ ],
+ "events": [],
+ "zones": [
+  {
+   "name": "zone",
+   "source": "input"
+  }
+ ]
+}

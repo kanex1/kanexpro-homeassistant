@@ -1,0 +1,765 @@
+{
+ "model": "WP-IPKEYPAD8",
+ "version": "1.0.5",
+ "wire": {
+  "end": "\r",
+  "port": 23,
+  "quiet": 0.35,
+  "timeout": 1.5,
+  "telnet": true
+ },
+ "refuse": {
+  "re": "(\\b[eE][rR][rR][oO][rR]\\b|\\b[eE][rR][rR]\\b|[uU][nN][kK][nN][oO][wW][nN]|[iI][nN][vV][aA][lL][iI][dD]|[iI][lL][lL][eE][gG][aA][lL]|\\b[fF][aA][iI][lL]([eE][dD]|[uU][rR][eE])?\\b|[nN][oO][tT] [sS][uU][pP][pP][oO][rR][tT]|[uU][nN][sS][uU][pP][pP][oO][rR][tT][eE][dD]|[wW][rR][oO][nN][gG]|[oO][uU][tT] [oO][fF] [rR][aA][nN][gG][eE]|[cC][oO][mM][mM][aA][nN][dD] [nN][oO][tT] [fF][oO][uU][nN][dD])",
+  "names": [
+   null,
+   null
+  ],
+  "m": false,
+  "a0": false,
+  "a1": false
+ },
+ "inputs": [],
+ "outputs": [],
+ "ops": {
+  "relay": {
+   "Cmd": "RELAY 1 {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 3,
+     "Words": [
+      "CLOSE",
+      "OPEN",
+      "TOGGLE"
+     ]
+    }
+   ]
+  },
+  "macro": {
+   "Cmd": "MACRO RUN {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 32
+    }
+   ]
+  },
+  "macro_stop": {
+   "Cmd": "MACRO STOP",
+   "Args": []
+  },
+  "backlight": {
+   "Cmd": "BACKLIGHT {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 100
+    }
+   ]
+  },
+  "blue": {
+   "Cmd": "LEDBLUES {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 100
+    }
+   ]
+  },
+  "red": {
+   "Cmd": "LEDREDS {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 100
+    }
+   ]
+  },
+  "button_blue": {
+   "Cmd": "LEDBLUE {btn} {x}",
+   "Args": [
+    {
+     "Name": "btn",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 8
+    },
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 100
+    }
+   ]
+  },
+  "button_red": {
+   "Cmd": "LEDRED {btn} {x}",
+   "Args": [
+    {
+     "Name": "btn",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 8
+    },
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 100
+    }
+   ]
+  }
+ },
+ "ctls": [
+  {
+   "name": "relay",
+   "label": "Relay",
+   "kind": "combo",
+   "op": "relay",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "1",
+    "2",
+    "3"
+   ],
+   "lo": 1,
+   "group": "Relay"
+  },
+  {
+   "name": "macro_1",
+   "label": "Run a macro 1",
+   "kind": "trigger",
+   "op": "macro",
+   "fixed": {
+    "x": 1
+   },
+   "group": "Macros"
+  },
+  {
+   "name": "macro_2",
+   "label": "Run a macro 2",
+   "kind": "trigger",
+   "op": "macro",
+   "fixed": {
+    "x": 2
+   },
+   "group": "Macros"
+  },
+  {
+   "name": "macro_3",
+   "label": "Run a macro 3",
+   "kind": "trigger",
+   "op": "macro",
+   "fixed": {
+    "x": 3
+   },
+   "group": "Macros"
+  },
+  {
+   "name": "macro_4",
+   "label": "Run a macro 4",
+   "kind": "trigger",
+   "op": "macro",
+   "fixed": {
+    "x": 4
+   },
+   "group": "Macros"
+  },
+  {
+   "name": "macro_5",
+   "label": "Run a macro 5",
+   "kind": "trigger",
+   "op": "macro",
+   "fixed": {
+    "x": 5
+   },
+   "group": "Macros"
+  },
+  {
+   "name": "macro_6",
+   "label": "Run a macro 6",
+   "kind": "trigger",
+   "op": "macro",
+   "fixed": {
+    "x": 6
+   },
+   "group": "Macros"
+  },
+  {
+   "name": "macro_7",
+   "label": "Run a macro 7",
+   "kind": "trigger",
+   "op": "macro",
+   "fixed": {
+    "x": 7
+   },
+   "group": "Macros"
+  },
+  {
+   "name": "macro_8",
+   "label": "Run a macro 8",
+   "kind": "trigger",
+   "op": "macro",
+   "fixed": {
+    "x": 8
+   },
+   "group": "Macros"
+  },
+  {
+   "name": "macro_9",
+   "label": "Run a macro 9",
+   "kind": "trigger",
+   "op": "macro",
+   "fixed": {
+    "x": 9
+   },
+   "group": "Macros"
+  },
+  {
+   "name": "macro_10",
+   "label": "Run a macro 10",
+   "kind": "trigger",
+   "op": "macro",
+   "fixed": {
+    "x": 10
+   },
+   "group": "Macros"
+  },
+  {
+   "name": "macro_11",
+   "label": "Run a macro 11",
+   "kind": "trigger",
+   "op": "macro",
+   "fixed": {
+    "x": 11
+   },
+   "group": "Macros"
+  },
+  {
+   "name": "macro_12",
+   "label": "Run a macro 12",
+   "kind": "trigger",
+   "op": "macro",
+   "fixed": {
+    "x": 12
+   },
+   "group": "Macros"
+  },
+  {
+   "name": "macro_13",
+   "label": "Run a macro 13",
+   "kind": "trigger",
+   "op": "macro",
+   "fixed": {
+    "x": 13
+   },
+   "group": "Macros"
+  },
+  {
+   "name": "macro_14",
+   "label": "Run a macro 14",
+   "kind": "trigger",
+   "op": "macro",
+   "fixed": {
+    "x": 14
+   },
+   "group": "Macros"
+  },
+  {
+   "name": "macro_15",
+   "label": "Run a macro 15",
+   "kind": "trigger",
+   "op": "macro",
+   "fixed": {
+    "x": 15
+   },
+   "group": "Macros"
+  },
+  {
+   "name": "macro_16",
+   "label": "Run a macro 16",
+   "kind": "trigger",
+   "op": "macro",
+   "fixed": {
+    "x": 16
+   },
+   "group": "Macros"
+  },
+  {
+   "name": "macro_17",
+   "label": "Run a macro 17",
+   "kind": "trigger",
+   "op": "macro",
+   "fixed": {
+    "x": 17
+   },
+   "group": "Macros"
+  },
+  {
+   "name": "macro_18",
+   "label": "Run a macro 18",
+   "kind": "trigger",
+   "op": "macro",
+   "fixed": {
+    "x": 18
+   },
+   "group": "Macros"
+  },
+  {
+   "name": "macro_19",
+   "label": "Run a macro 19",
+   "kind": "trigger",
+   "op": "macro",
+   "fixed": {
+    "x": 19
+   },
+   "group": "Macros"
+  },
+  {
+   "name": "macro_20",
+   "label": "Run a macro 20",
+   "kind": "trigger",
+   "op": "macro",
+   "fixed": {
+    "x": 20
+   },
+   "group": "Macros"
+  },
+  {
+   "name": "macro_21",
+   "label": "Run a macro 21",
+   "kind": "trigger",
+   "op": "macro",
+   "fixed": {
+    "x": 21
+   },
+   "group": "Macros"
+  },
+  {
+   "name": "macro_22",
+   "label": "Run a macro 22",
+   "kind": "trigger",
+   "op": "macro",
+   "fixed": {
+    "x": 22
+   },
+   "group": "Macros"
+  },
+  {
+   "name": "macro_23",
+   "label": "Run a macro 23",
+   "kind": "trigger",
+   "op": "macro",
+   "fixed": {
+    "x": 23
+   },
+   "group": "Macros"
+  },
+  {
+   "name": "macro_24",
+   "label": "Run a macro 24",
+   "kind": "trigger",
+   "op": "macro",
+   "fixed": {
+    "x": 24
+   },
+   "group": "Macros"
+  },
+  {
+   "name": "macro_25",
+   "label": "Run a macro 25",
+   "kind": "trigger",
+   "op": "macro",
+   "fixed": {
+    "x": 25
+   },
+   "group": "Macros"
+  },
+  {
+   "name": "macro_26",
+   "label": "Run a macro 26",
+   "kind": "trigger",
+   "op": "macro",
+   "fixed": {
+    "x": 26
+   },
+   "group": "Macros"
+  },
+  {
+   "name": "macro_27",
+   "label": "Run a macro 27",
+   "kind": "trigger",
+   "op": "macro",
+   "fixed": {
+    "x": 27
+   },
+   "group": "Macros"
+  },
+  {
+   "name": "macro_28",
+   "label": "Run a macro 28",
+   "kind": "trigger",
+   "op": "macro",
+   "fixed": {
+    "x": 28
+   },
+   "group": "Macros"
+  },
+  {
+   "name": "macro_29",
+   "label": "Run a macro 29",
+   "kind": "trigger",
+   "op": "macro",
+   "fixed": {
+    "x": 29
+   },
+   "group": "Macros"
+  },
+  {
+   "name": "macro_30",
+   "label": "Run a macro 30",
+   "kind": "trigger",
+   "op": "macro",
+   "fixed": {
+    "x": 30
+   },
+   "group": "Macros"
+  },
+  {
+   "name": "macro_31",
+   "label": "Run a macro 31",
+   "kind": "trigger",
+   "op": "macro",
+   "fixed": {
+    "x": 31
+   },
+   "group": "Macros"
+  },
+  {
+   "name": "macro_32",
+   "label": "Run a macro 32",
+   "kind": "trigger",
+   "op": "macro",
+   "fixed": {
+    "x": 32
+   },
+   "group": "Macros"
+  },
+  {
+   "name": "macro_stop",
+   "label": "Stop macros",
+   "kind": "trigger",
+   "op": "macro_stop",
+   "fixed": {},
+   "group": "Macros"
+  },
+  {
+   "name": "backlight",
+   "label": "Button lights (%)",
+   "kind": "knob",
+   "op": "backlight",
+   "fixed": {},
+   "value": "x",
+   "min": 0,
+   "max": 100,
+   "group": "Lights"
+  },
+  {
+   "name": "blue",
+   "label": "Blue lights (%)",
+   "kind": "knob",
+   "op": "blue",
+   "fixed": {},
+   "value": "x",
+   "min": 0,
+   "max": 100,
+   "group": "Lights"
+  },
+  {
+   "name": "red",
+   "label": "Red lights (%)",
+   "kind": "knob",
+   "op": "red",
+   "fixed": {},
+   "value": "x",
+   "min": 0,
+   "max": 100,
+   "group": "Lights"
+  },
+  {
+   "name": "button_blue_btn1",
+   "label": "Button 1 Blue (%)",
+   "kind": "knob",
+   "op": "button_blue",
+   "fixed": {
+    "btn": 1
+   },
+   "value": "x",
+   "min": 0,
+   "max": 100,
+   "idx": 1,
+   "group": "Button lights"
+  },
+  {
+   "name": "button_blue_btn2",
+   "label": "Button 2 Blue (%)",
+   "kind": "knob",
+   "op": "button_blue",
+   "fixed": {
+    "btn": 2
+   },
+   "value": "x",
+   "min": 0,
+   "max": 100,
+   "idx": 2,
+   "group": "Button lights"
+  },
+  {
+   "name": "button_blue_btn3",
+   "label": "Button 3 Blue (%)",
+   "kind": "knob",
+   "op": "button_blue",
+   "fixed": {
+    "btn": 3
+   },
+   "value": "x",
+   "min": 0,
+   "max": 100,
+   "idx": 3,
+   "group": "Button lights"
+  },
+  {
+   "name": "button_blue_btn4",
+   "label": "Button 4 Blue (%)",
+   "kind": "knob",
+   "op": "button_blue",
+   "fixed": {
+    "btn": 4
+   },
+   "value": "x",
+   "min": 0,
+   "max": 100,
+   "idx": 4,
+   "group": "Button lights"
+  },
+  {
+   "name": "button_blue_btn5",
+   "label": "Button 5 Blue (%)",
+   "kind": "knob",
+   "op": "button_blue",
+   "fixed": {
+    "btn": 5
+   },
+   "value": "x",
+   "min": 0,
+   "max": 100,
+   "idx": 5,
+   "group": "Button lights"
+  },
+  {
+   "name": "button_blue_btn6",
+   "label": "Button 6 Blue (%)",
+   "kind": "knob",
+   "op": "button_blue",
+   "fixed": {
+    "btn": 6
+   },
+   "value": "x",
+   "min": 0,
+   "max": 100,
+   "idx": 6,
+   "group": "Button lights"
+  },
+  {
+   "name": "button_blue_btn7",
+   "label": "Button 7 Blue (%)",
+   "kind": "knob",
+   "op": "button_blue",
+   "fixed": {
+    "btn": 7
+   },
+   "value": "x",
+   "min": 0,
+   "max": 100,
+   "idx": 7,
+   "group": "Button lights"
+  },
+  {
+   "name": "button_blue_btn8",
+   "label": "Button 8 Blue (%)",
+   "kind": "knob",
+   "op": "button_blue",
+   "fixed": {
+    "btn": 8
+   },
+   "value": "x",
+   "min": 0,
+   "max": 100,
+   "idx": 8,
+   "group": "Button lights"
+  },
+  {
+   "name": "button_red_btn1",
+   "label": "Button 1 Red (%)",
+   "kind": "knob",
+   "op": "button_red",
+   "fixed": {
+    "btn": 1
+   },
+   "value": "x",
+   "min": 0,
+   "max": 100,
+   "idx": 1,
+   "group": "Button lights"
+  },
+  {
+   "name": "button_red_btn2",
+   "label": "Button 2 Red (%)",
+   "kind": "knob",
+   "op": "button_red",
+   "fixed": {
+    "btn": 2
+   },
+   "value": "x",
+   "min": 0,
+   "max": 100,
+   "idx": 2,
+   "group": "Button lights"
+  },
+  {
+   "name": "button_red_btn3",
+   "label": "Button 3 Red (%)",
+   "kind": "knob",
+   "op": "button_red",
+   "fixed": {
+    "btn": 3
+   },
+   "value": "x",
+   "min": 0,
+   "max": 100,
+   "idx": 3,
+   "group": "Button lights"
+  },
+  {
+   "name": "button_red_btn4",
+   "label": "Button 4 Red (%)",
+   "kind": "knob",
+   "op": "button_red",
+   "fixed": {
+    "btn": 4
+   },
+   "value": "x",
+   "min": 0,
+   "max": 100,
+   "idx": 4,
+   "group": "Button lights"
+  },
+  {
+   "name": "button_red_btn5",
+   "label": "Button 5 Red (%)",
+   "kind": "knob",
+   "op": "button_red",
+   "fixed": {
+    "btn": 5
+   },
+   "value": "x",
+   "min": 0,
+   "max": 100,
+   "idx": 5,
+   "group": "Button lights"
+  },
+  {
+   "name": "button_red_btn6",
+   "label": "Button 6 Red (%)",
+   "kind": "knob",
+   "op": "button_red",
+   "fixed": {
+    "btn": 6
+   },
+   "value": "x",
+   "min": 0,
+   "max": 100,
+   "idx": 6,
+   "group": "Button lights"
+  },
+  {
+   "name": "button_red_btn7",
+   "label": "Button 7 Red (%)",
+   "kind": "knob",
+   "op": "button_red",
+   "fixed": {
+    "btn": 7
+   },
+   "value": "x",
+   "min": 0,
+   "max": 100,
+   "idx": 7,
+   "group": "Button lights"
+  },
+  {
+   "name": "button_red_btn8",
+   "label": "Button 8 Red (%)",
+   "kind": "knob",
+   "op": "button_red",
+   "fixed": {
+    "btn": 8
+   },
+   "value": "x",
+   "min": 0,
+   "max": 100,
+   "idx": 8,
+   "group": "Button lights"
+  },
+  {
+   "name": "version",
+   "label": "Firmware",
+   "kind": "text",
+   "key": "version",
+   "group": "Readings"
+  }
+ ],
+ "qs": [
+  {
+   "key": "version",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "^\\s*([vV]?\\d+\\.[\\d.]*)\\s*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1"
+  }
+ ],
+ "asks": [
+  {
+   "cmd": "VER",
+   "keys": [
+    "version"
+   ],
+   "qs": [
+    {
+     "q": 1,
+     "n": 0
+    }
+   ]
+  }
+ ],
+ "events": [],
+ "zones": []
+}

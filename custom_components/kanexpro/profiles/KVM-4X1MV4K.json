@@ -1,0 +1,1465 @@
+{
+ "model": "KVM-4X1MV4K",
+ "version": "1.0.6",
+ "wire": {
+  "end": "!",
+  "port": 8001,
+  "quiet": 0.6,
+  "timeout": 1.5,
+  "via": "RS-232 only: through a KanexPro control expander's serial port wired to it: the expander's IP address and that port's TCP port."
+ },
+ "refuse": {
+  "re": "(\\b[eE][rR][rR][oO][rR]\\b|\\b[eE][rR][rR]\\b|[uU][nN][kK][nN][oO][wW][nN]|[iI][nN][vV][aA][lL][iI][dD]|[iI][lL][lL][eE][gG][aA][lL]|\\b[fF][aA][iI][lL]([eE][dD]|[uU][rR][eE])?\\b|[nN][oO][tT] [sS][uU][pP][pP][oO][rR][tT]|[uU][nN][sS][uU][pP][pP][oO][rR][tT][eE][dD]|[wW][rR][oO][nN][gG]|[oO][uU][tT] [oO][fF] [rR][aA][nN][gG][eE]|[cC][oO][mM][mM][aA][nN][dD] [nN][oO][tT] [fF][oO][uU][nN][dD])",
+  "names": [
+   null,
+   null
+  ],
+  "m": false,
+  "a0": false,
+  "a1": false
+ },
+ "inputs": [
+  "HDMI 1",
+  "HDMI 2",
+  "HDMI 3",
+  "HDMI 4"
+ ],
+ "outputs": [
+  "HDMI out"
+ ],
+ "ops": {
+  "input": {
+   "Cmd": "s in source {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 4
+    }
+   ]
+  },
+  "layout": {
+   "Cmd": "s multiview {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 5
+    }
+   ]
+  },
+  "pip_position": {
+   "Cmd": "s PIP position {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 4
+    }
+   ]
+  },
+  "pip_size": {
+   "Cmd": "s PIP size {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 3
+    }
+   ]
+  },
+  "pbp_mode": {
+   "Cmd": "s PBP mode {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 2
+    }
+   ]
+  },
+  "pbp_aspect": {
+   "Cmd": "s PBP aspect {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 2
+    }
+   ]
+  },
+  "triple_mode": {
+   "Cmd": "s triple mode {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 2
+    }
+   ]
+  },
+  "triple_aspect": {
+   "Cmd": "s triple aspect {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 2
+    }
+   ]
+  },
+  "quad_mode": {
+   "Cmd": "s quad mode {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 2
+    }
+   ]
+  },
+  "quad_aspect": {
+   "Cmd": "s quad aspect {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 2
+    }
+   ]
+  },
+  "usb_window": {
+   "Cmd": "s usb select win {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 4
+    }
+   ]
+  },
+  "mousekeys": {
+   "Cmd": "s mousekeys {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "1",
+     "Off": "0",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "roaming": {
+   "Cmd": "s multiview 0 roaming switch {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "1",
+     "Off": "0",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "usb_border": {
+   "Cmd": "s window usb border {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "1",
+     "Off": "0",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "source_osd": {
+   "Cmd": "s window source osd {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "1",
+     "Off": "0",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "auto_switch": {
+   "Cmd": "s auto switch {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "1",
+     "Off": "0",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "audio": {
+   "Cmd": "s output audio {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 4
+    }
+   ]
+  },
+  "volume": {
+   "Cmd": "s output audio vol {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 100
+    }
+   ]
+  },
+  "mute": {
+   "Cmd": "s output audio mute {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "1",
+     "Off": "0",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "resolution": {
+   "Cmd": "s output res {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 15
+    }
+   ]
+  },
+  "itc": {
+   "Cmd": "s output itc {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 2
+    }
+   ]
+  },
+  "vka": {
+   "Cmd": "s output vka {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 2
+    }
+   ]
+  },
+  "power": {
+   "Cmd": "power {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "1",
+     "Off": "0",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  }
+ },
+ "ctls": [
+  {
+   "name": "input",
+   "label": "Show (single screen)",
+   "kind": "combo",
+   "op": "input",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "HDMI 1",
+    "HDMI 2",
+    "HDMI 3",
+    "HDMI 4"
+   ],
+   "lo": 1,
+   "key": "source",
+   "group": "Show"
+  },
+  {
+   "name": "layout",
+   "label": "Layout",
+   "kind": "combo",
+   "op": "layout",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Single screen",
+    "PIP",
+    "PBP",
+    "Triple",
+    "Quad"
+   ],
+   "lo": 1,
+   "key": "layout",
+   "group": "Layout"
+  },
+  {
+   "name": "pip_position",
+   "label": "Picture-in-picture position",
+   "kind": "combo",
+   "op": "pip_position",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Left top",
+    "Left bottom",
+    "Right top",
+    "Right bottom"
+   ],
+   "lo": 1,
+   "key": "pip_position",
+   "group": "Layout"
+  },
+  {
+   "name": "pip_size",
+   "label": "Picture-in-picture size",
+   "kind": "combo",
+   "op": "pip_size",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Small",
+    "Middle",
+    "Large"
+   ],
+   "lo": 1,
+   "key": "pip_size",
+   "group": "Layout"
+  },
+  {
+   "name": "pbp_mode",
+   "label": "Side-by-side arrangement",
+   "kind": "combo",
+   "op": "pbp_mode",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Mode 1",
+    "Mode 2"
+   ],
+   "lo": 1,
+   "key": "pbp_mode",
+   "group": "Layout"
+  },
+  {
+   "name": "pbp_aspect",
+   "label": "Side-by-side shape",
+   "kind": "combo",
+   "op": "pbp_aspect",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Full screen",
+    "16:9"
+   ],
+   "lo": 1,
+   "key": "pbp_aspect",
+   "group": "Layout"
+  },
+  {
+   "name": "triple_mode",
+   "label": "Triple arrangement",
+   "kind": "combo",
+   "op": "triple_mode",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Mode 1",
+    "Mode 2"
+   ],
+   "lo": 1,
+   "key": "triple_mode",
+   "group": "Layout"
+  },
+  {
+   "name": "triple_aspect",
+   "label": "Triple shape",
+   "kind": "combo",
+   "op": "triple_aspect",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Full screen",
+    "16:9"
+   ],
+   "lo": 1,
+   "key": "triple_aspect",
+   "group": "Layout"
+  },
+  {
+   "name": "quad_mode",
+   "label": "Quad arrangement",
+   "kind": "combo",
+   "op": "quad_mode",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Mode 1",
+    "Mode 2"
+   ],
+   "lo": 1,
+   "key": "quad_mode",
+   "group": "Layout"
+  },
+  {
+   "name": "quad_aspect",
+   "label": "Quad shape",
+   "kind": "combo",
+   "op": "quad_aspect",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Full screen",
+    "16:9"
+   ],
+   "lo": 1,
+   "key": "quad_aspect",
+   "group": "Layout"
+  },
+  {
+   "name": "usb_window",
+   "label": "Keyboard and mouse go to",
+   "kind": "combo",
+   "op": "usb_window",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Window 1",
+    "Window 2",
+    "Window 3",
+    "Window 4"
+   ],
+   "lo": 1,
+   "key": "usb_window",
+   "group": "Keyboard and mouse"
+  },
+  {
+   "name": "mousekeys",
+   "label": "Change computer with mouse hotkeys",
+   "kind": "toggle",
+   "op": "mousekeys",
+   "fixed": {},
+   "value": "on",
+   "key": "mousekeys",
+   "group": "Keyboard and mouse"
+  },
+  {
+   "name": "roaming",
+   "label": "Move the mouse across windows to change computer",
+   "kind": "toggle",
+   "op": "roaming",
+   "fixed": {},
+   "value": "on",
+   "key": "roaming",
+   "group": "Keyboard and mouse"
+  },
+  {
+   "name": "usb_border",
+   "label": "Outline the window with the keyboard and mouse",
+   "kind": "toggle",
+   "op": "usb_border",
+   "fixed": {},
+   "value": "on",
+   "key": "usb_border",
+   "group": "Keyboard and mouse"
+  },
+  {
+   "name": "source_osd",
+   "label": "Show each window's input name",
+   "kind": "toggle",
+   "op": "source_osd",
+   "fixed": {},
+   "value": "on",
+   "key": "source_osd",
+   "group": "Layout"
+  },
+  {
+   "name": "auto_switch",
+   "label": "Switch to a new source by itself",
+   "kind": "toggle",
+   "op": "auto_switch",
+   "fixed": {},
+   "value": "on",
+   "key": "auto_switch",
+   "group": "Show"
+  },
+  {
+   "name": "audio",
+   "label": "Sound from",
+   "kind": "combo",
+   "op": "audio",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Window 1's source",
+    "HDMI 1 sound",
+    "HDMI 2 sound",
+    "HDMI 3 sound",
+    "HDMI 4 sound"
+   ],
+   "lo": 0,
+   "key": "audio",
+   "group": "Sound"
+  },
+  {
+   "name": "volume",
+   "label": "Volume",
+   "kind": "knob",
+   "op": "volume",
+   "fixed": {},
+   "value": "x",
+   "min": 0,
+   "max": 100,
+   "key": "volume",
+   "group": "Sound"
+  },
+  {
+   "name": "mute",
+   "label": "Mute",
+   "kind": "toggle",
+   "op": "mute",
+   "fixed": {},
+   "value": "on",
+   "key": "mute",
+   "group": "Sound"
+  },
+  {
+   "name": "resolution",
+   "label": "Output resolution",
+   "kind": "combo",
+   "op": "resolution",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "4096x2160p60",
+    "4096x2160p50",
+    "3840x2160p60",
+    "3840x2160p50",
+    "3840x2160p30",
+    "3840x2160p25",
+    "1920x1200p60RB",
+    "1920x1080p60",
+    "1920x1080p50",
+    "1360x768p60",
+    "1280x800p60",
+    "1280x720p60",
+    "1280x720p50",
+    "1024x768p60",
+    "Auto"
+   ],
+   "lo": 1,
+   "key": "resolution",
+   "group": "Picture"
+  },
+  {
+   "name": "itc",
+   "label": "Picture mode",
+   "kind": "combo",
+   "op": "itc",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Video",
+    "PC"
+   ],
+   "lo": 1,
+   "key": "itc",
+   "group": "Picture"
+  },
+  {
+   "name": "vka",
+   "label": "With no source show",
+   "kind": "combo",
+   "op": "vka",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Black screen",
+    "Blue screen"
+   ],
+   "lo": 1,
+   "key": "vka",
+   "group": "Picture"
+  },
+  {
+   "name": "power_on",
+   "label": "Power On",
+   "kind": "trigger",
+   "op": "power",
+   "fixed": {
+    "on": true
+   },
+   "group": "Power"
+  },
+  {
+   "name": "power_standby",
+   "label": "Power Standby",
+   "kind": "trigger",
+   "op": "power",
+   "fixed": {
+    "on": false
+   },
+   "group": "Power"
+  },
+  {
+   "name": "power",
+   "label": "Power",
+   "kind": "led",
+   "key": "power",
+   "group": "Readings"
+  },
+  {
+   "name": "beep",
+   "label": "Beep",
+   "kind": "led",
+   "key": "beep",
+   "group": "Readings"
+  },
+  {
+   "name": "version",
+   "label": "Firmware",
+   "kind": "text",
+   "key": "version",
+   "group": "Readings"
+  }
+ ],
+ "qs": [
+  {
+   "key": "power",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "[pP][oO][wW][eE][rR]\\s+([oO][nN]|[oO][fF][fF])",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "source",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "\\b([hH][dD][mM][iI]\\s*\\d)\\b",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "choices": [
+    "HDMI 1",
+    "HDMI 2",
+    "HDMI 3",
+    "HDMI 4"
+   ],
+   "base": 1
+  },
+  {
+   "key": "layout",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "\\b([sS][iI][nN][gG][lL][eE] [sS][cC][rR][eE][eE][nN]|[pP][iI][pP]|[pP][bB][pP]|[tT][rR][iI][pP][lL][eE] [sS][cC][rR][eE][eE][nN]|[qQ][uU][aA][dD] [sS][cC][rR][eE][eE][nN])\\b",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "choices": [
+    "single screen",
+    "PIP",
+    "PBP",
+    "triple screen",
+    "quad screen"
+   ],
+   "base": 1
+  },
+  {
+   "key": "pip_position",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "[pP][iI][pP] [oO][nN]\\s+((?:[lL][eE][fF][tT]|[rR][iI][gG][hH][tT])\\s+(?:[tT][oO][pP]|[bB][oO][tT][tT][oO][mM]))",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "choices": [
+    "Left top",
+    "Left bottom",
+    "Right top",
+    "Right bottom"
+   ],
+   "base": 1
+  },
+  {
+   "key": "pip_size",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "^[^:\\n]*:[ \\t]*(.*?)[ \\t]*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "choices": [
+    "small",
+    "middle",
+    "large"
+   ],
+   "base": 1
+  },
+  {
+   "key": "pbp_mode",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "[pP][bB][pP] [mM][oO][dD][eE]\\s*(\\d)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "choices": [
+    "PBP mode 1",
+    "PBP mode 2"
+   ],
+   "base": 1
+  },
+  {
+   "key": "pbp_aspect",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "^[^:\\n]*:[ \\t]*(.*?)[ \\t]*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "choices": [
+    "full screen",
+    "16:9"
+   ],
+   "base": 1
+  },
+  {
+   "key": "triple_mode",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "[tT][rR][iI][pP][lL][eE] [mM][oO][dD][eE]\\s*(\\d)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "choices": [
+    "triple mode 1",
+    "triple mode 2"
+   ],
+   "base": 1
+  },
+  {
+   "key": "triple_aspect",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "^[^:\\n]*:[ \\t]*(.*?)[ \\t]*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "choices": [
+    "full screen",
+    "16:9"
+   ],
+   "base": 1
+  },
+  {
+   "key": "quad_mode",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "[qQ][uU][aA][dD] [mM][oO][dD][eE]\\s*(\\d)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "choices": [
+    "quad mode 1",
+    "quad mode 2"
+   ],
+   "base": 1
+  },
+  {
+   "key": "quad_aspect",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "^[^:\\n]*:[ \\t]*(.*?)[ \\t]*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "choices": [
+    "full screen",
+    "16:9"
+   ],
+   "base": 1
+  },
+  {
+   "key": "usb_window",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "[uU][sS][bB]\\s+[iI][nN]\\s+[wW][iI][nN]\\s*(\\d)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "choices": [
+    "Window 1",
+    "Window 2",
+    "Window 3",
+    "Window 4"
+   ],
+   "base": 1
+  },
+  {
+   "key": "mousekeys",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "[mM][oO][uU][sS][eE][kK][eE][yY][sS]\\s+[sS][wW][iI][tT][cC][hH]:\\s*([oO][nN]|[oO][fF][fF])",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "roaming",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "[rR][oO][aA][mM][iI][nN][gG]\\s+[sS][wW][iI][tT][cC][hH]\\s+([oO][nN]|[oO][fF][fF])",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "usb_border",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "[uU][sS][bB]\\s+[bB][oO][rR][dD][eE][rR]:\\s*([oO][nN]|[oO][fF][fF])",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "beep",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "[bB][eE][eE][pP]\\s+([oO][nN]|[oO][fF][fF])",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "source_osd",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "[oO][sS][dD]:\\s*([oO][nN]|[oO][fF][fF])",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "auto_switch",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "[aA][uU][tT][oO] [sS][wW][iI][tT][cC][hH]\\s+([oO][nN]|[oO][fF][fF])",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "audio",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "^[^:\\n]*:[ \\t]*(.*?)[ \\t]*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "choices": [
+    "follow window 1",
+    "HDMI 1 input audio",
+    "HDMI 2 input audio",
+    "HDMI 3 input audio",
+    "HDMI 4 input audio"
+   ]
+  },
+  {
+   "key": "volume",
+   "kind": "scalar",
+   "as": "int",
+   "re": {
+    "re": "[vV][oO][lL][uU][mM][eE]:\\s*(\\d+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "mute",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "[mM][uU][tT][eE]:\\s*([oO][nN]|[oO][fF][fF])",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "resolution",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "^[^:\\n]*:[ \\t]*(.*?)[ \\t]*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "choices": [
+    "4096x2160p60",
+    "4096x2160p50",
+    "3840x2160p60",
+    "3840x2160p50",
+    "3840x2160p30",
+    "3840x2160p25",
+    "1920x1200p60RB",
+    "1920x1080p60",
+    "1920x1080p50",
+    "1360x768p60",
+    "1280x800p60",
+    "1280x720p60",
+    "1280x720p50",
+    "1024x768p60",
+    "Auto"
+   ],
+   "base": 1
+  },
+  {
+   "key": "itc",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "^[^:\\n]*:[ \\t]*(.*?)[ \\t]*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "choices": [
+    "video mode",
+    "pc mode"
+   ],
+   "base": 1
+  },
+  {
+   "key": "vka",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "^[^:\\n]*:[ \\t]*(.*?)[ \\t]*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "choices": [
+    "black screen",
+    "blue screen"
+   ],
+   "base": 1
+  },
+  {
+   "key": "version",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "[mM][cC][uU] [fF][wW] [vV][eE][rR][sS][iI][oO][nN]\\s*([\\d.]+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  }
+ ],
+ "asks": [
+  {
+   "cmd": "r power",
+   "keys": [
+    "power"
+   ],
+   "qs": [
+    {
+     "q": 1,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r in source",
+   "keys": [
+    "source"
+   ],
+   "qs": [
+    {
+     "q": 2,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r multiview",
+   "keys": [
+    "layout"
+   ],
+   "qs": [
+    {
+     "q": 3,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r PIP position",
+   "keys": [
+    "pip_position"
+   ],
+   "qs": [
+    {
+     "q": 4,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r PIP size",
+   "keys": [
+    "pip_size"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r PBP mode",
+   "keys": [
+    "pbp_mode"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r PBP aspect",
+   "keys": [
+    "pbp_aspect"
+   ],
+   "qs": [
+    {
+     "q": 7,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r triple mode",
+   "keys": [
+    "triple_mode"
+   ],
+   "qs": [
+    {
+     "q": 8,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r triple aspect",
+   "keys": [
+    "triple_aspect"
+   ],
+   "qs": [
+    {
+     "q": 9,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r quad mode",
+   "keys": [
+    "quad_mode"
+   ],
+   "qs": [
+    {
+     "q": 10,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r quad aspect",
+   "keys": [
+    "quad_aspect"
+   ],
+   "qs": [
+    {
+     "q": 11,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r usb select win",
+   "keys": [
+    "usb_window"
+   ],
+   "qs": [
+    {
+     "q": 12,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r mousekeys",
+   "keys": [
+    "mousekeys"
+   ],
+   "qs": [
+    {
+     "q": 13,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r multiview 0 roaming switch",
+   "keys": [
+    "roaming"
+   ],
+   "qs": [
+    {
+     "q": 14,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r window usb border",
+   "keys": [
+    "usb_border"
+   ],
+   "qs": [
+    {
+     "q": 15,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r beep",
+   "keys": [
+    "beep"
+   ],
+   "qs": [
+    {
+     "q": 16,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r window source osd",
+   "keys": [
+    "source_osd"
+   ],
+   "qs": [
+    {
+     "q": 17,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r auto switch",
+   "keys": [
+    "auto_switch"
+   ],
+   "qs": [
+    {
+     "q": 18,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r output audio",
+   "keys": [
+    "audio"
+   ],
+   "qs": [
+    {
+     "q": 19,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r output audio vol",
+   "keys": [
+    "volume"
+   ],
+   "qs": [
+    {
+     "q": 20,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r output audio mute",
+   "keys": [
+    "mute"
+   ],
+   "qs": [
+    {
+     "q": 21,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r output res",
+   "keys": [
+    "resolution"
+   ],
+   "qs": [
+    {
+     "q": 22,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r output itc",
+   "keys": [
+    "itc"
+   ],
+   "qs": [
+    {
+     "q": 23,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r output vka",
+   "keys": [
+    "vka"
+   ],
+   "qs": [
+    {
+     "q": 24,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r fw version",
+   "keys": [
+    "version"
+   ],
+   "qs": [
+    {
+     "q": 25,
+     "n": 0
+    }
+   ]
+  }
+ ],
+ "events": [],
+ "zones": [
+  {
+   "name": "zone",
+   "source": "input",
+   "power": {
+    "on": "power_on",
+    "off": "power_standby"
+   },
+   "volume": "volume",
+   "mute": "mute"
+  }
+ ]
+}

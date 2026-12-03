@@ -1,0 +1,36 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "KanexPro",
+        "description": "Pick the model of the KanexPro box.",
+        "data": { "model": "Model" }
+      },
+      "connect": {
+        "title": "KanexPro {model}",
+        "description": "Controller (the default): {via} The box itself: the box's own IP address, port 80, with no controller.",
+        "data": { "connect_to": "Connect to" }
+      },
+      "box": {
+        "title": "KanexPro {model}",
+        "description": "The box's IP address and control port. {via}",
+        "data": { "host": "IP address", "port": "Port", "box_number": "Number in the controller's list", "role": "Installed as" }
+      },
+      "box_itself": {
+        "title": "KanexPro {model}",
+        "description": "The {model}'s own IP address. It is reached on port {port}, with no controller.",
+        "data": { "host": "IP address" }
+      }
+    },
+    "error": { "cannot_connect": "Cannot reach the box on that address and port." },
+    "abort": {
+      "already_configured": "This box is already set up.",
+      "no_models": "No model files found in custom_components/kanexpro/profiles."
+    }
+  },
+  "options": {
+    "step": {
+      "init": { "title": "KanexPro", "data": { "poll_seconds": "Read the box every (seconds)" } }
+    }
+  }
+}

@@ -1,0 +1,2541 @@
+{
+ "model": "FLEX-MF8X10",
+ "version": "1.0.5",
+ "wire": {
+  "end": "!\r",
+  "port": 5002,
+  "quiet": 0.35,
+  "timeout": 1.5,
+  "telnet": true
+ },
+ "refuse": {
+  "re": "(\\b[eE][rR][rR][oO][rR]\\b|\\b[eE][rR][rR]\\b|[uU][nN][kK][nN][oO][wW][nN]|[iI][nN][vV][aA][lL][iI][dD]|[iI][lL][lL][eE][gG][aA][lL]|\\b[fF][aA][iI][lL]([eE][dD]|[uU][rR][eE])?\\b|[nN][oO][tT] [sS][uU][pP][pP][oO][rR][tT]|[uU][nN][sS][uU][pP][pP][oO][rR][tT][eE][dD]|[wW][rR][oO][nN][gG]|[oO][uU][tT] [oO][fF] [rR][aA][nN][gG][eE]|[cC][oO][mM][mM][aA][nN][dD] [nN][oO][tT] [fF][oO][uU][nN][dD])",
+  "names": [
+   null,
+   null
+  ],
+  "m": false,
+  "a0": false,
+  "a1": false
+ },
+ "inputs": [
+  "Input 1",
+  "Input 2",
+  "Input 3",
+  "Input 4",
+  "Input 5",
+  "Input 6",
+  "Input 7",
+  "Input 8"
+ ],
+ "outputs": [
+  "Output 1",
+  "Output 2",
+  "Output 3",
+  "Output 4",
+  "Output 5",
+  "Output 6",
+  "Output 7",
+  "Output 8",
+  "Output 9",
+  "Output 10"
+ ],
+ "ops": {
+  "route": {
+   "Cmd": "s in {in} av out {out}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 10
+    },
+    {
+     "Name": "in",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 8
+    }
+   ]
+  },
+  "stream": {
+   "Cmd": "s hdmi {out} stream {on}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 10
+    },
+    {
+     "Name": "on",
+     "Bool": true,
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "display_power": {
+   "Cmd": "s cec hdmi out {out} {on}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 10
+    },
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "on",
+     "Off": "off",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "clear": {
+   "Cmd": "*255CI000O{out}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 10,
+     "Words": [
+      "001",
+      "002",
+      "003",
+      "004",
+      "005",
+      "006",
+      "007",
+      "008",
+      "009",
+      "010"
+     ]
+    }
+   ]
+  },
+  "preset": {
+   "Cmd": "s recall preset {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 20
+    }
+   ]
+  },
+  "preset_save": {
+   "Cmd": "s save preset {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 20
+    }
+   ]
+  },
+  "wall_off": {
+   "Cmd": "s wall {v} off",
+   "Args": [
+    {
+     "Name": "v",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 30
+    }
+   ]
+  },
+  "preset_clear": {
+   "Cmd": "s clear preset {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 20
+    }
+   ]
+  },
+  "rx_reset": {
+   "Cmd": "s rx {out} reset",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 10
+    }
+   ]
+  }
+ },
+ "ctls": [
+  {
+   "name": "route_out_all",
+   "label": "All outputs Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 0
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4",
+    "Input 5",
+    "Input 6",
+    "Input 7",
+    "Input 8"
+   ],
+   "lo": 1,
+   "idx": 0,
+   "group": "Route"
+  },
+  {
+   "name": "route_out1",
+   "label": "Output 1 Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 1
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4",
+    "Input 5",
+    "Input 6",
+    "Input 7",
+    "Input 8"
+   ],
+   "lo": 1,
+   "key": "routes",
+   "idx": 1,
+   "group": "Route"
+  },
+  {
+   "name": "route_out2",
+   "label": "Output 2 Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 2
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4",
+    "Input 5",
+    "Input 6",
+    "Input 7",
+    "Input 8"
+   ],
+   "lo": 1,
+   "key": "routes",
+   "idx": 2,
+   "group": "Route"
+  },
+  {
+   "name": "route_out3",
+   "label": "Output 3 Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 3
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4",
+    "Input 5",
+    "Input 6",
+    "Input 7",
+    "Input 8"
+   ],
+   "lo": 1,
+   "key": "routes",
+   "idx": 3,
+   "group": "Route"
+  },
+  {
+   "name": "route_out4",
+   "label": "Output 4 Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 4
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4",
+    "Input 5",
+    "Input 6",
+    "Input 7",
+    "Input 8"
+   ],
+   "lo": 1,
+   "key": "routes",
+   "idx": 4,
+   "group": "Route"
+  },
+  {
+   "name": "route_out5",
+   "label": "Output 5 Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 5
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4",
+    "Input 5",
+    "Input 6",
+    "Input 7",
+    "Input 8"
+   ],
+   "lo": 1,
+   "key": "routes",
+   "idx": 5,
+   "group": "Route"
+  },
+  {
+   "name": "route_out6",
+   "label": "Output 6 Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 6
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4",
+    "Input 5",
+    "Input 6",
+    "Input 7",
+    "Input 8"
+   ],
+   "lo": 1,
+   "key": "routes",
+   "idx": 6,
+   "group": "Route"
+  },
+  {
+   "name": "route_out7",
+   "label": "Output 7 Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 7
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4",
+    "Input 5",
+    "Input 6",
+    "Input 7",
+    "Input 8"
+   ],
+   "lo": 1,
+   "key": "routes",
+   "idx": 7,
+   "group": "Route"
+  },
+  {
+   "name": "route_out8",
+   "label": "Output 8 Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 8
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4",
+    "Input 5",
+    "Input 6",
+    "Input 7",
+    "Input 8"
+   ],
+   "lo": 1,
+   "key": "routes",
+   "idx": 8,
+   "group": "Route"
+  },
+  {
+   "name": "route_out9",
+   "label": "Output 9 Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 9
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4",
+    "Input 5",
+    "Input 6",
+    "Input 7",
+    "Input 8"
+   ],
+   "lo": 1,
+   "key": "routes",
+   "idx": 9,
+   "group": "Route"
+  },
+  {
+   "name": "route_out10",
+   "label": "Output 10 Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 10
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4",
+    "Input 5",
+    "Input 6",
+    "Input 7",
+    "Input 8"
+   ],
+   "lo": 1,
+   "key": "routes",
+   "idx": 10,
+   "group": "Route"
+  },
+  {
+   "name": "stream_out1",
+   "label": "Output 1 Send a picture",
+   "kind": "toggle",
+   "op": "stream",
+   "fixed": {
+    "out": 1
+   },
+   "value": "on",
+   "key": "stream",
+   "idx": 1,
+   "group": "Picture"
+  },
+  {
+   "name": "stream_out2",
+   "label": "Output 2 Send a picture",
+   "kind": "toggle",
+   "op": "stream",
+   "fixed": {
+    "out": 2
+   },
+   "value": "on",
+   "key": "stream",
+   "idx": 2,
+   "group": "Picture"
+  },
+  {
+   "name": "stream_out3",
+   "label": "Output 3 Send a picture",
+   "kind": "toggle",
+   "op": "stream",
+   "fixed": {
+    "out": 3
+   },
+   "value": "on",
+   "key": "stream",
+   "idx": 3,
+   "group": "Picture"
+  },
+  {
+   "name": "stream_out4",
+   "label": "Output 4 Send a picture",
+   "kind": "toggle",
+   "op": "stream",
+   "fixed": {
+    "out": 4
+   },
+   "value": "on",
+   "key": "stream",
+   "idx": 4,
+   "group": "Picture"
+  },
+  {
+   "name": "stream_out5",
+   "label": "Output 5 Send a picture",
+   "kind": "toggle",
+   "op": "stream",
+   "fixed": {
+    "out": 5
+   },
+   "value": "on",
+   "key": "stream",
+   "idx": 5,
+   "group": "Picture"
+  },
+  {
+   "name": "stream_out6",
+   "label": "Output 6 Send a picture",
+   "kind": "toggle",
+   "op": "stream",
+   "fixed": {
+    "out": 6
+   },
+   "value": "on",
+   "key": "stream",
+   "idx": 6,
+   "group": "Picture"
+  },
+  {
+   "name": "stream_out7",
+   "label": "Output 7 Send a picture",
+   "kind": "toggle",
+   "op": "stream",
+   "fixed": {
+    "out": 7
+   },
+   "value": "on",
+   "key": "stream",
+   "idx": 7,
+   "group": "Picture"
+  },
+  {
+   "name": "stream_out8",
+   "label": "Output 8 Send a picture",
+   "kind": "toggle",
+   "op": "stream",
+   "fixed": {
+    "out": 8
+   },
+   "value": "on",
+   "key": "stream",
+   "idx": 8,
+   "group": "Picture"
+  },
+  {
+   "name": "stream_out9",
+   "label": "Output 9 Send a picture",
+   "kind": "toggle",
+   "op": "stream",
+   "fixed": {
+    "out": 9
+   },
+   "value": "on",
+   "key": "stream",
+   "idx": 9,
+   "group": "Picture"
+  },
+  {
+   "name": "stream_out10",
+   "label": "Output 10 Send a picture",
+   "kind": "toggle",
+   "op": "stream",
+   "fixed": {
+    "out": 10
+   },
+   "value": "on",
+   "key": "stream",
+   "idx": 10,
+   "group": "Picture"
+  },
+  {
+   "name": "display_power_out1",
+   "label": "Output 1 Screen",
+   "kind": "toggle",
+   "op": "display_power",
+   "fixed": {
+    "out": 1
+   },
+   "value": "on",
+   "idx": 1,
+   "group": "Screen"
+  },
+  {
+   "name": "display_power_out2",
+   "label": "Output 2 Screen",
+   "kind": "toggle",
+   "op": "display_power",
+   "fixed": {
+    "out": 2
+   },
+   "value": "on",
+   "idx": 2,
+   "group": "Screen"
+  },
+  {
+   "name": "display_power_out3",
+   "label": "Output 3 Screen",
+   "kind": "toggle",
+   "op": "display_power",
+   "fixed": {
+    "out": 3
+   },
+   "value": "on",
+   "idx": 3,
+   "group": "Screen"
+  },
+  {
+   "name": "display_power_out4",
+   "label": "Output 4 Screen",
+   "kind": "toggle",
+   "op": "display_power",
+   "fixed": {
+    "out": 4
+   },
+   "value": "on",
+   "idx": 4,
+   "group": "Screen"
+  },
+  {
+   "name": "display_power_out5",
+   "label": "Output 5 Screen",
+   "kind": "toggle",
+   "op": "display_power",
+   "fixed": {
+    "out": 5
+   },
+   "value": "on",
+   "idx": 5,
+   "group": "Screen"
+  },
+  {
+   "name": "display_power_out6",
+   "label": "Output 6 Screen",
+   "kind": "toggle",
+   "op": "display_power",
+   "fixed": {
+    "out": 6
+   },
+   "value": "on",
+   "idx": 6,
+   "group": "Screen"
+  },
+  {
+   "name": "display_power_out7",
+   "label": "Output 7 Screen",
+   "kind": "toggle",
+   "op": "display_power",
+   "fixed": {
+    "out": 7
+   },
+   "value": "on",
+   "idx": 7,
+   "group": "Screen"
+  },
+  {
+   "name": "display_power_out8",
+   "label": "Output 8 Screen",
+   "kind": "toggle",
+   "op": "display_power",
+   "fixed": {
+    "out": 8
+   },
+   "value": "on",
+   "idx": 8,
+   "group": "Screen"
+  },
+  {
+   "name": "display_power_out9",
+   "label": "Output 9 Screen",
+   "kind": "toggle",
+   "op": "display_power",
+   "fixed": {
+    "out": 9
+   },
+   "value": "on",
+   "idx": 9,
+   "group": "Screen"
+  },
+  {
+   "name": "display_power_out10",
+   "label": "Output 10 Screen",
+   "kind": "toggle",
+   "op": "display_power",
+   "fixed": {
+    "out": 10
+   },
+   "value": "on",
+   "idx": 10,
+   "group": "Screen"
+  },
+  {
+   "name": "clear_out1",
+   "label": "Output 1 Show nothing",
+   "kind": "trigger",
+   "op": "clear",
+   "fixed": {
+    "out": 1
+   },
+   "idx": 1,
+   "group": "Route"
+  },
+  {
+   "name": "clear_out2",
+   "label": "Output 2 Show nothing",
+   "kind": "trigger",
+   "op": "clear",
+   "fixed": {
+    "out": 2
+   },
+   "idx": 2,
+   "group": "Route"
+  },
+  {
+   "name": "clear_out3",
+   "label": "Output 3 Show nothing",
+   "kind": "trigger",
+   "op": "clear",
+   "fixed": {
+    "out": 3
+   },
+   "idx": 3,
+   "group": "Route"
+  },
+  {
+   "name": "clear_out4",
+   "label": "Output 4 Show nothing",
+   "kind": "trigger",
+   "op": "clear",
+   "fixed": {
+    "out": 4
+   },
+   "idx": 4,
+   "group": "Route"
+  },
+  {
+   "name": "clear_out5",
+   "label": "Output 5 Show nothing",
+   "kind": "trigger",
+   "op": "clear",
+   "fixed": {
+    "out": 5
+   },
+   "idx": 5,
+   "group": "Route"
+  },
+  {
+   "name": "clear_out6",
+   "label": "Output 6 Show nothing",
+   "kind": "trigger",
+   "op": "clear",
+   "fixed": {
+    "out": 6
+   },
+   "idx": 6,
+   "group": "Route"
+  },
+  {
+   "name": "clear_out7",
+   "label": "Output 7 Show nothing",
+   "kind": "trigger",
+   "op": "clear",
+   "fixed": {
+    "out": 7
+   },
+   "idx": 7,
+   "group": "Route"
+  },
+  {
+   "name": "clear_out8",
+   "label": "Output 8 Show nothing",
+   "kind": "trigger",
+   "op": "clear",
+   "fixed": {
+    "out": 8
+   },
+   "idx": 8,
+   "group": "Route"
+  },
+  {
+   "name": "clear_out9",
+   "label": "Output 9 Show nothing",
+   "kind": "trigger",
+   "op": "clear",
+   "fixed": {
+    "out": 9
+   },
+   "idx": 9,
+   "group": "Route"
+  },
+  {
+   "name": "clear_out10",
+   "label": "Output 10 Show nothing",
+   "kind": "trigger",
+   "op": "clear",
+   "fixed": {
+    "out": 10
+   },
+   "idx": 10,
+   "group": "Route"
+  },
+  {
+   "name": "preset_1",
+   "label": "Presets 1",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 1
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_2",
+   "label": "Presets 2",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 2
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_3",
+   "label": "Presets 3",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 3
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_4",
+   "label": "Presets 4",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 4
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_5",
+   "label": "Presets 5",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 5
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_6",
+   "label": "Presets 6",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 6
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_7",
+   "label": "Presets 7",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 7
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_8",
+   "label": "Presets 8",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 8
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_9",
+   "label": "Presets 9",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 9
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_10",
+   "label": "Presets 10",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 10
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_11",
+   "label": "Presets 11",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 11
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_12",
+   "label": "Presets 12",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 12
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_13",
+   "label": "Presets 13",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 13
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_14",
+   "label": "Presets 14",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 14
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_15",
+   "label": "Presets 15",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 15
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_16",
+   "label": "Presets 16",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 16
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_17",
+   "label": "Presets 17",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 17
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_18",
+   "label": "Presets 18",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 18
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_19",
+   "label": "Presets 19",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 19
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_20",
+   "label": "Presets 20",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 20
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_1",
+   "label": "Save 1",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 1
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_2",
+   "label": "Save 2",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 2
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_3",
+   "label": "Save 3",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 3
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_4",
+   "label": "Save 4",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 4
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_5",
+   "label": "Save 5",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 5
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_6",
+   "label": "Save 6",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 6
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_7",
+   "label": "Save 7",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 7
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_8",
+   "label": "Save 8",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 8
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_9",
+   "label": "Save 9",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 9
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_10",
+   "label": "Save 10",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 10
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_11",
+   "label": "Save 11",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 11
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_12",
+   "label": "Save 12",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 12
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_13",
+   "label": "Save 13",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 13
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_14",
+   "label": "Save 14",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 14
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_15",
+   "label": "Save 15",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 15
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_16",
+   "label": "Save 16",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 16
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_17",
+   "label": "Save 17",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 17
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_18",
+   "label": "Save 18",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 18
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_19",
+   "label": "Save 19",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 19
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_20",
+   "label": "Save 20",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 20
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "wall_off_1",
+   "label": "Turn a wall off Wall 1",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 1
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_2",
+   "label": "Turn a wall off Wall 2",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 2
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_3",
+   "label": "Turn a wall off Wall 3",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 3
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_4",
+   "label": "Turn a wall off Wall 4",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 4
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_5",
+   "label": "Turn a wall off Wall 5",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 5
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_6",
+   "label": "Turn a wall off Wall 6",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 6
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_7",
+   "label": "Turn a wall off Wall 7",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 7
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_8",
+   "label": "Turn a wall off Wall 8",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 8
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_9",
+   "label": "Turn a wall off Wall 9",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 9
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_10",
+   "label": "Turn a wall off Wall 10",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 10
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_11",
+   "label": "Turn a wall off Wall 11",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 11
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_12",
+   "label": "Turn a wall off Wall 12",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 12
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_13",
+   "label": "Turn a wall off Wall 13",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 13
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_14",
+   "label": "Turn a wall off Wall 14",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 14
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_15",
+   "label": "Turn a wall off Wall 15",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 15
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_16",
+   "label": "Turn a wall off Wall 16",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 16
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_17",
+   "label": "Turn a wall off Wall 17",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 17
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_18",
+   "label": "Turn a wall off Wall 18",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 18
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_19",
+   "label": "Turn a wall off Wall 19",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 19
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_20",
+   "label": "Turn a wall off Wall 20",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 20
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_21",
+   "label": "Turn a wall off Wall 21",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 21
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_22",
+   "label": "Turn a wall off Wall 22",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 22
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_23",
+   "label": "Turn a wall off Wall 23",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 23
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_24",
+   "label": "Turn a wall off Wall 24",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 24
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_25",
+   "label": "Turn a wall off Wall 25",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 25
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_26",
+   "label": "Turn a wall off Wall 26",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 26
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_27",
+   "label": "Turn a wall off Wall 27",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 27
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_28",
+   "label": "Turn a wall off Wall 28",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 28
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_29",
+   "label": "Turn a wall off Wall 29",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 29
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_30",
+   "label": "Turn a wall off Wall 30",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 30
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "preset_clear_1",
+   "label": "Clear a preset 1",
+   "kind": "trigger",
+   "op": "preset_clear",
+   "fixed": {
+    "x": 1
+   },
+   "group": "Preset setup"
+  },
+  {
+   "name": "preset_clear_2",
+   "label": "Clear a preset 2",
+   "kind": "trigger",
+   "op": "preset_clear",
+   "fixed": {
+    "x": 2
+   },
+   "group": "Preset setup"
+  },
+  {
+   "name": "preset_clear_3",
+   "label": "Clear a preset 3",
+   "kind": "trigger",
+   "op": "preset_clear",
+   "fixed": {
+    "x": 3
+   },
+   "group": "Preset setup"
+  },
+  {
+   "name": "preset_clear_4",
+   "label": "Clear a preset 4",
+   "kind": "trigger",
+   "op": "preset_clear",
+   "fixed": {
+    "x": 4
+   },
+   "group": "Preset setup"
+  },
+  {
+   "name": "preset_clear_5",
+   "label": "Clear a preset 5",
+   "kind": "trigger",
+   "op": "preset_clear",
+   "fixed": {
+    "x": 5
+   },
+   "group": "Preset setup"
+  },
+  {
+   "name": "preset_clear_6",
+   "label": "Clear a preset 6",
+   "kind": "trigger",
+   "op": "preset_clear",
+   "fixed": {
+    "x": 6
+   },
+   "group": "Preset setup"
+  },
+  {
+   "name": "preset_clear_7",
+   "label": "Clear a preset 7",
+   "kind": "trigger",
+   "op": "preset_clear",
+   "fixed": {
+    "x": 7
+   },
+   "group": "Preset setup"
+  },
+  {
+   "name": "preset_clear_8",
+   "label": "Clear a preset 8",
+   "kind": "trigger",
+   "op": "preset_clear",
+   "fixed": {
+    "x": 8
+   },
+   "group": "Preset setup"
+  },
+  {
+   "name": "preset_clear_9",
+   "label": "Clear a preset 9",
+   "kind": "trigger",
+   "op": "preset_clear",
+   "fixed": {
+    "x": 9
+   },
+   "group": "Preset setup"
+  },
+  {
+   "name": "preset_clear_10",
+   "label": "Clear a preset 10",
+   "kind": "trigger",
+   "op": "preset_clear",
+   "fixed": {
+    "x": 10
+   },
+   "group": "Preset setup"
+  },
+  {
+   "name": "preset_clear_11",
+   "label": "Clear a preset 11",
+   "kind": "trigger",
+   "op": "preset_clear",
+   "fixed": {
+    "x": 11
+   },
+   "group": "Preset setup"
+  },
+  {
+   "name": "preset_clear_12",
+   "label": "Clear a preset 12",
+   "kind": "trigger",
+   "op": "preset_clear",
+   "fixed": {
+    "x": 12
+   },
+   "group": "Preset setup"
+  },
+  {
+   "name": "preset_clear_13",
+   "label": "Clear a preset 13",
+   "kind": "trigger",
+   "op": "preset_clear",
+   "fixed": {
+    "x": 13
+   },
+   "group": "Preset setup"
+  },
+  {
+   "name": "preset_clear_14",
+   "label": "Clear a preset 14",
+   "kind": "trigger",
+   "op": "preset_clear",
+   "fixed": {
+    "x": 14
+   },
+   "group": "Preset setup"
+  },
+  {
+   "name": "preset_clear_15",
+   "label": "Clear a preset 15",
+   "kind": "trigger",
+   "op": "preset_clear",
+   "fixed": {
+    "x": 15
+   },
+   "group": "Preset setup"
+  },
+  {
+   "name": "preset_clear_16",
+   "label": "Clear a preset 16",
+   "kind": "trigger",
+   "op": "preset_clear",
+   "fixed": {
+    "x": 16
+   },
+   "group": "Preset setup"
+  },
+  {
+   "name": "preset_clear_17",
+   "label": "Clear a preset 17",
+   "kind": "trigger",
+   "op": "preset_clear",
+   "fixed": {
+    "x": 17
+   },
+   "group": "Preset setup"
+  },
+  {
+   "name": "preset_clear_18",
+   "label": "Clear a preset 18",
+   "kind": "trigger",
+   "op": "preset_clear",
+   "fixed": {
+    "x": 18
+   },
+   "group": "Preset setup"
+  },
+  {
+   "name": "preset_clear_19",
+   "label": "Clear a preset 19",
+   "kind": "trigger",
+   "op": "preset_clear",
+   "fixed": {
+    "x": 19
+   },
+   "group": "Preset setup"
+  },
+  {
+   "name": "preset_clear_20",
+   "label": "Clear a preset 20",
+   "kind": "trigger",
+   "op": "preset_clear",
+   "fixed": {
+    "x": 20
+   },
+   "group": "Preset setup"
+  },
+  {
+   "name": "rx_reset_0",
+   "label": "Restart the CAT receiver Output 1",
+   "kind": "trigger",
+   "op": "rx_reset",
+   "fixed": {
+    "out": 0
+   },
+   "group": "Receivers"
+  },
+  {
+   "name": "rx_reset_1",
+   "label": "Restart the CAT receiver Output 2",
+   "kind": "trigger",
+   "op": "rx_reset",
+   "fixed": {
+    "out": 1
+   },
+   "group": "Receivers"
+  },
+  {
+   "name": "rx_reset_2",
+   "label": "Restart the CAT receiver Output 3",
+   "kind": "trigger",
+   "op": "rx_reset",
+   "fixed": {
+    "out": 2
+   },
+   "group": "Receivers"
+  },
+  {
+   "name": "rx_reset_3",
+   "label": "Restart the CAT receiver Output 4",
+   "kind": "trigger",
+   "op": "rx_reset",
+   "fixed": {
+    "out": 3
+   },
+   "group": "Receivers"
+  },
+  {
+   "name": "rx_reset_4",
+   "label": "Restart the CAT receiver Output 5",
+   "kind": "trigger",
+   "op": "rx_reset",
+   "fixed": {
+    "out": 4
+   },
+   "group": "Receivers"
+  },
+  {
+   "name": "rx_reset_5",
+   "label": "Restart the CAT receiver Output 6",
+   "kind": "trigger",
+   "op": "rx_reset",
+   "fixed": {
+    "out": 5
+   },
+   "group": "Receivers"
+  },
+  {
+   "name": "rx_reset_6",
+   "label": "Restart the CAT receiver Output 7",
+   "kind": "trigger",
+   "op": "rx_reset",
+   "fixed": {
+    "out": 6
+   },
+   "group": "Receivers"
+  },
+  {
+   "name": "rx_reset_7",
+   "label": "Restart the CAT receiver Output 8",
+   "kind": "trigger",
+   "op": "rx_reset",
+   "fixed": {
+    "out": 7
+   },
+   "group": "Receivers"
+  },
+  {
+   "name": "rx_reset_8",
+   "label": "Restart the CAT receiver Output 9",
+   "kind": "trigger",
+   "op": "rx_reset",
+   "fixed": {
+    "out": 8
+   },
+   "group": "Receivers"
+  },
+  {
+   "name": "rx_reset_9",
+   "label": "Restart the CAT receiver Output 10",
+   "kind": "trigger",
+   "op": "rx_reset",
+   "fixed": {
+    "out": 9
+   },
+   "group": "Receivers"
+  },
+  {
+   "name": "rx_reset_10",
+   "label": "Restart the CAT receiver 10",
+   "kind": "trigger",
+   "op": "rx_reset",
+   "fixed": {
+    "out": 10
+   },
+   "group": "Receivers"
+  },
+  {
+   "name": "signal_in1",
+   "label": "Input 1 Signal",
+   "kind": "led",
+   "key": "signal",
+   "idx": 1
+  },
+  {
+   "name": "signal_in2",
+   "label": "Input 2 Signal",
+   "kind": "led",
+   "key": "signal",
+   "idx": 2
+  },
+  {
+   "name": "signal_in3",
+   "label": "Input 3 Signal",
+   "kind": "led",
+   "key": "signal",
+   "idx": 3
+  },
+  {
+   "name": "signal_in4",
+   "label": "Input 4 Signal",
+   "kind": "led",
+   "key": "signal",
+   "idx": 4
+  },
+  {
+   "name": "signal_in5",
+   "label": "Input 5 Signal",
+   "kind": "led",
+   "key": "signal",
+   "idx": 5
+  },
+  {
+   "name": "signal_in6",
+   "label": "Input 6 Signal",
+   "kind": "led",
+   "key": "signal",
+   "idx": 6
+  },
+  {
+   "name": "signal_in7",
+   "label": "Input 7 Signal",
+   "kind": "led",
+   "key": "signal",
+   "idx": 7
+  },
+  {
+   "name": "signal_in8",
+   "label": "Input 8 Signal",
+   "kind": "led",
+   "key": "signal",
+   "idx": 8
+  },
+  {
+   "name": "connected_out1",
+   "label": "Output 1 Connected",
+   "kind": "led",
+   "key": "connected",
+   "idx": 1
+  },
+  {
+   "name": "connected_out2",
+   "label": "Output 2 Connected",
+   "kind": "led",
+   "key": "connected",
+   "idx": 2
+  },
+  {
+   "name": "connected_out3",
+   "label": "Output 3 Connected",
+   "kind": "led",
+   "key": "connected",
+   "idx": 3
+  },
+  {
+   "name": "connected_out4",
+   "label": "Output 4 Connected",
+   "kind": "led",
+   "key": "connected",
+   "idx": 4
+  },
+  {
+   "name": "connected_out5",
+   "label": "Output 5 Connected",
+   "kind": "led",
+   "key": "connected",
+   "idx": 5
+  },
+  {
+   "name": "connected_out6",
+   "label": "Output 6 Connected",
+   "kind": "led",
+   "key": "connected",
+   "idx": 6
+  },
+  {
+   "name": "connected_out7",
+   "label": "Output 7 Connected",
+   "kind": "led",
+   "key": "connected",
+   "idx": 7
+  },
+  {
+   "name": "connected_out8",
+   "label": "Output 8 Connected",
+   "kind": "led",
+   "key": "connected",
+   "idx": 8
+  },
+  {
+   "name": "connected_out9",
+   "label": "Output 9 Connected",
+   "kind": "led",
+   "key": "connected",
+   "idx": 9
+  },
+  {
+   "name": "connected_out10",
+   "label": "Output 10 Connected",
+   "kind": "led",
+   "key": "connected",
+   "idx": 10
+  },
+  {
+   "name": "edid_in1",
+   "label": "Input 1 EDID",
+   "kind": "text",
+   "key": "edid",
+   "idx": 1
+  },
+  {
+   "name": "edid_in2",
+   "label": "Input 2 EDID",
+   "kind": "text",
+   "key": "edid",
+   "idx": 2
+  },
+  {
+   "name": "edid_in3",
+   "label": "Input 3 EDID",
+   "kind": "text",
+   "key": "edid",
+   "idx": 3
+  },
+  {
+   "name": "edid_in4",
+   "label": "Input 4 EDID",
+   "kind": "text",
+   "key": "edid",
+   "idx": 4
+  },
+  {
+   "name": "edid_in5",
+   "label": "Input 5 EDID",
+   "kind": "text",
+   "key": "edid",
+   "idx": 5
+  },
+  {
+   "name": "edid_in6",
+   "label": "Input 6 EDID",
+   "kind": "text",
+   "key": "edid",
+   "idx": 6
+  },
+  {
+   "name": "edid_in7",
+   "label": "Input 7 EDID",
+   "kind": "text",
+   "key": "edid",
+   "idx": 7
+  },
+  {
+   "name": "edid_in8",
+   "label": "Input 8 EDID",
+   "kind": "text",
+   "key": "edid",
+   "idx": 8
+  }
+ ],
+ "qs": [
+  {
+   "key": "routes",
+   "kind": "inout",
+   "as": "str",
+   "re": {
+    "re": "[iI][nN][pP][uU][tT]\\s*(\\d+)\\s*->\\s*[oO][uU][tT][pP][uU][tT]\\s*(\\d+)",
+    "names": [
+     "in",
+     "out"
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "in"
+  },
+  {
+   "key": "signal",
+   "kind": "iv",
+   "as": "bool",
+   "re": {
+    "re": "[iI][nN](?:[pP][uU][tT])?\\s*(\\d+)\\s*:\\s*(\\w+)",
+    "names": [
+     "i",
+     "v"
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "i",
+   "on": "^[cC][oO][nN][nN][eE][cC][tT]"
+  },
+  {
+   "key": "connected",
+   "kind": "iv",
+   "as": "bool",
+   "re": {
+    "re": "[oO][uU][tT](?:[pP][uU][tT])?\\s*(\\d+)\\s*:\\s*(\\w+)",
+    "names": [
+     "i",
+     "v"
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "i",
+   "on": "^[cC][oO][nN][nN][eE][cC][tT]"
+  },
+  {
+   "key": "stream",
+   "kind": "iv",
+   "as": "bool",
+   "re": {
+    "re": "([eE][nN][aA][bB][lL][eE]|[dD][iI][sS][aA][bB][lL][eE]|[fF][rR][eE][eE][zZ][eE])\\s*[hH][dD][mM][iI]\\s*[oO][uU][tT][pP][uU][tT]\\s*(\\d+)",
+    "names": [
+     "v",
+     "i"
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "v",
+   "on": "^[eE][nN][aA][bB][lL][eE]"
+  },
+  {
+   "key": "edid",
+   "kind": "each",
+   "as": "str",
+   "re": {
+    "re": "[eE][dD][iI][dD]:\\s*(.+?)\\s*$",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": true
+   },
+   "first": "#1"
+  },
+  {
+   "key": "preset_saved",
+   "kind": "each",
+   "as": "int",
+   "re": {
+    "re": "[iI][nN][pP][uU][tT]\\s*0*([1-9]\\d*)\\s*->",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  }
+ ],
+ "asks": [
+  {
+   "cmd": "r av out 0",
+   "keys": [
+    "routes"
+   ],
+   "qs": [
+    {
+     "q": 1,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r link in 0",
+   "keys": [
+    "signal"
+   ],
+   "qs": [
+    {
+     "q": 2,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r link out 0",
+   "keys": [
+    "connected"
+   ],
+   "qs": [
+    {
+     "q": 3,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r hdmi 0 stream",
+   "keys": [
+    "stream"
+   ],
+   "qs": [
+    {
+     "q": 4,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r edid in 1",
+   "keys": [
+    "edid"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 1
+    }
+   ]
+  },
+  {
+   "cmd": "r edid in 2",
+   "keys": [
+    "edid"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 2
+    }
+   ]
+  },
+  {
+   "cmd": "r edid in 3",
+   "keys": [
+    "edid"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 3
+    }
+   ]
+  },
+  {
+   "cmd": "r edid in 4",
+   "keys": [
+    "edid"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 4
+    }
+   ]
+  },
+  {
+   "cmd": "r edid in 5",
+   "keys": [
+    "edid"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 5
+    }
+   ]
+  },
+  {
+   "cmd": "r edid in 6",
+   "keys": [
+    "edid"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 6
+    }
+   ]
+  },
+  {
+   "cmd": "r edid in 7",
+   "keys": [
+    "edid"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 7
+    }
+   ]
+  },
+  {
+   "cmd": "r edid in 8",
+   "keys": [
+    "edid"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 8
+    }
+   ]
+  },
+  {
+   "cmd": "r preset 1",
+   "keys": [
+    "preset_saved"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 1
+    }
+   ]
+  },
+  {
+   "cmd": "r preset 2",
+   "keys": [
+    "preset_saved"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 2
+    }
+   ]
+  },
+  {
+   "cmd": "r preset 3",
+   "keys": [
+    "preset_saved"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 3
+    }
+   ]
+  },
+  {
+   "cmd": "r preset 4",
+   "keys": [
+    "preset_saved"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 4
+    }
+   ]
+  },
+  {
+   "cmd": "r preset 5",
+   "keys": [
+    "preset_saved"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 5
+    }
+   ]
+  },
+  {
+   "cmd": "r preset 6",
+   "keys": [
+    "preset_saved"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 6
+    }
+   ]
+  },
+  {
+   "cmd": "r preset 7",
+   "keys": [
+    "preset_saved"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 7
+    }
+   ]
+  },
+  {
+   "cmd": "r preset 8",
+   "keys": [
+    "preset_saved"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 8
+    }
+   ]
+  },
+  {
+   "cmd": "r preset 9",
+   "keys": [
+    "preset_saved"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 9
+    }
+   ]
+  },
+  {
+   "cmd": "r preset 10",
+   "keys": [
+    "preset_saved"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 10
+    }
+   ]
+  },
+  {
+   "cmd": "r preset 11",
+   "keys": [
+    "preset_saved"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 11
+    }
+   ]
+  },
+  {
+   "cmd": "r preset 12",
+   "keys": [
+    "preset_saved"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 12
+    }
+   ]
+  },
+  {
+   "cmd": "r preset 13",
+   "keys": [
+    "preset_saved"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 13
+    }
+   ]
+  },
+  {
+   "cmd": "r preset 14",
+   "keys": [
+    "preset_saved"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 14
+    }
+   ]
+  },
+  {
+   "cmd": "r preset 15",
+   "keys": [
+    "preset_saved"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 15
+    }
+   ]
+  },
+  {
+   "cmd": "r preset 16",
+   "keys": [
+    "preset_saved"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 16
+    }
+   ]
+  },
+  {
+   "cmd": "r preset 17",
+   "keys": [
+    "preset_saved"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 17
+    }
+   ]
+  },
+  {
+   "cmd": "r preset 18",
+   "keys": [
+    "preset_saved"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 18
+    }
+   ]
+  },
+  {
+   "cmd": "r preset 19",
+   "keys": [
+    "preset_saved"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 19
+    }
+   ]
+  },
+  {
+   "cmd": "r preset 20",
+   "keys": [
+    "preset_saved"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 20
+    }
+   ]
+  }
+ ],
+ "events": [],
+ "zones": [
+  {
+   "name": "zone_out1",
+   "label": "Output 1",
+   "source": "route_out1",
+   "power": "stream_out1"
+  },
+  {
+   "name": "zone_out2",
+   "label": "Output 2",
+   "source": "route_out2",
+   "power": "stream_out2"
+  },
+  {
+   "name": "zone_out3",
+   "label": "Output 3",
+   "source": "route_out3",
+   "power": "stream_out3"
+  },
+  {
+   "name": "zone_out4",
+   "label": "Output 4",
+   "source": "route_out4",
+   "power": "stream_out4"
+  },
+  {
+   "name": "zone_out5",
+   "label": "Output 5",
+   "source": "route_out5",
+   "power": "stream_out5"
+  },
+  {
+   "name": "zone_out6",
+   "label": "Output 6",
+   "source": "route_out6",
+   "power": "stream_out6"
+  },
+  {
+   "name": "zone_out7",
+   "label": "Output 7",
+   "source": "route_out7",
+   "power": "stream_out7"
+  },
+  {
+   "name": "zone_out8",
+   "label": "Output 8",
+   "source": "route_out8",
+   "power": "stream_out8"
+  },
+  {
+   "name": "zone_out9",
+   "label": "Output 9",
+   "source": "route_out9",
+   "power": "stream_out9"
+  },
+  {
+   "name": "zone_out10",
+   "label": "Output 10",
+   "source": "route_out10",
+   "power": "stream_out10"
+  }
+ ]
+}

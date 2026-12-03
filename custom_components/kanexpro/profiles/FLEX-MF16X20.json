@@ -1,0 +1,2595 @@
+{
+ "model": "FLEX-MF16X20",
+ "version": "1.0.5",
+ "wire": {
+  "end": "!\r",
+  "port": 5002,
+  "quiet": 0.35,
+  "timeout": 1.5,
+  "telnet": true
+ },
+ "refuse": {
+  "re": "(\\b[eE][rR][rR][oO][rR]\\b|\\b[eE][rR][rR]\\b|[uU][nN][kK][nN][oO][wW][nN]|[iI][nN][vV][aA][lL][iI][dD]|[iI][lL][lL][eE][gG][aA][lL]|\\b[fF][aA][iI][lL]([eE][dD]|[uU][rR][eE])?\\b|[nN][oO][tT] [sS][uU][pP][pP][oO][rR][tT]|[uU][nN][sS][uU][pP][pP][oO][rR][tT][eE][dD]|[wW][rR][oO][nN][gG]|[oO][uU][tT] [oO][fF] [rR][aA][nN][gG][eE]|[cC][oO][mM][mM][aA][nN][dD] [nN][oO][tT] [fF][oO][uU][nN][dD])",
+  "names": [
+   null,
+   null
+  ],
+  "m": false,
+  "a0": false,
+  "a1": false
+ },
+ "inputs": [
+  "Input 1",
+  "Input 2",
+  "Input 3",
+  "Input 4",
+  "Input 5",
+  "Input 6",
+  "Input 7",
+  "Input 8",
+  "Input 9",
+  "Input 10",
+  "Input 11",
+  "Input 12",
+  "Input 13",
+  "Input 14",
+  "Input 15",
+  "Input 16"
+ ],
+ "outputs": [
+  "Output 1",
+  "Output 2",
+  "Output 3",
+  "Output 4",
+  "Output 5",
+  "Output 6",
+  "Output 7",
+  "Output 8",
+  "Output 9",
+  "Output 10",
+  "Output 11",
+  "Output 12",
+  "Output 13",
+  "Output 14",
+  "Output 15",
+  "Output 16",
+  "Output 17",
+  "Output 18",
+  "Output 19",
+  "Output 20"
+ ],
+ "ops": {
+  "route": {
+   "Cmd": "s in {in} av out {out}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 20
+    },
+    {
+     "Name": "in",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 16
+    }
+   ]
+  },
+  "stream": {
+   "Cmd": "s hdmi {out} stream {on}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 20
+    },
+    {
+     "Name": "on",
+     "Bool": true,
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "display_power": {
+   "Cmd": "s cec hdmi out {out} {on}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 20
+    },
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "on",
+     "Off": "off",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "preset": {
+   "Cmd": "s recall preset {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 8
+    }
+   ]
+  },
+  "preset_save": {
+   "Cmd": "s save preset {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 8
+    }
+   ]
+  },
+  "wall_off": {
+   "Cmd": "s wall {v} off",
+   "Args": [
+    {
+     "Name": "v",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 30
+    }
+   ]
+  }
+ },
+ "ctls": [
+  {
+   "name": "route_out_all",
+   "label": "All outputs Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 0
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4",
+    "Input 5",
+    "Input 6",
+    "Input 7",
+    "Input 8",
+    "Input 9",
+    "Input 10",
+    "Input 11",
+    "Input 12",
+    "Input 13",
+    "Input 14",
+    "Input 15",
+    "Input 16"
+   ],
+   "lo": 1,
+   "idx": 0,
+   "group": "Route"
+  },
+  {
+   "name": "route_out1",
+   "label": "Output 1 Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 1
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4",
+    "Input 5",
+    "Input 6",
+    "Input 7",
+    "Input 8",
+    "Input 9",
+    "Input 10",
+    "Input 11",
+    "Input 12",
+    "Input 13",
+    "Input 14",
+    "Input 15",
+    "Input 16"
+   ],
+   "lo": 1,
+   "key": "routes",
+   "idx": 1,
+   "group": "Route"
+  },
+  {
+   "name": "route_out2",
+   "label": "Output 2 Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 2
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4",
+    "Input 5",
+    "Input 6",
+    "Input 7",
+    "Input 8",
+    "Input 9",
+    "Input 10",
+    "Input 11",
+    "Input 12",
+    "Input 13",
+    "Input 14",
+    "Input 15",
+    "Input 16"
+   ],
+   "lo": 1,
+   "key": "routes",
+   "idx": 2,
+   "group": "Route"
+  },
+  {
+   "name": "route_out3",
+   "label": "Output 3 Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 3
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4",
+    "Input 5",
+    "Input 6",
+    "Input 7",
+    "Input 8",
+    "Input 9",
+    "Input 10",
+    "Input 11",
+    "Input 12",
+    "Input 13",
+    "Input 14",
+    "Input 15",
+    "Input 16"
+   ],
+   "lo": 1,
+   "key": "routes",
+   "idx": 3,
+   "group": "Route"
+  },
+  {
+   "name": "route_out4",
+   "label": "Output 4 Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 4
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4",
+    "Input 5",
+    "Input 6",
+    "Input 7",
+    "Input 8",
+    "Input 9",
+    "Input 10",
+    "Input 11",
+    "Input 12",
+    "Input 13",
+    "Input 14",
+    "Input 15",
+    "Input 16"
+   ],
+   "lo": 1,
+   "key": "routes",
+   "idx": 4,
+   "group": "Route"
+  },
+  {
+   "name": "route_out5",
+   "label": "Output 5 Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 5
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4",
+    "Input 5",
+    "Input 6",
+    "Input 7",
+    "Input 8",
+    "Input 9",
+    "Input 10",
+    "Input 11",
+    "Input 12",
+    "Input 13",
+    "Input 14",
+    "Input 15",
+    "Input 16"
+   ],
+   "lo": 1,
+   "key": "routes",
+   "idx": 5,
+   "group": "Route"
+  },
+  {
+   "name": "route_out6",
+   "label": "Output 6 Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 6
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4",
+    "Input 5",
+    "Input 6",
+    "Input 7",
+    "Input 8",
+    "Input 9",
+    "Input 10",
+    "Input 11",
+    "Input 12",
+    "Input 13",
+    "Input 14",
+    "Input 15",
+    "Input 16"
+   ],
+   "lo": 1,
+   "key": "routes",
+   "idx": 6,
+   "group": "Route"
+  },
+  {
+   "name": "route_out7",
+   "label": "Output 7 Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 7
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4",
+    "Input 5",
+    "Input 6",
+    "Input 7",
+    "Input 8",
+    "Input 9",
+    "Input 10",
+    "Input 11",
+    "Input 12",
+    "Input 13",
+    "Input 14",
+    "Input 15",
+    "Input 16"
+   ],
+   "lo": 1,
+   "key": "routes",
+   "idx": 7,
+   "group": "Route"
+  },
+  {
+   "name": "route_out8",
+   "label": "Output 8 Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 8
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4",
+    "Input 5",
+    "Input 6",
+    "Input 7",
+    "Input 8",
+    "Input 9",
+    "Input 10",
+    "Input 11",
+    "Input 12",
+    "Input 13",
+    "Input 14",
+    "Input 15",
+    "Input 16"
+   ],
+   "lo": 1,
+   "key": "routes",
+   "idx": 8,
+   "group": "Route"
+  },
+  {
+   "name": "route_out9",
+   "label": "Output 9 Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 9
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4",
+    "Input 5",
+    "Input 6",
+    "Input 7",
+    "Input 8",
+    "Input 9",
+    "Input 10",
+    "Input 11",
+    "Input 12",
+    "Input 13",
+    "Input 14",
+    "Input 15",
+    "Input 16"
+   ],
+   "lo": 1,
+   "key": "routes",
+   "idx": 9,
+   "group": "Route"
+  },
+  {
+   "name": "route_out10",
+   "label": "Output 10 Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 10
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4",
+    "Input 5",
+    "Input 6",
+    "Input 7",
+    "Input 8",
+    "Input 9",
+    "Input 10",
+    "Input 11",
+    "Input 12",
+    "Input 13",
+    "Input 14",
+    "Input 15",
+    "Input 16"
+   ],
+   "lo": 1,
+   "key": "routes",
+   "idx": 10,
+   "group": "Route"
+  },
+  {
+   "name": "route_out11",
+   "label": "Output 11 Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 11
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4",
+    "Input 5",
+    "Input 6",
+    "Input 7",
+    "Input 8",
+    "Input 9",
+    "Input 10",
+    "Input 11",
+    "Input 12",
+    "Input 13",
+    "Input 14",
+    "Input 15",
+    "Input 16"
+   ],
+   "lo": 1,
+   "key": "routes",
+   "idx": 11,
+   "group": "Route"
+  },
+  {
+   "name": "route_out12",
+   "label": "Output 12 Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 12
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4",
+    "Input 5",
+    "Input 6",
+    "Input 7",
+    "Input 8",
+    "Input 9",
+    "Input 10",
+    "Input 11",
+    "Input 12",
+    "Input 13",
+    "Input 14",
+    "Input 15",
+    "Input 16"
+   ],
+   "lo": 1,
+   "key": "routes",
+   "idx": 12,
+   "group": "Route"
+  },
+  {
+   "name": "route_out13",
+   "label": "Output 13 Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 13
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4",
+    "Input 5",
+    "Input 6",
+    "Input 7",
+    "Input 8",
+    "Input 9",
+    "Input 10",
+    "Input 11",
+    "Input 12",
+    "Input 13",
+    "Input 14",
+    "Input 15",
+    "Input 16"
+   ],
+   "lo": 1,
+   "key": "routes",
+   "idx": 13,
+   "group": "Route"
+  },
+  {
+   "name": "route_out14",
+   "label": "Output 14 Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 14
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4",
+    "Input 5",
+    "Input 6",
+    "Input 7",
+    "Input 8",
+    "Input 9",
+    "Input 10",
+    "Input 11",
+    "Input 12",
+    "Input 13",
+    "Input 14",
+    "Input 15",
+    "Input 16"
+   ],
+   "lo": 1,
+   "key": "routes",
+   "idx": 14,
+   "group": "Route"
+  },
+  {
+   "name": "route_out15",
+   "label": "Output 15 Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 15
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4",
+    "Input 5",
+    "Input 6",
+    "Input 7",
+    "Input 8",
+    "Input 9",
+    "Input 10",
+    "Input 11",
+    "Input 12",
+    "Input 13",
+    "Input 14",
+    "Input 15",
+    "Input 16"
+   ],
+   "lo": 1,
+   "key": "routes",
+   "idx": 15,
+   "group": "Route"
+  },
+  {
+   "name": "route_out16",
+   "label": "Output 16 Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 16
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4",
+    "Input 5",
+    "Input 6",
+    "Input 7",
+    "Input 8",
+    "Input 9",
+    "Input 10",
+    "Input 11",
+    "Input 12",
+    "Input 13",
+    "Input 14",
+    "Input 15",
+    "Input 16"
+   ],
+   "lo": 1,
+   "key": "routes",
+   "idx": 16,
+   "group": "Route"
+  },
+  {
+   "name": "route_out17",
+   "label": "Output 17 Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 17
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4",
+    "Input 5",
+    "Input 6",
+    "Input 7",
+    "Input 8",
+    "Input 9",
+    "Input 10",
+    "Input 11",
+    "Input 12",
+    "Input 13",
+    "Input 14",
+    "Input 15",
+    "Input 16"
+   ],
+   "lo": 1,
+   "key": "routes",
+   "idx": 17,
+   "group": "Route"
+  },
+  {
+   "name": "route_out18",
+   "label": "Output 18 Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 18
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4",
+    "Input 5",
+    "Input 6",
+    "Input 7",
+    "Input 8",
+    "Input 9",
+    "Input 10",
+    "Input 11",
+    "Input 12",
+    "Input 13",
+    "Input 14",
+    "Input 15",
+    "Input 16"
+   ],
+   "lo": 1,
+   "key": "routes",
+   "idx": 18,
+   "group": "Route"
+  },
+  {
+   "name": "route_out19",
+   "label": "Output 19 Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 19
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4",
+    "Input 5",
+    "Input 6",
+    "Input 7",
+    "Input 8",
+    "Input 9",
+    "Input 10",
+    "Input 11",
+    "Input 12",
+    "Input 13",
+    "Input 14",
+    "Input 15",
+    "Input 16"
+   ],
+   "lo": 1,
+   "key": "routes",
+   "idx": 19,
+   "group": "Route"
+  },
+  {
+   "name": "route_out20",
+   "label": "Output 20 Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 20
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4",
+    "Input 5",
+    "Input 6",
+    "Input 7",
+    "Input 8",
+    "Input 9",
+    "Input 10",
+    "Input 11",
+    "Input 12",
+    "Input 13",
+    "Input 14",
+    "Input 15",
+    "Input 16"
+   ],
+   "lo": 1,
+   "key": "routes",
+   "idx": 20,
+   "group": "Route"
+  },
+  {
+   "name": "stream_out1",
+   "label": "Output 1 Send a picture",
+   "kind": "toggle",
+   "op": "stream",
+   "fixed": {
+    "out": 1
+   },
+   "value": "on",
+   "key": "stream",
+   "idx": 1,
+   "group": "Picture"
+  },
+  {
+   "name": "stream_out2",
+   "label": "Output 2 Send a picture",
+   "kind": "toggle",
+   "op": "stream",
+   "fixed": {
+    "out": 2
+   },
+   "value": "on",
+   "key": "stream",
+   "idx": 2,
+   "group": "Picture"
+  },
+  {
+   "name": "stream_out3",
+   "label": "Output 3 Send a picture",
+   "kind": "toggle",
+   "op": "stream",
+   "fixed": {
+    "out": 3
+   },
+   "value": "on",
+   "key": "stream",
+   "idx": 3,
+   "group": "Picture"
+  },
+  {
+   "name": "stream_out4",
+   "label": "Output 4 Send a picture",
+   "kind": "toggle",
+   "op": "stream",
+   "fixed": {
+    "out": 4
+   },
+   "value": "on",
+   "key": "stream",
+   "idx": 4,
+   "group": "Picture"
+  },
+  {
+   "name": "stream_out5",
+   "label": "Output 5 Send a picture",
+   "kind": "toggle",
+   "op": "stream",
+   "fixed": {
+    "out": 5
+   },
+   "value": "on",
+   "key": "stream",
+   "idx": 5,
+   "group": "Picture"
+  },
+  {
+   "name": "stream_out6",
+   "label": "Output 6 Send a picture",
+   "kind": "toggle",
+   "op": "stream",
+   "fixed": {
+    "out": 6
+   },
+   "value": "on",
+   "key": "stream",
+   "idx": 6,
+   "group": "Picture"
+  },
+  {
+   "name": "stream_out7",
+   "label": "Output 7 Send a picture",
+   "kind": "toggle",
+   "op": "stream",
+   "fixed": {
+    "out": 7
+   },
+   "value": "on",
+   "key": "stream",
+   "idx": 7,
+   "group": "Picture"
+  },
+  {
+   "name": "stream_out8",
+   "label": "Output 8 Send a picture",
+   "kind": "toggle",
+   "op": "stream",
+   "fixed": {
+    "out": 8
+   },
+   "value": "on",
+   "key": "stream",
+   "idx": 8,
+   "group": "Picture"
+  },
+  {
+   "name": "stream_out9",
+   "label": "Output 9 Send a picture",
+   "kind": "toggle",
+   "op": "stream",
+   "fixed": {
+    "out": 9
+   },
+   "value": "on",
+   "key": "stream",
+   "idx": 9,
+   "group": "Picture"
+  },
+  {
+   "name": "stream_out10",
+   "label": "Output 10 Send a picture",
+   "kind": "toggle",
+   "op": "stream",
+   "fixed": {
+    "out": 10
+   },
+   "value": "on",
+   "key": "stream",
+   "idx": 10,
+   "group": "Picture"
+  },
+  {
+   "name": "stream_out11",
+   "label": "Output 11 Send a picture",
+   "kind": "toggle",
+   "op": "stream",
+   "fixed": {
+    "out": 11
+   },
+   "value": "on",
+   "key": "stream",
+   "idx": 11,
+   "group": "Picture"
+  },
+  {
+   "name": "stream_out12",
+   "label": "Output 12 Send a picture",
+   "kind": "toggle",
+   "op": "stream",
+   "fixed": {
+    "out": 12
+   },
+   "value": "on",
+   "key": "stream",
+   "idx": 12,
+   "group": "Picture"
+  },
+  {
+   "name": "stream_out13",
+   "label": "Output 13 Send a picture",
+   "kind": "toggle",
+   "op": "stream",
+   "fixed": {
+    "out": 13
+   },
+   "value": "on",
+   "key": "stream",
+   "idx": 13,
+   "group": "Picture"
+  },
+  {
+   "name": "stream_out14",
+   "label": "Output 14 Send a picture",
+   "kind": "toggle",
+   "op": "stream",
+   "fixed": {
+    "out": 14
+   },
+   "value": "on",
+   "key": "stream",
+   "idx": 14,
+   "group": "Picture"
+  },
+  {
+   "name": "stream_out15",
+   "label": "Output 15 Send a picture",
+   "kind": "toggle",
+   "op": "stream",
+   "fixed": {
+    "out": 15
+   },
+   "value": "on",
+   "key": "stream",
+   "idx": 15,
+   "group": "Picture"
+  },
+  {
+   "name": "stream_out16",
+   "label": "Output 16 Send a picture",
+   "kind": "toggle",
+   "op": "stream",
+   "fixed": {
+    "out": 16
+   },
+   "value": "on",
+   "key": "stream",
+   "idx": 16,
+   "group": "Picture"
+  },
+  {
+   "name": "stream_out17",
+   "label": "Output 17 Send a picture",
+   "kind": "toggle",
+   "op": "stream",
+   "fixed": {
+    "out": 17
+   },
+   "value": "on",
+   "key": "stream",
+   "idx": 17,
+   "group": "Picture"
+  },
+  {
+   "name": "stream_out18",
+   "label": "Output 18 Send a picture",
+   "kind": "toggle",
+   "op": "stream",
+   "fixed": {
+    "out": 18
+   },
+   "value": "on",
+   "key": "stream",
+   "idx": 18,
+   "group": "Picture"
+  },
+  {
+   "name": "stream_out19",
+   "label": "Output 19 Send a picture",
+   "kind": "toggle",
+   "op": "stream",
+   "fixed": {
+    "out": 19
+   },
+   "value": "on",
+   "key": "stream",
+   "idx": 19,
+   "group": "Picture"
+  },
+  {
+   "name": "stream_out20",
+   "label": "Output 20 Send a picture",
+   "kind": "toggle",
+   "op": "stream",
+   "fixed": {
+    "out": 20
+   },
+   "value": "on",
+   "key": "stream",
+   "idx": 20,
+   "group": "Picture"
+  },
+  {
+   "name": "display_power_out1",
+   "label": "Output 1 Screen",
+   "kind": "toggle",
+   "op": "display_power",
+   "fixed": {
+    "out": 1
+   },
+   "value": "on",
+   "idx": 1,
+   "group": "Screen"
+  },
+  {
+   "name": "display_power_out2",
+   "label": "Output 2 Screen",
+   "kind": "toggle",
+   "op": "display_power",
+   "fixed": {
+    "out": 2
+   },
+   "value": "on",
+   "idx": 2,
+   "group": "Screen"
+  },
+  {
+   "name": "display_power_out3",
+   "label": "Output 3 Screen",
+   "kind": "toggle",
+   "op": "display_power",
+   "fixed": {
+    "out": 3
+   },
+   "value": "on",
+   "idx": 3,
+   "group": "Screen"
+  },
+  {
+   "name": "display_power_out4",
+   "label": "Output 4 Screen",
+   "kind": "toggle",
+   "op": "display_power",
+   "fixed": {
+    "out": 4
+   },
+   "value": "on",
+   "idx": 4,
+   "group": "Screen"
+  },
+  {
+   "name": "display_power_out5",
+   "label": "Output 5 Screen",
+   "kind": "toggle",
+   "op": "display_power",
+   "fixed": {
+    "out": 5
+   },
+   "value": "on",
+   "idx": 5,
+   "group": "Screen"
+  },
+  {
+   "name": "display_power_out6",
+   "label": "Output 6 Screen",
+   "kind": "toggle",
+   "op": "display_power",
+   "fixed": {
+    "out": 6
+   },
+   "value": "on",
+   "idx": 6,
+   "group": "Screen"
+  },
+  {
+   "name": "display_power_out7",
+   "label": "Output 7 Screen",
+   "kind": "toggle",
+   "op": "display_power",
+   "fixed": {
+    "out": 7
+   },
+   "value": "on",
+   "idx": 7,
+   "group": "Screen"
+  },
+  {
+   "name": "display_power_out8",
+   "label": "Output 8 Screen",
+   "kind": "toggle",
+   "op": "display_power",
+   "fixed": {
+    "out": 8
+   },
+   "value": "on",
+   "idx": 8,
+   "group": "Screen"
+  },
+  {
+   "name": "display_power_out9",
+   "label": "Output 9 Screen",
+   "kind": "toggle",
+   "op": "display_power",
+   "fixed": {
+    "out": 9
+   },
+   "value": "on",
+   "idx": 9,
+   "group": "Screen"
+  },
+  {
+   "name": "display_power_out10",
+   "label": "Output 10 Screen",
+   "kind": "toggle",
+   "op": "display_power",
+   "fixed": {
+    "out": 10
+   },
+   "value": "on",
+   "idx": 10,
+   "group": "Screen"
+  },
+  {
+   "name": "display_power_out11",
+   "label": "Output 11 Screen",
+   "kind": "toggle",
+   "op": "display_power",
+   "fixed": {
+    "out": 11
+   },
+   "value": "on",
+   "idx": 11,
+   "group": "Screen"
+  },
+  {
+   "name": "display_power_out12",
+   "label": "Output 12 Screen",
+   "kind": "toggle",
+   "op": "display_power",
+   "fixed": {
+    "out": 12
+   },
+   "value": "on",
+   "idx": 12,
+   "group": "Screen"
+  },
+  {
+   "name": "display_power_out13",
+   "label": "Output 13 Screen",
+   "kind": "toggle",
+   "op": "display_power",
+   "fixed": {
+    "out": 13
+   },
+   "value": "on",
+   "idx": 13,
+   "group": "Screen"
+  },
+  {
+   "name": "display_power_out14",
+   "label": "Output 14 Screen",
+   "kind": "toggle",
+   "op": "display_power",
+   "fixed": {
+    "out": 14
+   },
+   "value": "on",
+   "idx": 14,
+   "group": "Screen"
+  },
+  {
+   "name": "display_power_out15",
+   "label": "Output 15 Screen",
+   "kind": "toggle",
+   "op": "display_power",
+   "fixed": {
+    "out": 15
+   },
+   "value": "on",
+   "idx": 15,
+   "group": "Screen"
+  },
+  {
+   "name": "display_power_out16",
+   "label": "Output 16 Screen",
+   "kind": "toggle",
+   "op": "display_power",
+   "fixed": {
+    "out": 16
+   },
+   "value": "on",
+   "idx": 16,
+   "group": "Screen"
+  },
+  {
+   "name": "display_power_out17",
+   "label": "Output 17 Screen",
+   "kind": "toggle",
+   "op": "display_power",
+   "fixed": {
+    "out": 17
+   },
+   "value": "on",
+   "idx": 17,
+   "group": "Screen"
+  },
+  {
+   "name": "display_power_out18",
+   "label": "Output 18 Screen",
+   "kind": "toggle",
+   "op": "display_power",
+   "fixed": {
+    "out": 18
+   },
+   "value": "on",
+   "idx": 18,
+   "group": "Screen"
+  },
+  {
+   "name": "display_power_out19",
+   "label": "Output 19 Screen",
+   "kind": "toggle",
+   "op": "display_power",
+   "fixed": {
+    "out": 19
+   },
+   "value": "on",
+   "idx": 19,
+   "group": "Screen"
+  },
+  {
+   "name": "display_power_out20",
+   "label": "Output 20 Screen",
+   "kind": "toggle",
+   "op": "display_power",
+   "fixed": {
+    "out": 20
+   },
+   "value": "on",
+   "idx": 20,
+   "group": "Screen"
+  },
+  {
+   "name": "preset_1",
+   "label": "Presets 1",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 1
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_2",
+   "label": "Presets 2",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 2
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_3",
+   "label": "Presets 3",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 3
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_4",
+   "label": "Presets 4",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 4
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_5",
+   "label": "Presets 5",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 5
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_6",
+   "label": "Presets 6",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 6
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_7",
+   "label": "Presets 7",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 7
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_8",
+   "label": "Presets 8",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 8
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_1",
+   "label": "Save 1",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 1
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_2",
+   "label": "Save 2",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 2
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_3",
+   "label": "Save 3",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 3
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_4",
+   "label": "Save 4",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 4
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_5",
+   "label": "Save 5",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 5
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_6",
+   "label": "Save 6",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 6
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_7",
+   "label": "Save 7",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 7
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_8",
+   "label": "Save 8",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 8
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "wall_off_1",
+   "label": "Turn a wall off Wall 1",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 1
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_2",
+   "label": "Turn a wall off Wall 2",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 2
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_3",
+   "label": "Turn a wall off Wall 3",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 3
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_4",
+   "label": "Turn a wall off Wall 4",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 4
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_5",
+   "label": "Turn a wall off Wall 5",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 5
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_6",
+   "label": "Turn a wall off Wall 6",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 6
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_7",
+   "label": "Turn a wall off Wall 7",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 7
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_8",
+   "label": "Turn a wall off Wall 8",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 8
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_9",
+   "label": "Turn a wall off Wall 9",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 9
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_10",
+   "label": "Turn a wall off Wall 10",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 10
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_11",
+   "label": "Turn a wall off Wall 11",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 11
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_12",
+   "label": "Turn a wall off Wall 12",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 12
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_13",
+   "label": "Turn a wall off Wall 13",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 13
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_14",
+   "label": "Turn a wall off Wall 14",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 14
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_15",
+   "label": "Turn a wall off Wall 15",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 15
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_16",
+   "label": "Turn a wall off Wall 16",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 16
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_17",
+   "label": "Turn a wall off Wall 17",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 17
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_18",
+   "label": "Turn a wall off Wall 18",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 18
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_19",
+   "label": "Turn a wall off Wall 19",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 19
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_20",
+   "label": "Turn a wall off Wall 20",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 20
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_21",
+   "label": "Turn a wall off Wall 21",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 21
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_22",
+   "label": "Turn a wall off Wall 22",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 22
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_23",
+   "label": "Turn a wall off Wall 23",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 23
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_24",
+   "label": "Turn a wall off Wall 24",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 24
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_25",
+   "label": "Turn a wall off Wall 25",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 25
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_26",
+   "label": "Turn a wall off Wall 26",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 26
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_27",
+   "label": "Turn a wall off Wall 27",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 27
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_28",
+   "label": "Turn a wall off Wall 28",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 28
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_29",
+   "label": "Turn a wall off Wall 29",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 29
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_off_30",
+   "label": "Turn a wall off Wall 30",
+   "kind": "trigger",
+   "op": "wall_off",
+   "fixed": {
+    "v": 30
+   },
+   "group": "Video wall"
+  },
+  {
+   "name": "signal_in1",
+   "label": "Input 1 Signal",
+   "kind": "led",
+   "key": "signal",
+   "idx": 1
+  },
+  {
+   "name": "signal_in2",
+   "label": "Input 2 Signal",
+   "kind": "led",
+   "key": "signal",
+   "idx": 2
+  },
+  {
+   "name": "signal_in3",
+   "label": "Input 3 Signal",
+   "kind": "led",
+   "key": "signal",
+   "idx": 3
+  },
+  {
+   "name": "signal_in4",
+   "label": "Input 4 Signal",
+   "kind": "led",
+   "key": "signal",
+   "idx": 4
+  },
+  {
+   "name": "signal_in5",
+   "label": "Input 5 Signal",
+   "kind": "led",
+   "key": "signal",
+   "idx": 5
+  },
+  {
+   "name": "signal_in6",
+   "label": "Input 6 Signal",
+   "kind": "led",
+   "key": "signal",
+   "idx": 6
+  },
+  {
+   "name": "signal_in7",
+   "label": "Input 7 Signal",
+   "kind": "led",
+   "key": "signal",
+   "idx": 7
+  },
+  {
+   "name": "signal_in8",
+   "label": "Input 8 Signal",
+   "kind": "led",
+   "key": "signal",
+   "idx": 8
+  },
+  {
+   "name": "signal_in9",
+   "label": "Input 9 Signal",
+   "kind": "led",
+   "key": "signal",
+   "idx": 9
+  },
+  {
+   "name": "signal_in10",
+   "label": "Input 10 Signal",
+   "kind": "led",
+   "key": "signal",
+   "idx": 10
+  },
+  {
+   "name": "signal_in11",
+   "label": "Input 11 Signal",
+   "kind": "led",
+   "key": "signal",
+   "idx": 11
+  },
+  {
+   "name": "signal_in12",
+   "label": "Input 12 Signal",
+   "kind": "led",
+   "key": "signal",
+   "idx": 12
+  },
+  {
+   "name": "signal_in13",
+   "label": "Input 13 Signal",
+   "kind": "led",
+   "key": "signal",
+   "idx": 13
+  },
+  {
+   "name": "signal_in14",
+   "label": "Input 14 Signal",
+   "kind": "led",
+   "key": "signal",
+   "idx": 14
+  },
+  {
+   "name": "signal_in15",
+   "label": "Input 15 Signal",
+   "kind": "led",
+   "key": "signal",
+   "idx": 15
+  },
+  {
+   "name": "signal_in16",
+   "label": "Input 16 Signal",
+   "kind": "led",
+   "key": "signal",
+   "idx": 16
+  },
+  {
+   "name": "connected_out1",
+   "label": "Output 1 Connected",
+   "kind": "led",
+   "key": "connected",
+   "idx": 1
+  },
+  {
+   "name": "connected_out2",
+   "label": "Output 2 Connected",
+   "kind": "led",
+   "key": "connected",
+   "idx": 2
+  },
+  {
+   "name": "connected_out3",
+   "label": "Output 3 Connected",
+   "kind": "led",
+   "key": "connected",
+   "idx": 3
+  },
+  {
+   "name": "connected_out4",
+   "label": "Output 4 Connected",
+   "kind": "led",
+   "key": "connected",
+   "idx": 4
+  },
+  {
+   "name": "connected_out5",
+   "label": "Output 5 Connected",
+   "kind": "led",
+   "key": "connected",
+   "idx": 5
+  },
+  {
+   "name": "connected_out6",
+   "label": "Output 6 Connected",
+   "kind": "led",
+   "key": "connected",
+   "idx": 6
+  },
+  {
+   "name": "connected_out7",
+   "label": "Output 7 Connected",
+   "kind": "led",
+   "key": "connected",
+   "idx": 7
+  },
+  {
+   "name": "connected_out8",
+   "label": "Output 8 Connected",
+   "kind": "led",
+   "key": "connected",
+   "idx": 8
+  },
+  {
+   "name": "connected_out9",
+   "label": "Output 9 Connected",
+   "kind": "led",
+   "key": "connected",
+   "idx": 9
+  },
+  {
+   "name": "connected_out10",
+   "label": "Output 10 Connected",
+   "kind": "led",
+   "key": "connected",
+   "idx": 10
+  },
+  {
+   "name": "connected_out11",
+   "label": "Output 11 Connected",
+   "kind": "led",
+   "key": "connected",
+   "idx": 11
+  },
+  {
+   "name": "connected_out12",
+   "label": "Output 12 Connected",
+   "kind": "led",
+   "key": "connected",
+   "idx": 12
+  },
+  {
+   "name": "connected_out13",
+   "label": "Output 13 Connected",
+   "kind": "led",
+   "key": "connected",
+   "idx": 13
+  },
+  {
+   "name": "connected_out14",
+   "label": "Output 14 Connected",
+   "kind": "led",
+   "key": "connected",
+   "idx": 14
+  },
+  {
+   "name": "connected_out15",
+   "label": "Output 15 Connected",
+   "kind": "led",
+   "key": "connected",
+   "idx": 15
+  },
+  {
+   "name": "connected_out16",
+   "label": "Output 16 Connected",
+   "kind": "led",
+   "key": "connected",
+   "idx": 16
+  },
+  {
+   "name": "connected_out17",
+   "label": "Output 17 Connected",
+   "kind": "led",
+   "key": "connected",
+   "idx": 17
+  },
+  {
+   "name": "connected_out18",
+   "label": "Output 18 Connected",
+   "kind": "led",
+   "key": "connected",
+   "idx": 18
+  },
+  {
+   "name": "connected_out19",
+   "label": "Output 19 Connected",
+   "kind": "led",
+   "key": "connected",
+   "idx": 19
+  },
+  {
+   "name": "connected_out20",
+   "label": "Output 20 Connected",
+   "kind": "led",
+   "key": "connected",
+   "idx": 20
+  },
+  {
+   "name": "edid_in1",
+   "label": "Input 1 EDID",
+   "kind": "text",
+   "key": "edid",
+   "idx": 1
+  },
+  {
+   "name": "edid_in2",
+   "label": "Input 2 EDID",
+   "kind": "text",
+   "key": "edid",
+   "idx": 2
+  },
+  {
+   "name": "edid_in3",
+   "label": "Input 3 EDID",
+   "kind": "text",
+   "key": "edid",
+   "idx": 3
+  },
+  {
+   "name": "edid_in4",
+   "label": "Input 4 EDID",
+   "kind": "text",
+   "key": "edid",
+   "idx": 4
+  },
+  {
+   "name": "edid_in5",
+   "label": "Input 5 EDID",
+   "kind": "text",
+   "key": "edid",
+   "idx": 5
+  },
+  {
+   "name": "edid_in6",
+   "label": "Input 6 EDID",
+   "kind": "text",
+   "key": "edid",
+   "idx": 6
+  },
+  {
+   "name": "edid_in7",
+   "label": "Input 7 EDID",
+   "kind": "text",
+   "key": "edid",
+   "idx": 7
+  },
+  {
+   "name": "edid_in8",
+   "label": "Input 8 EDID",
+   "kind": "text",
+   "key": "edid",
+   "idx": 8
+  },
+  {
+   "name": "edid_in9",
+   "label": "Input 9 EDID",
+   "kind": "text",
+   "key": "edid",
+   "idx": 9
+  },
+  {
+   "name": "edid_in10",
+   "label": "Input 10 EDID",
+   "kind": "text",
+   "key": "edid",
+   "idx": 10
+  },
+  {
+   "name": "edid_in11",
+   "label": "Input 11 EDID",
+   "kind": "text",
+   "key": "edid",
+   "idx": 11
+  },
+  {
+   "name": "edid_in12",
+   "label": "Input 12 EDID",
+   "kind": "text",
+   "key": "edid",
+   "idx": 12
+  },
+  {
+   "name": "edid_in13",
+   "label": "Input 13 EDID",
+   "kind": "text",
+   "key": "edid",
+   "idx": 13
+  },
+  {
+   "name": "edid_in14",
+   "label": "Input 14 EDID",
+   "kind": "text",
+   "key": "edid",
+   "idx": 14
+  },
+  {
+   "name": "edid_in15",
+   "label": "Input 15 EDID",
+   "kind": "text",
+   "key": "edid",
+   "idx": 15
+  },
+  {
+   "name": "edid_in16",
+   "label": "Input 16 EDID",
+   "kind": "text",
+   "key": "edid",
+   "idx": 16
+  }
+ ],
+ "qs": [
+  {
+   "key": "routes",
+   "kind": "inout",
+   "as": "str",
+   "re": {
+    "re": "[iI][nN][pP][uU][tT]\\s*(\\d+)\\s*->\\s*[oO][uU][tT][pP][uU][tT]\\s*(\\d+)",
+    "names": [
+     "in",
+     "out"
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "in"
+  },
+  {
+   "key": "signal",
+   "kind": "iv",
+   "as": "bool",
+   "re": {
+    "re": "[iI][nN](?:[pP][uU][tT])?\\s*(\\d+)\\s*:\\s*(\\w+)",
+    "names": [
+     "i",
+     "v"
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "i",
+   "on": "^[cC][oO][nN][nN][eE][cC][tT]"
+  },
+  {
+   "key": "connected",
+   "kind": "iv",
+   "as": "bool",
+   "re": {
+    "re": "[oO][uU][tT](?:[pP][uU][tT])?\\s*(\\d+)\\s*:\\s*(\\w+)",
+    "names": [
+     "i",
+     "v"
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "i",
+   "on": "^[cC][oO][nN][nN][eE][cC][tT]"
+  },
+  {
+   "key": "stream",
+   "kind": "iv",
+   "as": "bool",
+   "re": {
+    "re": "([eE][nN][aA][bB][lL][eE]|[dD][iI][sS][aA][bB][lL][eE]|[fF][rR][eE][eE][zZ][eE])\\s*[hH][dD][mM][iI]\\s*[oO][uU][tT][pP][uU][tT]\\s*(\\d+)",
+    "names": [
+     "v",
+     "i"
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "v",
+   "on": "^[eE][nN][aA][bB][lL][eE]"
+  },
+  {
+   "key": "edid",
+   "kind": "each",
+   "as": "str",
+   "re": {
+    "re": "[eE][dD][iI][dD]:\\s*(.+?)\\s*$",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": true
+   },
+   "first": "#1"
+  }
+ ],
+ "asks": [
+  {
+   "cmd": "r av out 0",
+   "keys": [
+    "routes"
+   ],
+   "qs": [
+    {
+     "q": 1,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r link in 0",
+   "keys": [
+    "signal"
+   ],
+   "qs": [
+    {
+     "q": 2,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r link out 0",
+   "keys": [
+    "connected"
+   ],
+   "qs": [
+    {
+     "q": 3,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r hdmi 0 stream",
+   "keys": [
+    "stream"
+   ],
+   "qs": [
+    {
+     "q": 4,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r edid in 1",
+   "keys": [
+    "edid"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 1
+    }
+   ]
+  },
+  {
+   "cmd": "r edid in 2",
+   "keys": [
+    "edid"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 2
+    }
+   ]
+  },
+  {
+   "cmd": "r edid in 3",
+   "keys": [
+    "edid"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 3
+    }
+   ]
+  },
+  {
+   "cmd": "r edid in 4",
+   "keys": [
+    "edid"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 4
+    }
+   ]
+  },
+  {
+   "cmd": "r edid in 5",
+   "keys": [
+    "edid"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 5
+    }
+   ]
+  },
+  {
+   "cmd": "r edid in 6",
+   "keys": [
+    "edid"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 6
+    }
+   ]
+  },
+  {
+   "cmd": "r edid in 7",
+   "keys": [
+    "edid"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 7
+    }
+   ]
+  },
+  {
+   "cmd": "r edid in 8",
+   "keys": [
+    "edid"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 8
+    }
+   ]
+  },
+  {
+   "cmd": "r edid in 9",
+   "keys": [
+    "edid"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 9
+    }
+   ]
+  },
+  {
+   "cmd": "r edid in 10",
+   "keys": [
+    "edid"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 10
+    }
+   ]
+  },
+  {
+   "cmd": "r edid in 11",
+   "keys": [
+    "edid"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 11
+    }
+   ]
+  },
+  {
+   "cmd": "r edid in 12",
+   "keys": [
+    "edid"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 12
+    }
+   ]
+  },
+  {
+   "cmd": "r edid in 13",
+   "keys": [
+    "edid"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 13
+    }
+   ]
+  },
+  {
+   "cmd": "r edid in 14",
+   "keys": [
+    "edid"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 14
+    }
+   ]
+  },
+  {
+   "cmd": "r edid in 15",
+   "keys": [
+    "edid"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 15
+    }
+   ]
+  },
+  {
+   "cmd": "r edid in 16",
+   "keys": [
+    "edid"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 16
+    }
+   ]
+  }
+ ],
+ "events": [],
+ "zones": [
+  {
+   "name": "zone_out1",
+   "label": "Output 1",
+   "source": "route_out1",
+   "power": "stream_out1"
+  },
+  {
+   "name": "zone_out2",
+   "label": "Output 2",
+   "source": "route_out2",
+   "power": "stream_out2"
+  },
+  {
+   "name": "zone_out3",
+   "label": "Output 3",
+   "source": "route_out3",
+   "power": "stream_out3"
+  },
+  {
+   "name": "zone_out4",
+   "label": "Output 4",
+   "source": "route_out4",
+   "power": "stream_out4"
+  },
+  {
+   "name": "zone_out5",
+   "label": "Output 5",
+   "source": "route_out5",
+   "power": "stream_out5"
+  },
+  {
+   "name": "zone_out6",
+   "label": "Output 6",
+   "source": "route_out6",
+   "power": "stream_out6"
+  },
+  {
+   "name": "zone_out7",
+   "label": "Output 7",
+   "source": "route_out7",
+   "power": "stream_out7"
+  },
+  {
+   "name": "zone_out8",
+   "label": "Output 8",
+   "source": "route_out8",
+   "power": "stream_out8"
+  },
+  {
+   "name": "zone_out9",
+   "label": "Output 9",
+   "source": "route_out9",
+   "power": "stream_out9"
+  },
+  {
+   "name": "zone_out10",
+   "label": "Output 10",
+   "source": "route_out10",
+   "power": "stream_out10"
+  },
+  {
+   "name": "zone_out11",
+   "label": "Output 11",
+   "source": "route_out11",
+   "power": "stream_out11"
+  },
+  {
+   "name": "zone_out12",
+   "label": "Output 12",
+   "source": "route_out12",
+   "power": "stream_out12"
+  },
+  {
+   "name": "zone_out13",
+   "label": "Output 13",
+   "source": "route_out13",
+   "power": "stream_out13"
+  },
+  {
+   "name": "zone_out14",
+   "label": "Output 14",
+   "source": "route_out14",
+   "power": "stream_out14"
+  },
+  {
+   "name": "zone_out15",
+   "label": "Output 15",
+   "source": "route_out15",
+   "power": "stream_out15"
+  },
+  {
+   "name": "zone_out16",
+   "label": "Output 16",
+   "source": "route_out16",
+   "power": "stream_out16"
+  },
+  {
+   "name": "zone_out17",
+   "label": "Output 17",
+   "source": "route_out17",
+   "power": "stream_out17"
+  },
+  {
+   "name": "zone_out18",
+   "label": "Output 18",
+   "source": "route_out18",
+   "power": "stream_out18"
+  },
+  {
+   "name": "zone_out19",
+   "label": "Output 19",
+   "source": "route_out19",
+   "power": "stream_out19"
+  },
+  {
+   "name": "zone_out20",
+   "label": "Output 20",
+   "source": "route_out20",
+   "power": "stream_out20"
+  }
+ ]
+}

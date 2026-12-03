@@ -1,0 +1,441 @@
+{
+ "model": "EXT-USBCPD2X4K-100M",
+ "version": "1.0.5",
+ "wire": {
+  "end": "\r\n",
+  "port": 8001,
+  "quiet": 0.6,
+  "timeout": 1.5,
+  "via": "RS-232 only: through a KanexPro control expander's serial port wired to it: the expander's IP address and that port's TCP port."
+ },
+ "refuse": {
+  "re": "(\\b[eE][rR][rR][oO][rR]\\b|\\b[eE][rR][rR]\\b|[uU][nN][kK][nN][oO][wW][nN]|[iI][nN][vV][aA][lL][iI][dD]|[iI][lL][lL][eE][gG][aA][lL]|\\b[fF][aA][iI][lL]([eE][dD]|[uU][rR][eE])?\\b|[nN][oO][tT] [sS][uU][pP][pP][oO][rR][tT]|[uU][nN][sS][uU][pP][pP][oO][rR][tT][eE][dD]|[wW][rR][oO][nN][gG]|[oO][uU][tT] [oO][fF] [rR][aA][nN][gG][eE]|[cC][oO][mM][mM][aA][nN][dD] [nN][oO][tT] [fF][oO][uU][nN][dD])",
+  "names": [
+   null,
+   null
+  ],
+  "m": false,
+  "a0": false,
+  "a1": false
+ },
+ "inputs": [
+  "USB-C host 1",
+  "USB-C host 2"
+ ],
+ "outputs": [
+  "HDMI out 1",
+  "HDMI out 2"
+ ],
+ "ops": {
+  "input": {
+   "Cmd": "set input {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 2
+    }
+   ]
+  },
+  "auto_switch": {
+   "Cmd": "set autoswitch {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "on",
+     "Off": "off",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "tx_power": {
+   "Cmd": "set tx usbd {port} power {x}",
+   "Args": [
+    {
+     "Name": "port",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 3
+    },
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 2
+    }
+   ]
+  },
+  "rx_power": {
+   "Cmd": "set rx usbd {port} power {x}",
+   "Args": [
+    {
+     "Name": "port",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 3
+    },
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 2
+    }
+   ]
+  },
+  "front_keys": {
+   "Cmd": "set key {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "on",
+     "Off": "off",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  }
+ },
+ "ctls": [
+  {
+   "name": "input",
+   "label": "Laptop",
+   "kind": "combo",
+   "op": "input",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "USB-C host 1",
+    "USB-C host 2"
+   ],
+   "lo": 1,
+   "key": "source",
+   "group": "Show"
+  },
+  {
+   "name": "auto_switch",
+   "label": "Switch to a laptop when it is plugged in",
+   "kind": "toggle",
+   "op": "auto_switch",
+   "fixed": {},
+   "value": "on",
+   "key": "auto_switch",
+   "group": "Show"
+  },
+  {
+   "name": "tx_power_port1",
+   "label": "USB-C TX USB port power",
+   "kind": "combo",
+   "op": "tx_power",
+   "fixed": {
+    "port": 1
+   },
+   "value": "x",
+   "choices": [
+    "Off",
+    "Follow the laptop",
+    "Always on"
+   ],
+   "lo": 0,
+   "idx": 1,
+   "group": "USB power"
+  },
+  {
+   "name": "tx_power_port2",
+   "label": "USB-A 2 TX USB port power",
+   "kind": "combo",
+   "op": "tx_power",
+   "fixed": {
+    "port": 2
+   },
+   "value": "x",
+   "choices": [
+    "Off",
+    "Follow the laptop",
+    "Always on"
+   ],
+   "lo": 0,
+   "idx": 2,
+   "group": "USB power"
+  },
+  {
+   "name": "tx_power_port3",
+   "label": "USB-A 3 TX USB port power",
+   "kind": "combo",
+   "op": "tx_power",
+   "fixed": {
+    "port": 3
+   },
+   "value": "x",
+   "choices": [
+    "Off",
+    "Follow the laptop",
+    "Always on"
+   ],
+   "lo": 0,
+   "idx": 3,
+   "group": "USB power"
+  },
+  {
+   "name": "rx_power_port1",
+   "label": "USB-C RX USB port power",
+   "kind": "combo",
+   "op": "rx_power",
+   "fixed": {
+    "port": 1
+   },
+   "value": "x",
+   "choices": [
+    "Off",
+    "Follow the laptop",
+    "Always on"
+   ],
+   "lo": 0,
+   "idx": 1,
+   "group": "USB power"
+  },
+  {
+   "name": "rx_power_port2",
+   "label": "USB-A 2 RX USB port power",
+   "kind": "combo",
+   "op": "rx_power",
+   "fixed": {
+    "port": 2
+   },
+   "value": "x",
+   "choices": [
+    "Off",
+    "Follow the laptop",
+    "Always on"
+   ],
+   "lo": 0,
+   "idx": 2,
+   "group": "USB power"
+  },
+  {
+   "name": "rx_power_port3",
+   "label": "USB-A 3 RX USB port power",
+   "kind": "combo",
+   "op": "rx_power",
+   "fixed": {
+    "port": 3
+   },
+   "value": "x",
+   "choices": [
+    "Off",
+    "Follow the laptop",
+    "Always on"
+   ],
+   "lo": 0,
+   "idx": 3,
+   "group": "USB power"
+  },
+  {
+   "name": "front_keys",
+   "label": "Front HOST button works",
+   "kind": "toggle",
+   "op": "front_keys",
+   "fixed": {},
+   "value": "on",
+   "key": "front_keys",
+   "group": "Settings"
+  },
+  {
+   "name": "baud",
+   "label": "RS-232 speed",
+   "kind": "text",
+   "key": "baud",
+   "group": "Readings"
+  },
+  {
+   "name": "version",
+   "label": "Firmware (TX)",
+   "kind": "text",
+   "key": "version",
+   "group": "Readings"
+  },
+  {
+   "name": "rx_version",
+   "label": "Firmware (RX)",
+   "kind": "text",
+   "key": "rx_version",
+   "group": "Readings"
+  }
+ ],
+ "qs": [
+  {
+   "key": "source",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "[iI][nN][pP][uU][tT] [uU][sS][bB] [hH][oO][sS][tT]\\s*([12])",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "choices": [
+    "USB-C host 1",
+    "USB-C host 2"
+   ],
+   "base": 1
+  },
+  {
+   "key": "auto_switch",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "^[aA][uU][tT][oO][sS][wW][iI][tT][cC][hH]\\s+([oO][nN]|[oO][fF][fF])",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "front_keys",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "^[kK][eE][yY]\\s+([oO][nN]|[oO][fF][fF])",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "baud",
+   "kind": "scalar",
+   "as": "int",
+   "re": {
+    "re": "[bB][aA][uU][dD] [rR][aA][tT][eE]\\s*(\\d+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "version",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "[tT][xX]\\s+[vV]([\\d.]+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "rx_version",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "[rR][xX]\\s+[vV]([\\d.]+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  }
+ ],
+ "asks": [
+  {
+   "cmd": "get input",
+   "keys": [
+    "source"
+   ],
+   "qs": [
+    {
+     "q": 1,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "get autoswitch",
+   "keys": [
+    "auto_switch"
+   ],
+   "qs": [
+    {
+     "q": 2,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "get key",
+   "keys": [
+    "front_keys"
+   ],
+   "qs": [
+    {
+     "q": 3,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "get baud",
+   "keys": [
+    "baud"
+   ],
+   "qs": [
+    {
+     "q": 4,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "get fw version",
+   "keys": [
+    "version",
+    "rx_version"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 0
+    },
+    {
+     "q": 6,
+     "n": 0
+    }
+   ]
+  }
+ ],
+ "events": [],
+ "zones": [
+  {
+   "name": "zone",
+   "source": "input"
+  }
+ ]
+}

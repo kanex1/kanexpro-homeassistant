@@ -1,0 +1,4288 @@
+{
+ "model": "AUD-DTE-8X8LINE",
+ "version": "1.0.5",
+ "wire": {
+  "end": "\r\n",
+  "port": 8000,
+  "quiet": 0.3,
+  "timeout": 1.5
+ },
+ "refuse": {
+  "re": "^\\s*[eE]\\d{2}\\b|[sS][eE][tT][tT][iI][nN][gG] [iI][nN][vV][aA][lL][iI][dD]",
+  "names": [],
+  "m": false,
+  "a0": false,
+  "a1": false
+ },
+ "inputs": [
+  "Line in 1",
+  "Line in 2",
+  "Line in 3",
+  "Line in 4",
+  "Line in 5",
+  "Line in 6",
+  "Line in 7",
+  "Line in 8"
+ ],
+ "outputs": [
+  "Line out 1",
+  "Line out 2",
+  "Line out 3",
+  "Line out 4",
+  "Line out 5",
+  "Line out 6",
+  "Line out 7",
+  "Line out 8"
+ ],
+ "ops": {
+  "out_gain": {
+   "Cmd": "set output {out} gain {x}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 8
+    },
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": -60,
+     "Hi": 12
+    }
+   ]
+  },
+  "out_mute": {
+   "Cmd": "set output {out} mute {on}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 8
+    },
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "on",
+     "Off": "off",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "delay": {
+   "Cmd": "set output {out} delay {x}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 8
+    },
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 40
+    }
+   ]
+  },
+  "out_level": {
+   "Cmd": "set output {out} sensitivity {x}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 8
+    },
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 5
+    }
+   ]
+  },
+  "in_gain": {
+   "Cmd": "set input {in} gain {x}",
+   "Args": [
+    {
+     "Name": "in",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 8
+    },
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": -60,
+     "Hi": 12
+    }
+   ]
+  },
+  "in_mute": {
+   "Cmd": "set input {in} mute {on}",
+   "Args": [
+    {
+     "Name": "in",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 8
+    },
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "on",
+     "Off": "off",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "in_sensitivity": {
+   "Cmd": "set input {in} sensitivity {x}",
+   "Args": [
+    {
+     "Name": "in",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 8
+    },
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 6
+    }
+   ]
+  },
+  "in_delay": {
+   "Cmd": "set input {in} delay {x}",
+   "Args": [
+    {
+     "Name": "in",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 8
+    },
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 40
+    }
+   ]
+  },
+  "in_dca_vol": {
+   "Cmd": "set input dca {dca} vol {x}",
+   "Args": [
+    {
+     "Name": "dca",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 4
+    },
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 100
+    }
+   ]
+  },
+  "in_dca_mute": {
+   "Cmd": "set input dca {dca} mute {on}",
+   "Args": [
+    {
+     "Name": "dca",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 4
+    },
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "on",
+     "Off": "off",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "out_dca_vol": {
+   "Cmd": "set output dca {dca} vol {x}",
+   "Args": [
+    {
+     "Name": "dca",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 4
+    },
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 100
+    }
+   ]
+  },
+  "out_dca_mute": {
+   "Cmd": "set output dca {dca} mute {on}",
+   "Args": [
+    {
+     "Name": "dca",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 4
+    },
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "on",
+     "Off": "off",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "eq_on": {
+   "Cmd": "set output {out} eq active {on}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 8
+    },
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "on",
+     "Off": "off",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "eq_clear": {
+   "Cmd": "set output {out} eq clear",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 8
+    }
+   ]
+  },
+  "in_eq_on": {
+   "Cmd": "set input {in} eq active {on}",
+   "Args": [
+    {
+     "Name": "in",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 8
+    },
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "on",
+     "Off": "off",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "in_eq_clear": {
+   "Cmd": "set input {in} eq clear",
+   "Args": [
+    {
+     "Name": "in",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 8
+    }
+   ]
+  },
+  "in_exp_on": {
+   "Cmd": "set input {in} exp active {on}",
+   "Args": [
+    {
+     "Name": "in",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 8
+    },
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "on",
+     "Off": "off",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "in_exp_clear": {
+   "Cmd": "set input {in} exp clear",
+   "Args": [
+    {
+     "Name": "in",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 8
+    }
+   ]
+  },
+  "out_lim_on": {
+   "Cmd": "set output {out} lim active {on}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 8
+    },
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "on",
+     "Off": "off",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "out_lim_clear": {
+   "Cmd": "set output {out} lim clear",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 8
+    }
+   ]
+  },
+  "preset": {
+   "Cmd": "set preset recall {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 8
+    }
+   ]
+  },
+  "preset_save": {
+   "Cmd": "set preset save {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 8
+    }
+   ]
+  },
+  "preset_clear": {
+   "Cmd": "set preset clear {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 8
+    }
+   ]
+  },
+  "auto_standby": {
+   "Cmd": "set auto stb {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 100
+    }
+   ]
+  },
+  "standby_mode": {
+   "Cmd": "set standby {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 2
+    }
+   ]
+  },
+  "power": {
+   "Cmd": "power {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "on",
+     "Off": "off",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  }
+ },
+ "ctls": [
+  {
+   "name": "out_gain_out1",
+   "label": "Line out 1 Gain (dB)",
+   "kind": "knob",
+   "op": "out_gain",
+   "fixed": {
+    "out": 1
+   },
+   "value": "x",
+   "min": -60,
+   "max": 12,
+   "idx": 1,
+   "group": "Outputs"
+  },
+  {
+   "name": "out_gain_out2",
+   "label": "Line out 2 Gain (dB)",
+   "kind": "knob",
+   "op": "out_gain",
+   "fixed": {
+    "out": 2
+   },
+   "value": "x",
+   "min": -60,
+   "max": 12,
+   "idx": 2,
+   "group": "Outputs"
+  },
+  {
+   "name": "out_gain_out3",
+   "label": "Line out 3 Gain (dB)",
+   "kind": "knob",
+   "op": "out_gain",
+   "fixed": {
+    "out": 3
+   },
+   "value": "x",
+   "min": -60,
+   "max": 12,
+   "idx": 3,
+   "group": "Outputs"
+  },
+  {
+   "name": "out_gain_out4",
+   "label": "Line out 4 Gain (dB)",
+   "kind": "knob",
+   "op": "out_gain",
+   "fixed": {
+    "out": 4
+   },
+   "value": "x",
+   "min": -60,
+   "max": 12,
+   "idx": 4,
+   "group": "Outputs"
+  },
+  {
+   "name": "out_gain_out5",
+   "label": "Line out 5 Gain (dB)",
+   "kind": "knob",
+   "op": "out_gain",
+   "fixed": {
+    "out": 5
+   },
+   "value": "x",
+   "min": -60,
+   "max": 12,
+   "idx": 5,
+   "group": "Outputs"
+  },
+  {
+   "name": "out_gain_out6",
+   "label": "Line out 6 Gain (dB)",
+   "kind": "knob",
+   "op": "out_gain",
+   "fixed": {
+    "out": 6
+   },
+   "value": "x",
+   "min": -60,
+   "max": 12,
+   "idx": 6,
+   "group": "Outputs"
+  },
+  {
+   "name": "out_gain_out7",
+   "label": "Line out 7 Gain (dB)",
+   "kind": "knob",
+   "op": "out_gain",
+   "fixed": {
+    "out": 7
+   },
+   "value": "x",
+   "min": -60,
+   "max": 12,
+   "idx": 7,
+   "group": "Outputs"
+  },
+  {
+   "name": "out_gain_out8",
+   "label": "Line out 8 Gain (dB)",
+   "kind": "knob",
+   "op": "out_gain",
+   "fixed": {
+    "out": 8
+   },
+   "value": "x",
+   "min": -60,
+   "max": 12,
+   "idx": 8,
+   "group": "Outputs"
+  },
+  {
+   "name": "out_mute_out1",
+   "label": "Line out 1 Mute",
+   "kind": "toggle",
+   "op": "out_mute",
+   "fixed": {
+    "out": 1
+   },
+   "value": "on",
+   "idx": 1,
+   "group": "Outputs"
+  },
+  {
+   "name": "out_mute_out2",
+   "label": "Line out 2 Mute",
+   "kind": "toggle",
+   "op": "out_mute",
+   "fixed": {
+    "out": 2
+   },
+   "value": "on",
+   "idx": 2,
+   "group": "Outputs"
+  },
+  {
+   "name": "out_mute_out3",
+   "label": "Line out 3 Mute",
+   "kind": "toggle",
+   "op": "out_mute",
+   "fixed": {
+    "out": 3
+   },
+   "value": "on",
+   "idx": 3,
+   "group": "Outputs"
+  },
+  {
+   "name": "out_mute_out4",
+   "label": "Line out 4 Mute",
+   "kind": "toggle",
+   "op": "out_mute",
+   "fixed": {
+    "out": 4
+   },
+   "value": "on",
+   "idx": 4,
+   "group": "Outputs"
+  },
+  {
+   "name": "out_mute_out5",
+   "label": "Line out 5 Mute",
+   "kind": "toggle",
+   "op": "out_mute",
+   "fixed": {
+    "out": 5
+   },
+   "value": "on",
+   "idx": 5,
+   "group": "Outputs"
+  },
+  {
+   "name": "out_mute_out6",
+   "label": "Line out 6 Mute",
+   "kind": "toggle",
+   "op": "out_mute",
+   "fixed": {
+    "out": 6
+   },
+   "value": "on",
+   "idx": 6,
+   "group": "Outputs"
+  },
+  {
+   "name": "out_mute_out7",
+   "label": "Line out 7 Mute",
+   "kind": "toggle",
+   "op": "out_mute",
+   "fixed": {
+    "out": 7
+   },
+   "value": "on",
+   "idx": 7,
+   "group": "Outputs"
+  },
+  {
+   "name": "out_mute_out8",
+   "label": "Line out 8 Mute",
+   "kind": "toggle",
+   "op": "out_mute",
+   "fixed": {
+    "out": 8
+   },
+   "value": "on",
+   "idx": 8,
+   "group": "Outputs"
+  },
+  {
+   "name": "delay_out1",
+   "label": "Line out 1 Delay (ms)",
+   "kind": "combo",
+   "op": "delay",
+   "fixed": {
+    "out": 1
+   },
+   "value": "x",
+   "choices": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "40"
+   ],
+   "lo": 0,
+   "idx": 1,
+   "group": "Outputs"
+  },
+  {
+   "name": "delay_out2",
+   "label": "Line out 2 Delay (ms)",
+   "kind": "combo",
+   "op": "delay",
+   "fixed": {
+    "out": 2
+   },
+   "value": "x",
+   "choices": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "40"
+   ],
+   "lo": 0,
+   "idx": 2,
+   "group": "Outputs"
+  },
+  {
+   "name": "delay_out3",
+   "label": "Line out 3 Delay (ms)",
+   "kind": "combo",
+   "op": "delay",
+   "fixed": {
+    "out": 3
+   },
+   "value": "x",
+   "choices": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "40"
+   ],
+   "lo": 0,
+   "idx": 3,
+   "group": "Outputs"
+  },
+  {
+   "name": "delay_out4",
+   "label": "Line out 4 Delay (ms)",
+   "kind": "combo",
+   "op": "delay",
+   "fixed": {
+    "out": 4
+   },
+   "value": "x",
+   "choices": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "40"
+   ],
+   "lo": 0,
+   "idx": 4,
+   "group": "Outputs"
+  },
+  {
+   "name": "delay_out5",
+   "label": "Line out 5 Delay (ms)",
+   "kind": "combo",
+   "op": "delay",
+   "fixed": {
+    "out": 5
+   },
+   "value": "x",
+   "choices": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "40"
+   ],
+   "lo": 0,
+   "idx": 5,
+   "group": "Outputs"
+  },
+  {
+   "name": "delay_out6",
+   "label": "Line out 6 Delay (ms)",
+   "kind": "combo",
+   "op": "delay",
+   "fixed": {
+    "out": 6
+   },
+   "value": "x",
+   "choices": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "40"
+   ],
+   "lo": 0,
+   "idx": 6,
+   "group": "Outputs"
+  },
+  {
+   "name": "delay_out7",
+   "label": "Line out 7 Delay (ms)",
+   "kind": "combo",
+   "op": "delay",
+   "fixed": {
+    "out": 7
+   },
+   "value": "x",
+   "choices": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "40"
+   ],
+   "lo": 0,
+   "idx": 7,
+   "group": "Outputs"
+  },
+  {
+   "name": "delay_out8",
+   "label": "Line out 8 Delay (ms)",
+   "kind": "combo",
+   "op": "delay",
+   "fixed": {
+    "out": 8
+   },
+   "value": "x",
+   "choices": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "40"
+   ],
+   "lo": 0,
+   "idx": 8,
+   "group": "Outputs"
+  },
+  {
+   "name": "out_level_out1",
+   "label": "Line out 1 Output level",
+   "kind": "combo",
+   "op": "out_level",
+   "fixed": {
+    "out": 1
+   },
+   "value": "x",
+   "choices": [
+    "+20 dBu",
+    "+14 dBu",
+    "+4 dBu",
+    "0 dBV",
+    "-18 dBV"
+   ],
+   "lo": 1,
+   "idx": 1,
+   "group": "Outputs"
+  },
+  {
+   "name": "out_level_out2",
+   "label": "Line out 2 Output level",
+   "kind": "combo",
+   "op": "out_level",
+   "fixed": {
+    "out": 2
+   },
+   "value": "x",
+   "choices": [
+    "+20 dBu",
+    "+14 dBu",
+    "+4 dBu",
+    "0 dBV",
+    "-18 dBV"
+   ],
+   "lo": 1,
+   "idx": 2,
+   "group": "Outputs"
+  },
+  {
+   "name": "out_level_out3",
+   "label": "Line out 3 Output level",
+   "kind": "combo",
+   "op": "out_level",
+   "fixed": {
+    "out": 3
+   },
+   "value": "x",
+   "choices": [
+    "+20 dBu",
+    "+14 dBu",
+    "+4 dBu",
+    "0 dBV",
+    "-18 dBV"
+   ],
+   "lo": 1,
+   "idx": 3,
+   "group": "Outputs"
+  },
+  {
+   "name": "out_level_out4",
+   "label": "Line out 4 Output level",
+   "kind": "combo",
+   "op": "out_level",
+   "fixed": {
+    "out": 4
+   },
+   "value": "x",
+   "choices": [
+    "+20 dBu",
+    "+14 dBu",
+    "+4 dBu",
+    "0 dBV",
+    "-18 dBV"
+   ],
+   "lo": 1,
+   "idx": 4,
+   "group": "Outputs"
+  },
+  {
+   "name": "out_level_out5",
+   "label": "Line out 5 Output level",
+   "kind": "combo",
+   "op": "out_level",
+   "fixed": {
+    "out": 5
+   },
+   "value": "x",
+   "choices": [
+    "+20 dBu",
+    "+14 dBu",
+    "+4 dBu",
+    "0 dBV",
+    "-18 dBV"
+   ],
+   "lo": 1,
+   "idx": 5,
+   "group": "Outputs"
+  },
+  {
+   "name": "out_level_out6",
+   "label": "Line out 6 Output level",
+   "kind": "combo",
+   "op": "out_level",
+   "fixed": {
+    "out": 6
+   },
+   "value": "x",
+   "choices": [
+    "+20 dBu",
+    "+14 dBu",
+    "+4 dBu",
+    "0 dBV",
+    "-18 dBV"
+   ],
+   "lo": 1,
+   "idx": 6,
+   "group": "Outputs"
+  },
+  {
+   "name": "out_level_out7",
+   "label": "Line out 7 Output level",
+   "kind": "combo",
+   "op": "out_level",
+   "fixed": {
+    "out": 7
+   },
+   "value": "x",
+   "choices": [
+    "+20 dBu",
+    "+14 dBu",
+    "+4 dBu",
+    "0 dBV",
+    "-18 dBV"
+   ],
+   "lo": 1,
+   "idx": 7,
+   "group": "Outputs"
+  },
+  {
+   "name": "out_level_out8",
+   "label": "Line out 8 Output level",
+   "kind": "combo",
+   "op": "out_level",
+   "fixed": {
+    "out": 8
+   },
+   "value": "x",
+   "choices": [
+    "+20 dBu",
+    "+14 dBu",
+    "+4 dBu",
+    "0 dBV",
+    "-18 dBV"
+   ],
+   "lo": 1,
+   "idx": 8,
+   "group": "Outputs"
+  },
+  {
+   "name": "in_gain_in1",
+   "label": "Line in 1 Gain (dB)",
+   "kind": "knob",
+   "op": "in_gain",
+   "fixed": {
+    "in": 1
+   },
+   "value": "x",
+   "min": -60,
+   "max": 12,
+   "idx": 1,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_gain_in2",
+   "label": "Line in 2 Gain (dB)",
+   "kind": "knob",
+   "op": "in_gain",
+   "fixed": {
+    "in": 2
+   },
+   "value": "x",
+   "min": -60,
+   "max": 12,
+   "idx": 2,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_gain_in3",
+   "label": "Line in 3 Gain (dB)",
+   "kind": "knob",
+   "op": "in_gain",
+   "fixed": {
+    "in": 3
+   },
+   "value": "x",
+   "min": -60,
+   "max": 12,
+   "idx": 3,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_gain_in4",
+   "label": "Line in 4 Gain (dB)",
+   "kind": "knob",
+   "op": "in_gain",
+   "fixed": {
+    "in": 4
+   },
+   "value": "x",
+   "min": -60,
+   "max": 12,
+   "idx": 4,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_gain_in5",
+   "label": "Line in 5 Gain (dB)",
+   "kind": "knob",
+   "op": "in_gain",
+   "fixed": {
+    "in": 5
+   },
+   "value": "x",
+   "min": -60,
+   "max": 12,
+   "idx": 5,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_gain_in6",
+   "label": "Line in 6 Gain (dB)",
+   "kind": "knob",
+   "op": "in_gain",
+   "fixed": {
+    "in": 6
+   },
+   "value": "x",
+   "min": -60,
+   "max": 12,
+   "idx": 6,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_gain_in7",
+   "label": "Line in 7 Gain (dB)",
+   "kind": "knob",
+   "op": "in_gain",
+   "fixed": {
+    "in": 7
+   },
+   "value": "x",
+   "min": -60,
+   "max": 12,
+   "idx": 7,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_gain_in8",
+   "label": "Line in 8 Gain (dB)",
+   "kind": "knob",
+   "op": "in_gain",
+   "fixed": {
+    "in": 8
+   },
+   "value": "x",
+   "min": -60,
+   "max": 12,
+   "idx": 8,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_mute_in1",
+   "label": "Line in 1 Mute",
+   "kind": "toggle",
+   "op": "in_mute",
+   "fixed": {
+    "in": 1
+   },
+   "value": "on",
+   "idx": 1,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_mute_in2",
+   "label": "Line in 2 Mute",
+   "kind": "toggle",
+   "op": "in_mute",
+   "fixed": {
+    "in": 2
+   },
+   "value": "on",
+   "idx": 2,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_mute_in3",
+   "label": "Line in 3 Mute",
+   "kind": "toggle",
+   "op": "in_mute",
+   "fixed": {
+    "in": 3
+   },
+   "value": "on",
+   "idx": 3,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_mute_in4",
+   "label": "Line in 4 Mute",
+   "kind": "toggle",
+   "op": "in_mute",
+   "fixed": {
+    "in": 4
+   },
+   "value": "on",
+   "idx": 4,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_mute_in5",
+   "label": "Line in 5 Mute",
+   "kind": "toggle",
+   "op": "in_mute",
+   "fixed": {
+    "in": 5
+   },
+   "value": "on",
+   "idx": 5,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_mute_in6",
+   "label": "Line in 6 Mute",
+   "kind": "toggle",
+   "op": "in_mute",
+   "fixed": {
+    "in": 6
+   },
+   "value": "on",
+   "idx": 6,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_mute_in7",
+   "label": "Line in 7 Mute",
+   "kind": "toggle",
+   "op": "in_mute",
+   "fixed": {
+    "in": 7
+   },
+   "value": "on",
+   "idx": 7,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_mute_in8",
+   "label": "Line in 8 Mute",
+   "kind": "toggle",
+   "op": "in_mute",
+   "fixed": {
+    "in": 8
+   },
+   "value": "on",
+   "idx": 8,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_sensitivity_in1",
+   "label": "Line in 1 Sensitivity",
+   "kind": "combo",
+   "op": "in_sensitivity",
+   "fixed": {
+    "in": 1
+   },
+   "value": "x",
+   "choices": [
+    "+24 dBu",
+    "+14 dBu",
+    "+4 dBu",
+    "0 dBV",
+    "-18 dBV",
+    "-35 dBV"
+   ],
+   "lo": 1,
+   "idx": 1,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_sensitivity_in2",
+   "label": "Line in 2 Sensitivity",
+   "kind": "combo",
+   "op": "in_sensitivity",
+   "fixed": {
+    "in": 2
+   },
+   "value": "x",
+   "choices": [
+    "+24 dBu",
+    "+14 dBu",
+    "+4 dBu",
+    "0 dBV",
+    "-18 dBV",
+    "-35 dBV"
+   ],
+   "lo": 1,
+   "idx": 2,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_sensitivity_in3",
+   "label": "Line in 3 Sensitivity",
+   "kind": "combo",
+   "op": "in_sensitivity",
+   "fixed": {
+    "in": 3
+   },
+   "value": "x",
+   "choices": [
+    "+24 dBu",
+    "+14 dBu",
+    "+4 dBu",
+    "0 dBV",
+    "-18 dBV",
+    "-35 dBV"
+   ],
+   "lo": 1,
+   "idx": 3,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_sensitivity_in4",
+   "label": "Line in 4 Sensitivity",
+   "kind": "combo",
+   "op": "in_sensitivity",
+   "fixed": {
+    "in": 4
+   },
+   "value": "x",
+   "choices": [
+    "+24 dBu",
+    "+14 dBu",
+    "+4 dBu",
+    "0 dBV",
+    "-18 dBV",
+    "-35 dBV"
+   ],
+   "lo": 1,
+   "idx": 4,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_sensitivity_in5",
+   "label": "Line in 5 Sensitivity",
+   "kind": "combo",
+   "op": "in_sensitivity",
+   "fixed": {
+    "in": 5
+   },
+   "value": "x",
+   "choices": [
+    "+24 dBu",
+    "+14 dBu",
+    "+4 dBu",
+    "0 dBV",
+    "-18 dBV",
+    "-35 dBV"
+   ],
+   "lo": 1,
+   "idx": 5,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_sensitivity_in6",
+   "label": "Line in 6 Sensitivity",
+   "kind": "combo",
+   "op": "in_sensitivity",
+   "fixed": {
+    "in": 6
+   },
+   "value": "x",
+   "choices": [
+    "+24 dBu",
+    "+14 dBu",
+    "+4 dBu",
+    "0 dBV",
+    "-18 dBV",
+    "-35 dBV"
+   ],
+   "lo": 1,
+   "idx": 6,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_sensitivity_in7",
+   "label": "Line in 7 Sensitivity",
+   "kind": "combo",
+   "op": "in_sensitivity",
+   "fixed": {
+    "in": 7
+   },
+   "value": "x",
+   "choices": [
+    "+24 dBu",
+    "+14 dBu",
+    "+4 dBu",
+    "0 dBV",
+    "-18 dBV",
+    "-35 dBV"
+   ],
+   "lo": 1,
+   "idx": 7,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_sensitivity_in8",
+   "label": "Line in 8 Sensitivity",
+   "kind": "combo",
+   "op": "in_sensitivity",
+   "fixed": {
+    "in": 8
+   },
+   "value": "x",
+   "choices": [
+    "+24 dBu",
+    "+14 dBu",
+    "+4 dBu",
+    "0 dBV",
+    "-18 dBV",
+    "-35 dBV"
+   ],
+   "lo": 1,
+   "idx": 8,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_delay_in1",
+   "label": "Line in 1 Delay (ms)",
+   "kind": "combo",
+   "op": "in_delay",
+   "fixed": {
+    "in": 1
+   },
+   "value": "x",
+   "choices": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "40"
+   ],
+   "lo": 0,
+   "idx": 1,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_delay_in2",
+   "label": "Line in 2 Delay (ms)",
+   "kind": "combo",
+   "op": "in_delay",
+   "fixed": {
+    "in": 2
+   },
+   "value": "x",
+   "choices": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "40"
+   ],
+   "lo": 0,
+   "idx": 2,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_delay_in3",
+   "label": "Line in 3 Delay (ms)",
+   "kind": "combo",
+   "op": "in_delay",
+   "fixed": {
+    "in": 3
+   },
+   "value": "x",
+   "choices": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "40"
+   ],
+   "lo": 0,
+   "idx": 3,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_delay_in4",
+   "label": "Line in 4 Delay (ms)",
+   "kind": "combo",
+   "op": "in_delay",
+   "fixed": {
+    "in": 4
+   },
+   "value": "x",
+   "choices": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "40"
+   ],
+   "lo": 0,
+   "idx": 4,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_delay_in5",
+   "label": "Line in 5 Delay (ms)",
+   "kind": "combo",
+   "op": "in_delay",
+   "fixed": {
+    "in": 5
+   },
+   "value": "x",
+   "choices": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "40"
+   ],
+   "lo": 0,
+   "idx": 5,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_delay_in6",
+   "label": "Line in 6 Delay (ms)",
+   "kind": "combo",
+   "op": "in_delay",
+   "fixed": {
+    "in": 6
+   },
+   "value": "x",
+   "choices": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "40"
+   ],
+   "lo": 0,
+   "idx": 6,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_delay_in7",
+   "label": "Line in 7 Delay (ms)",
+   "kind": "combo",
+   "op": "in_delay",
+   "fixed": {
+    "in": 7
+   },
+   "value": "x",
+   "choices": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "40"
+   ],
+   "lo": 0,
+   "idx": 7,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_delay_in8",
+   "label": "Line in 8 Delay (ms)",
+   "kind": "combo",
+   "op": "in_delay",
+   "fixed": {
+    "in": 8
+   },
+   "value": "x",
+   "choices": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "40"
+   ],
+   "lo": 0,
+   "idx": 8,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_dca_vol_dca1",
+   "label": "Input DCA 1 Volume",
+   "kind": "knob",
+   "op": "in_dca_vol",
+   "fixed": {
+    "dca": 1
+   },
+   "value": "x",
+   "min": 0,
+   "max": 100,
+   "key": "in_dca_vol",
+   "idx": 1,
+   "group": "DCA groups"
+  },
+  {
+   "name": "in_dca_vol_dca2",
+   "label": "Input DCA 2 Volume",
+   "kind": "knob",
+   "op": "in_dca_vol",
+   "fixed": {
+    "dca": 2
+   },
+   "value": "x",
+   "min": 0,
+   "max": 100,
+   "key": "in_dca_vol",
+   "idx": 2,
+   "group": "DCA groups"
+  },
+  {
+   "name": "in_dca_vol_dca3",
+   "label": "Input DCA 3 Volume",
+   "kind": "knob",
+   "op": "in_dca_vol",
+   "fixed": {
+    "dca": 3
+   },
+   "value": "x",
+   "min": 0,
+   "max": 100,
+   "key": "in_dca_vol",
+   "idx": 3,
+   "group": "DCA groups"
+  },
+  {
+   "name": "in_dca_vol_dca4",
+   "label": "Input DCA 4 Volume",
+   "kind": "knob",
+   "op": "in_dca_vol",
+   "fixed": {
+    "dca": 4
+   },
+   "value": "x",
+   "min": 0,
+   "max": 100,
+   "key": "in_dca_vol",
+   "idx": 4,
+   "group": "DCA groups"
+  },
+  {
+   "name": "in_dca_mute_dca1",
+   "label": "Input DCA 1 Mute",
+   "kind": "toggle",
+   "op": "in_dca_mute",
+   "fixed": {
+    "dca": 1
+   },
+   "value": "on",
+   "key": "in_dca_mute",
+   "idx": 1,
+   "group": "DCA groups"
+  },
+  {
+   "name": "in_dca_mute_dca2",
+   "label": "Input DCA 2 Mute",
+   "kind": "toggle",
+   "op": "in_dca_mute",
+   "fixed": {
+    "dca": 2
+   },
+   "value": "on",
+   "key": "in_dca_mute",
+   "idx": 2,
+   "group": "DCA groups"
+  },
+  {
+   "name": "in_dca_mute_dca3",
+   "label": "Input DCA 3 Mute",
+   "kind": "toggle",
+   "op": "in_dca_mute",
+   "fixed": {
+    "dca": 3
+   },
+   "value": "on",
+   "key": "in_dca_mute",
+   "idx": 3,
+   "group": "DCA groups"
+  },
+  {
+   "name": "in_dca_mute_dca4",
+   "label": "Input DCA 4 Mute",
+   "kind": "toggle",
+   "op": "in_dca_mute",
+   "fixed": {
+    "dca": 4
+   },
+   "value": "on",
+   "key": "in_dca_mute",
+   "idx": 4,
+   "group": "DCA groups"
+  },
+  {
+   "name": "out_dca_vol_dca1",
+   "label": "Output DCA 1 Volume",
+   "kind": "knob",
+   "op": "out_dca_vol",
+   "fixed": {
+    "dca": 1
+   },
+   "value": "x",
+   "min": 0,
+   "max": 100,
+   "key": "out_dca_vol",
+   "idx": 1,
+   "group": "DCA groups"
+  },
+  {
+   "name": "out_dca_vol_dca2",
+   "label": "Output DCA 2 Volume",
+   "kind": "knob",
+   "op": "out_dca_vol",
+   "fixed": {
+    "dca": 2
+   },
+   "value": "x",
+   "min": 0,
+   "max": 100,
+   "key": "out_dca_vol",
+   "idx": 2,
+   "group": "DCA groups"
+  },
+  {
+   "name": "out_dca_vol_dca3",
+   "label": "Output DCA 3 Volume",
+   "kind": "knob",
+   "op": "out_dca_vol",
+   "fixed": {
+    "dca": 3
+   },
+   "value": "x",
+   "min": 0,
+   "max": 100,
+   "key": "out_dca_vol",
+   "idx": 3,
+   "group": "DCA groups"
+  },
+  {
+   "name": "out_dca_vol_dca4",
+   "label": "Output DCA 4 Volume",
+   "kind": "knob",
+   "op": "out_dca_vol",
+   "fixed": {
+    "dca": 4
+   },
+   "value": "x",
+   "min": 0,
+   "max": 100,
+   "key": "out_dca_vol",
+   "idx": 4,
+   "group": "DCA groups"
+  },
+  {
+   "name": "out_dca_mute_dca1",
+   "label": "Output DCA 1 Mute",
+   "kind": "toggle",
+   "op": "out_dca_mute",
+   "fixed": {
+    "dca": 1
+   },
+   "value": "on",
+   "key": "out_dca_mute",
+   "idx": 1,
+   "group": "DCA groups"
+  },
+  {
+   "name": "out_dca_mute_dca2",
+   "label": "Output DCA 2 Mute",
+   "kind": "toggle",
+   "op": "out_dca_mute",
+   "fixed": {
+    "dca": 2
+   },
+   "value": "on",
+   "key": "out_dca_mute",
+   "idx": 2,
+   "group": "DCA groups"
+  },
+  {
+   "name": "out_dca_mute_dca3",
+   "label": "Output DCA 3 Mute",
+   "kind": "toggle",
+   "op": "out_dca_mute",
+   "fixed": {
+    "dca": 3
+   },
+   "value": "on",
+   "key": "out_dca_mute",
+   "idx": 3,
+   "group": "DCA groups"
+  },
+  {
+   "name": "out_dca_mute_dca4",
+   "label": "Output DCA 4 Mute",
+   "kind": "toggle",
+   "op": "out_dca_mute",
+   "fixed": {
+    "dca": 4
+   },
+   "value": "on",
+   "key": "out_dca_mute",
+   "idx": 4,
+   "group": "DCA groups"
+  },
+  {
+   "name": "eq_on_out1",
+   "label": "Line out 1 EQ on",
+   "kind": "toggle",
+   "op": "eq_on",
+   "fixed": {
+    "out": 1
+   },
+   "value": "on",
+   "key": "eq_on",
+   "idx": 1,
+   "group": "EQ"
+  },
+  {
+   "name": "eq_on_out2",
+   "label": "Line out 2 EQ on",
+   "kind": "toggle",
+   "op": "eq_on",
+   "fixed": {
+    "out": 2
+   },
+   "value": "on",
+   "key": "eq_on",
+   "idx": 2,
+   "group": "EQ"
+  },
+  {
+   "name": "eq_on_out3",
+   "label": "Line out 3 EQ on",
+   "kind": "toggle",
+   "op": "eq_on",
+   "fixed": {
+    "out": 3
+   },
+   "value": "on",
+   "key": "eq_on",
+   "idx": 3,
+   "group": "EQ"
+  },
+  {
+   "name": "eq_on_out4",
+   "label": "Line out 4 EQ on",
+   "kind": "toggle",
+   "op": "eq_on",
+   "fixed": {
+    "out": 4
+   },
+   "value": "on",
+   "key": "eq_on",
+   "idx": 4,
+   "group": "EQ"
+  },
+  {
+   "name": "eq_on_out5",
+   "label": "Line out 5 EQ on",
+   "kind": "toggle",
+   "op": "eq_on",
+   "fixed": {
+    "out": 5
+   },
+   "value": "on",
+   "key": "eq_on",
+   "idx": 5,
+   "group": "EQ"
+  },
+  {
+   "name": "eq_on_out6",
+   "label": "Line out 6 EQ on",
+   "kind": "toggle",
+   "op": "eq_on",
+   "fixed": {
+    "out": 6
+   },
+   "value": "on",
+   "key": "eq_on",
+   "idx": 6,
+   "group": "EQ"
+  },
+  {
+   "name": "eq_on_out7",
+   "label": "Line out 7 EQ on",
+   "kind": "toggle",
+   "op": "eq_on",
+   "fixed": {
+    "out": 7
+   },
+   "value": "on",
+   "key": "eq_on",
+   "idx": 7,
+   "group": "EQ"
+  },
+  {
+   "name": "eq_on_out8",
+   "label": "Line out 8 EQ on",
+   "kind": "toggle",
+   "op": "eq_on",
+   "fixed": {
+    "out": 8
+   },
+   "value": "on",
+   "key": "eq_on",
+   "idx": 8,
+   "group": "EQ"
+  },
+  {
+   "name": "eq_clear_out1",
+   "label": "Line out 1 Clear the EQ",
+   "kind": "trigger",
+   "op": "eq_clear",
+   "fixed": {
+    "out": 1
+   },
+   "idx": 1,
+   "group": "EQ"
+  },
+  {
+   "name": "eq_clear_out2",
+   "label": "Line out 2 Clear the EQ",
+   "kind": "trigger",
+   "op": "eq_clear",
+   "fixed": {
+    "out": 2
+   },
+   "idx": 2,
+   "group": "EQ"
+  },
+  {
+   "name": "eq_clear_out3",
+   "label": "Line out 3 Clear the EQ",
+   "kind": "trigger",
+   "op": "eq_clear",
+   "fixed": {
+    "out": 3
+   },
+   "idx": 3,
+   "group": "EQ"
+  },
+  {
+   "name": "eq_clear_out4",
+   "label": "Line out 4 Clear the EQ",
+   "kind": "trigger",
+   "op": "eq_clear",
+   "fixed": {
+    "out": 4
+   },
+   "idx": 4,
+   "group": "EQ"
+  },
+  {
+   "name": "eq_clear_out5",
+   "label": "Line out 5 Clear the EQ",
+   "kind": "trigger",
+   "op": "eq_clear",
+   "fixed": {
+    "out": 5
+   },
+   "idx": 5,
+   "group": "EQ"
+  },
+  {
+   "name": "eq_clear_out6",
+   "label": "Line out 6 Clear the EQ",
+   "kind": "trigger",
+   "op": "eq_clear",
+   "fixed": {
+    "out": 6
+   },
+   "idx": 6,
+   "group": "EQ"
+  },
+  {
+   "name": "eq_clear_out7",
+   "label": "Line out 7 Clear the EQ",
+   "kind": "trigger",
+   "op": "eq_clear",
+   "fixed": {
+    "out": 7
+   },
+   "idx": 7,
+   "group": "EQ"
+  },
+  {
+   "name": "eq_clear_out8",
+   "label": "Line out 8 Clear the EQ",
+   "kind": "trigger",
+   "op": "eq_clear",
+   "fixed": {
+    "out": 8
+   },
+   "idx": 8,
+   "group": "EQ"
+  },
+  {
+   "name": "in_eq_on_in1",
+   "label": "Line in 1 EQ on",
+   "kind": "toggle",
+   "op": "in_eq_on",
+   "fixed": {
+    "in": 1
+   },
+   "value": "on",
+   "key": "in_eq_on",
+   "idx": 1,
+   "group": "Input EQ"
+  },
+  {
+   "name": "in_eq_on_in2",
+   "label": "Line in 2 EQ on",
+   "kind": "toggle",
+   "op": "in_eq_on",
+   "fixed": {
+    "in": 2
+   },
+   "value": "on",
+   "key": "in_eq_on",
+   "idx": 2,
+   "group": "Input EQ"
+  },
+  {
+   "name": "in_eq_on_in3",
+   "label": "Line in 3 EQ on",
+   "kind": "toggle",
+   "op": "in_eq_on",
+   "fixed": {
+    "in": 3
+   },
+   "value": "on",
+   "key": "in_eq_on",
+   "idx": 3,
+   "group": "Input EQ"
+  },
+  {
+   "name": "in_eq_on_in4",
+   "label": "Line in 4 EQ on",
+   "kind": "toggle",
+   "op": "in_eq_on",
+   "fixed": {
+    "in": 4
+   },
+   "value": "on",
+   "key": "in_eq_on",
+   "idx": 4,
+   "group": "Input EQ"
+  },
+  {
+   "name": "in_eq_on_in5",
+   "label": "Line in 5 EQ on",
+   "kind": "toggle",
+   "op": "in_eq_on",
+   "fixed": {
+    "in": 5
+   },
+   "value": "on",
+   "key": "in_eq_on",
+   "idx": 5,
+   "group": "Input EQ"
+  },
+  {
+   "name": "in_eq_on_in6",
+   "label": "Line in 6 EQ on",
+   "kind": "toggle",
+   "op": "in_eq_on",
+   "fixed": {
+    "in": 6
+   },
+   "value": "on",
+   "key": "in_eq_on",
+   "idx": 6,
+   "group": "Input EQ"
+  },
+  {
+   "name": "in_eq_on_in7",
+   "label": "Line in 7 EQ on",
+   "kind": "toggle",
+   "op": "in_eq_on",
+   "fixed": {
+    "in": 7
+   },
+   "value": "on",
+   "key": "in_eq_on",
+   "idx": 7,
+   "group": "Input EQ"
+  },
+  {
+   "name": "in_eq_on_in8",
+   "label": "Line in 8 EQ on",
+   "kind": "toggle",
+   "op": "in_eq_on",
+   "fixed": {
+    "in": 8
+   },
+   "value": "on",
+   "key": "in_eq_on",
+   "idx": 8,
+   "group": "Input EQ"
+  },
+  {
+   "name": "in_eq_clear_in1",
+   "label": "Line in 1 Clear the EQ",
+   "kind": "trigger",
+   "op": "in_eq_clear",
+   "fixed": {
+    "in": 1
+   },
+   "idx": 1,
+   "group": "Input EQ"
+  },
+  {
+   "name": "in_eq_clear_in2",
+   "label": "Line in 2 Clear the EQ",
+   "kind": "trigger",
+   "op": "in_eq_clear",
+   "fixed": {
+    "in": 2
+   },
+   "idx": 2,
+   "group": "Input EQ"
+  },
+  {
+   "name": "in_eq_clear_in3",
+   "label": "Line in 3 Clear the EQ",
+   "kind": "trigger",
+   "op": "in_eq_clear",
+   "fixed": {
+    "in": 3
+   },
+   "idx": 3,
+   "group": "Input EQ"
+  },
+  {
+   "name": "in_eq_clear_in4",
+   "label": "Line in 4 Clear the EQ",
+   "kind": "trigger",
+   "op": "in_eq_clear",
+   "fixed": {
+    "in": 4
+   },
+   "idx": 4,
+   "group": "Input EQ"
+  },
+  {
+   "name": "in_eq_clear_in5",
+   "label": "Line in 5 Clear the EQ",
+   "kind": "trigger",
+   "op": "in_eq_clear",
+   "fixed": {
+    "in": 5
+   },
+   "idx": 5,
+   "group": "Input EQ"
+  },
+  {
+   "name": "in_eq_clear_in6",
+   "label": "Line in 6 Clear the EQ",
+   "kind": "trigger",
+   "op": "in_eq_clear",
+   "fixed": {
+    "in": 6
+   },
+   "idx": 6,
+   "group": "Input EQ"
+  },
+  {
+   "name": "in_eq_clear_in7",
+   "label": "Line in 7 Clear the EQ",
+   "kind": "trigger",
+   "op": "in_eq_clear",
+   "fixed": {
+    "in": 7
+   },
+   "idx": 7,
+   "group": "Input EQ"
+  },
+  {
+   "name": "in_eq_clear_in8",
+   "label": "Line in 8 Clear the EQ",
+   "kind": "trigger",
+   "op": "in_eq_clear",
+   "fixed": {
+    "in": 8
+   },
+   "idx": 8,
+   "group": "Input EQ"
+  },
+  {
+   "name": "in_exp_on_in1",
+   "label": "Line in 1 Expander on",
+   "kind": "toggle",
+   "op": "in_exp_on",
+   "fixed": {
+    "in": 1
+   },
+   "value": "on",
+   "key": "in_exp",
+   "idx": 1,
+   "group": "Expander"
+  },
+  {
+   "name": "in_exp_on_in2",
+   "label": "Line in 2 Expander on",
+   "kind": "toggle",
+   "op": "in_exp_on",
+   "fixed": {
+    "in": 2
+   },
+   "value": "on",
+   "key": "in_exp",
+   "idx": 2,
+   "group": "Expander"
+  },
+  {
+   "name": "in_exp_on_in3",
+   "label": "Line in 3 Expander on",
+   "kind": "toggle",
+   "op": "in_exp_on",
+   "fixed": {
+    "in": 3
+   },
+   "value": "on",
+   "key": "in_exp",
+   "idx": 3,
+   "group": "Expander"
+  },
+  {
+   "name": "in_exp_on_in4",
+   "label": "Line in 4 Expander on",
+   "kind": "toggle",
+   "op": "in_exp_on",
+   "fixed": {
+    "in": 4
+   },
+   "value": "on",
+   "key": "in_exp",
+   "idx": 4,
+   "group": "Expander"
+  },
+  {
+   "name": "in_exp_on_in5",
+   "label": "Line in 5 Expander on",
+   "kind": "toggle",
+   "op": "in_exp_on",
+   "fixed": {
+    "in": 5
+   },
+   "value": "on",
+   "key": "in_exp",
+   "idx": 5,
+   "group": "Expander"
+  },
+  {
+   "name": "in_exp_on_in6",
+   "label": "Line in 6 Expander on",
+   "kind": "toggle",
+   "op": "in_exp_on",
+   "fixed": {
+    "in": 6
+   },
+   "value": "on",
+   "key": "in_exp",
+   "idx": 6,
+   "group": "Expander"
+  },
+  {
+   "name": "in_exp_on_in7",
+   "label": "Line in 7 Expander on",
+   "kind": "toggle",
+   "op": "in_exp_on",
+   "fixed": {
+    "in": 7
+   },
+   "value": "on",
+   "key": "in_exp",
+   "idx": 7,
+   "group": "Expander"
+  },
+  {
+   "name": "in_exp_on_in8",
+   "label": "Line in 8 Expander on",
+   "kind": "toggle",
+   "op": "in_exp_on",
+   "fixed": {
+    "in": 8
+   },
+   "value": "on",
+   "key": "in_exp",
+   "idx": 8,
+   "group": "Expander"
+  },
+  {
+   "name": "in_exp_clear_in1",
+   "label": "Line in 1 Clear the expander",
+   "kind": "trigger",
+   "op": "in_exp_clear",
+   "fixed": {
+    "in": 1
+   },
+   "idx": 1,
+   "group": "Expander"
+  },
+  {
+   "name": "in_exp_clear_in2",
+   "label": "Line in 2 Clear the expander",
+   "kind": "trigger",
+   "op": "in_exp_clear",
+   "fixed": {
+    "in": 2
+   },
+   "idx": 2,
+   "group": "Expander"
+  },
+  {
+   "name": "in_exp_clear_in3",
+   "label": "Line in 3 Clear the expander",
+   "kind": "trigger",
+   "op": "in_exp_clear",
+   "fixed": {
+    "in": 3
+   },
+   "idx": 3,
+   "group": "Expander"
+  },
+  {
+   "name": "in_exp_clear_in4",
+   "label": "Line in 4 Clear the expander",
+   "kind": "trigger",
+   "op": "in_exp_clear",
+   "fixed": {
+    "in": 4
+   },
+   "idx": 4,
+   "group": "Expander"
+  },
+  {
+   "name": "in_exp_clear_in5",
+   "label": "Line in 5 Clear the expander",
+   "kind": "trigger",
+   "op": "in_exp_clear",
+   "fixed": {
+    "in": 5
+   },
+   "idx": 5,
+   "group": "Expander"
+  },
+  {
+   "name": "in_exp_clear_in6",
+   "label": "Line in 6 Clear the expander",
+   "kind": "trigger",
+   "op": "in_exp_clear",
+   "fixed": {
+    "in": 6
+   },
+   "idx": 6,
+   "group": "Expander"
+  },
+  {
+   "name": "in_exp_clear_in7",
+   "label": "Line in 7 Clear the expander",
+   "kind": "trigger",
+   "op": "in_exp_clear",
+   "fixed": {
+    "in": 7
+   },
+   "idx": 7,
+   "group": "Expander"
+  },
+  {
+   "name": "in_exp_clear_in8",
+   "label": "Line in 8 Clear the expander",
+   "kind": "trigger",
+   "op": "in_exp_clear",
+   "fixed": {
+    "in": 8
+   },
+   "idx": 8,
+   "group": "Expander"
+  },
+  {
+   "name": "out_lim_on_out1",
+   "label": "Line out 1 Limiter on",
+   "kind": "toggle",
+   "op": "out_lim_on",
+   "fixed": {
+    "out": 1
+   },
+   "value": "on",
+   "key": "out_lim",
+   "idx": 1,
+   "group": "Limiter"
+  },
+  {
+   "name": "out_lim_on_out2",
+   "label": "Line out 2 Limiter on",
+   "kind": "toggle",
+   "op": "out_lim_on",
+   "fixed": {
+    "out": 2
+   },
+   "value": "on",
+   "key": "out_lim",
+   "idx": 2,
+   "group": "Limiter"
+  },
+  {
+   "name": "out_lim_on_out3",
+   "label": "Line out 3 Limiter on",
+   "kind": "toggle",
+   "op": "out_lim_on",
+   "fixed": {
+    "out": 3
+   },
+   "value": "on",
+   "key": "out_lim",
+   "idx": 3,
+   "group": "Limiter"
+  },
+  {
+   "name": "out_lim_on_out4",
+   "label": "Line out 4 Limiter on",
+   "kind": "toggle",
+   "op": "out_lim_on",
+   "fixed": {
+    "out": 4
+   },
+   "value": "on",
+   "key": "out_lim",
+   "idx": 4,
+   "group": "Limiter"
+  },
+  {
+   "name": "out_lim_on_out5",
+   "label": "Line out 5 Limiter on",
+   "kind": "toggle",
+   "op": "out_lim_on",
+   "fixed": {
+    "out": 5
+   },
+   "value": "on",
+   "key": "out_lim",
+   "idx": 5,
+   "group": "Limiter"
+  },
+  {
+   "name": "out_lim_on_out6",
+   "label": "Line out 6 Limiter on",
+   "kind": "toggle",
+   "op": "out_lim_on",
+   "fixed": {
+    "out": 6
+   },
+   "value": "on",
+   "key": "out_lim",
+   "idx": 6,
+   "group": "Limiter"
+  },
+  {
+   "name": "out_lim_on_out7",
+   "label": "Line out 7 Limiter on",
+   "kind": "toggle",
+   "op": "out_lim_on",
+   "fixed": {
+    "out": 7
+   },
+   "value": "on",
+   "key": "out_lim",
+   "idx": 7,
+   "group": "Limiter"
+  },
+  {
+   "name": "out_lim_on_out8",
+   "label": "Line out 8 Limiter on",
+   "kind": "toggle",
+   "op": "out_lim_on",
+   "fixed": {
+    "out": 8
+   },
+   "value": "on",
+   "key": "out_lim",
+   "idx": 8,
+   "group": "Limiter"
+  },
+  {
+   "name": "out_lim_clear_out1",
+   "label": "Line out 1 Clear the limiter",
+   "kind": "trigger",
+   "op": "out_lim_clear",
+   "fixed": {
+    "out": 1
+   },
+   "idx": 1,
+   "group": "Limiter"
+  },
+  {
+   "name": "out_lim_clear_out2",
+   "label": "Line out 2 Clear the limiter",
+   "kind": "trigger",
+   "op": "out_lim_clear",
+   "fixed": {
+    "out": 2
+   },
+   "idx": 2,
+   "group": "Limiter"
+  },
+  {
+   "name": "out_lim_clear_out3",
+   "label": "Line out 3 Clear the limiter",
+   "kind": "trigger",
+   "op": "out_lim_clear",
+   "fixed": {
+    "out": 3
+   },
+   "idx": 3,
+   "group": "Limiter"
+  },
+  {
+   "name": "out_lim_clear_out4",
+   "label": "Line out 4 Clear the limiter",
+   "kind": "trigger",
+   "op": "out_lim_clear",
+   "fixed": {
+    "out": 4
+   },
+   "idx": 4,
+   "group": "Limiter"
+  },
+  {
+   "name": "out_lim_clear_out5",
+   "label": "Line out 5 Clear the limiter",
+   "kind": "trigger",
+   "op": "out_lim_clear",
+   "fixed": {
+    "out": 5
+   },
+   "idx": 5,
+   "group": "Limiter"
+  },
+  {
+   "name": "out_lim_clear_out6",
+   "label": "Line out 6 Clear the limiter",
+   "kind": "trigger",
+   "op": "out_lim_clear",
+   "fixed": {
+    "out": 6
+   },
+   "idx": 6,
+   "group": "Limiter"
+  },
+  {
+   "name": "out_lim_clear_out7",
+   "label": "Line out 7 Clear the limiter",
+   "kind": "trigger",
+   "op": "out_lim_clear",
+   "fixed": {
+    "out": 7
+   },
+   "idx": 7,
+   "group": "Limiter"
+  },
+  {
+   "name": "out_lim_clear_out8",
+   "label": "Line out 8 Clear the limiter",
+   "kind": "trigger",
+   "op": "out_lim_clear",
+   "fixed": {
+    "out": 8
+   },
+   "idx": 8,
+   "group": "Limiter"
+  },
+  {
+   "name": "preset_1",
+   "label": "Presets 1",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 1
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_2",
+   "label": "Presets 2",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 2
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_3",
+   "label": "Presets 3",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 3
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_4",
+   "label": "Presets 4",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 4
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_5",
+   "label": "Presets 5",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 5
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_6",
+   "label": "Presets 6",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 6
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_7",
+   "label": "Presets 7",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 7
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_8",
+   "label": "Presets 8",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 8
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_1",
+   "label": "Save 1",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 1
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_2",
+   "label": "Save 2",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 2
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_3",
+   "label": "Save 3",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 3
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_4",
+   "label": "Save 4",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 4
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_5",
+   "label": "Save 5",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 5
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_6",
+   "label": "Save 6",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 6
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_7",
+   "label": "Save 7",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 7
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_8",
+   "label": "Save 8",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 8
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_clear_1",
+   "label": "Clear a preset 1",
+   "kind": "trigger",
+   "op": "preset_clear",
+   "fixed": {
+    "x": 1
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_clear_2",
+   "label": "Clear a preset 2",
+   "kind": "trigger",
+   "op": "preset_clear",
+   "fixed": {
+    "x": 2
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_clear_3",
+   "label": "Clear a preset 3",
+   "kind": "trigger",
+   "op": "preset_clear",
+   "fixed": {
+    "x": 3
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_clear_4",
+   "label": "Clear a preset 4",
+   "kind": "trigger",
+   "op": "preset_clear",
+   "fixed": {
+    "x": 4
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_clear_5",
+   "label": "Clear a preset 5",
+   "kind": "trigger",
+   "op": "preset_clear",
+   "fixed": {
+    "x": 5
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_clear_6",
+   "label": "Clear a preset 6",
+   "kind": "trigger",
+   "op": "preset_clear",
+   "fixed": {
+    "x": 6
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_clear_7",
+   "label": "Clear a preset 7",
+   "kind": "trigger",
+   "op": "preset_clear",
+   "fixed": {
+    "x": 7
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_clear_8",
+   "label": "Clear a preset 8",
+   "kind": "trigger",
+   "op": "preset_clear",
+   "fixed": {
+    "x": 8
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "auto_standby",
+   "label": "Standby after no sound (min, 0 = never)",
+   "kind": "knob",
+   "op": "auto_standby",
+   "fixed": {},
+   "value": "x",
+   "min": 0,
+   "max": 100,
+   "group": "System"
+  },
+  {
+   "name": "standby_mode",
+   "label": "Standby kind",
+   "kind": "combo",
+   "op": "standby_mode",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Standby",
+    "Sleep"
+   ],
+   "lo": 1,
+   "group": "System"
+  },
+  {
+   "name": "power_on",
+   "label": "Power On",
+   "kind": "trigger",
+   "op": "power",
+   "fixed": {
+    "on": true
+   },
+   "group": "Power"
+  },
+  {
+   "name": "power_standby",
+   "label": "Power Standby",
+   "kind": "trigger",
+   "op": "power",
+   "fixed": {
+    "on": false
+   },
+   "group": "Power"
+  }
+ ],
+ "qs": [
+  {
+   "key": "in_dca_vol",
+   "kind": "each",
+   "as": "int",
+   "re": {
+    "re": "[dD][cC][aA] \\d+ [vV][oO][lL](?:[uU][mM][eE])?:\\s*(\\d+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "in_dca_mute",
+   "kind": "each",
+   "as": "bool",
+   "re": {
+    "re": "[dD][cC][aA] \\d+ [mM][uU][tT][eE]:\\s*(\\S+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "out_dca_vol",
+   "kind": "each",
+   "as": "int",
+   "re": {
+    "re": "[dD][cC][aA] \\d+ [vV][oO][lL](?:[uU][mM][eE])?:\\s*(\\d+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "out_dca_mute",
+   "kind": "each",
+   "as": "bool",
+   "re": {
+    "re": "[dD][cC][aA] \\d+ [mM][uU][tT][eE]:\\s*(\\S+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "eq_on",
+   "kind": "each",
+   "as": "bool",
+   "re": {
+    "re": "[eE][qQ] [aA][cC][tT][iI][vV][eE]:\\s*(\\S+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "in_eq_on",
+   "kind": "each",
+   "as": "bool",
+   "re": {
+    "re": "[eE][qQ] [aA][cC][tT][iI][vV][eE]:\\s*(\\S+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "in_exp",
+   "kind": "each",
+   "as": "bool",
+   "re": {
+    "re": "[eE][xX][pP][aA][nN][dD][eE][rR] [aA][cC][tT][iI][vV][eE]:\\s*(\\S+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "in_exp_setting",
+   "kind": "each",
+   "as": "str",
+   "re": {
+    "re": "([tT][hH][rR][eE][sS][hH][oO][lL][dD]:.*)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "out_lim",
+   "kind": "each",
+   "as": "bool",
+   "re": {
+    "re": "[lL][iI][mM][iI][tT][eE][rR] [aA][cC][tT][iI][vV][eE]:\\s*(\\S+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "out_lim_setting",
+   "kind": "each",
+   "as": "str",
+   "re": {
+    "re": "([tT][hH][rR][eE][sS][hH][oO][lL][dD]:.*)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  }
+ ],
+ "asks": [
+  {
+   "cmd": "get input dca 1 vol",
+   "keys": [
+    "in_dca_vol"
+   ],
+   "qs": [
+    {
+     "q": 1,
+     "n": 1
+    }
+   ]
+  },
+  {
+   "cmd": "get input dca 2 vol",
+   "keys": [
+    "in_dca_vol"
+   ],
+   "qs": [
+    {
+     "q": 1,
+     "n": 2
+    }
+   ]
+  },
+  {
+   "cmd": "get input dca 3 vol",
+   "keys": [
+    "in_dca_vol"
+   ],
+   "qs": [
+    {
+     "q": 1,
+     "n": 3
+    }
+   ]
+  },
+  {
+   "cmd": "get input dca 4 vol",
+   "keys": [
+    "in_dca_vol"
+   ],
+   "qs": [
+    {
+     "q": 1,
+     "n": 4
+    }
+   ]
+  },
+  {
+   "cmd": "get input dca 1 mute",
+   "keys": [
+    "in_dca_mute"
+   ],
+   "qs": [
+    {
+     "q": 2,
+     "n": 1
+    }
+   ]
+  },
+  {
+   "cmd": "get input dca 2 mute",
+   "keys": [
+    "in_dca_mute"
+   ],
+   "qs": [
+    {
+     "q": 2,
+     "n": 2
+    }
+   ]
+  },
+  {
+   "cmd": "get input dca 3 mute",
+   "keys": [
+    "in_dca_mute"
+   ],
+   "qs": [
+    {
+     "q": 2,
+     "n": 3
+    }
+   ]
+  },
+  {
+   "cmd": "get input dca 4 mute",
+   "keys": [
+    "in_dca_mute"
+   ],
+   "qs": [
+    {
+     "q": 2,
+     "n": 4
+    }
+   ]
+  },
+  {
+   "cmd": "get output dca 1 vol",
+   "keys": [
+    "out_dca_vol"
+   ],
+   "qs": [
+    {
+     "q": 3,
+     "n": 1
+    }
+   ]
+  },
+  {
+   "cmd": "get output dca 2 vol",
+   "keys": [
+    "out_dca_vol"
+   ],
+   "qs": [
+    {
+     "q": 3,
+     "n": 2
+    }
+   ]
+  },
+  {
+   "cmd": "get output dca 3 vol",
+   "keys": [
+    "out_dca_vol"
+   ],
+   "qs": [
+    {
+     "q": 3,
+     "n": 3
+    }
+   ]
+  },
+  {
+   "cmd": "get output dca 4 vol",
+   "keys": [
+    "out_dca_vol"
+   ],
+   "qs": [
+    {
+     "q": 3,
+     "n": 4
+    }
+   ]
+  },
+  {
+   "cmd": "get output dca 1 mute",
+   "keys": [
+    "out_dca_mute"
+   ],
+   "qs": [
+    {
+     "q": 4,
+     "n": 1
+    }
+   ]
+  },
+  {
+   "cmd": "get output dca 2 mute",
+   "keys": [
+    "out_dca_mute"
+   ],
+   "qs": [
+    {
+     "q": 4,
+     "n": 2
+    }
+   ]
+  },
+  {
+   "cmd": "get output dca 3 mute",
+   "keys": [
+    "out_dca_mute"
+   ],
+   "qs": [
+    {
+     "q": 4,
+     "n": 3
+    }
+   ]
+  },
+  {
+   "cmd": "get output dca 4 mute",
+   "keys": [
+    "out_dca_mute"
+   ],
+   "qs": [
+    {
+     "q": 4,
+     "n": 4
+    }
+   ]
+  },
+  {
+   "cmd": "get output 1 eq active",
+   "keys": [
+    "eq_on"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 1
+    }
+   ]
+  },
+  {
+   "cmd": "get output 2 eq active",
+   "keys": [
+    "eq_on"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 2
+    }
+   ]
+  },
+  {
+   "cmd": "get output 3 eq active",
+   "keys": [
+    "eq_on"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 3
+    }
+   ]
+  },
+  {
+   "cmd": "get output 4 eq active",
+   "keys": [
+    "eq_on"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 4
+    }
+   ]
+  },
+  {
+   "cmd": "get output 5 eq active",
+   "keys": [
+    "eq_on"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 5
+    }
+   ]
+  },
+  {
+   "cmd": "get output 6 eq active",
+   "keys": [
+    "eq_on"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 6
+    }
+   ]
+  },
+  {
+   "cmd": "get output 7 eq active",
+   "keys": [
+    "eq_on"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 7
+    }
+   ]
+  },
+  {
+   "cmd": "get output 8 eq active",
+   "keys": [
+    "eq_on"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 8
+    }
+   ]
+  },
+  {
+   "cmd": "get input 1 eq active",
+   "keys": [
+    "in_eq_on"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 1
+    }
+   ]
+  },
+  {
+   "cmd": "get input 2 eq active",
+   "keys": [
+    "in_eq_on"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 2
+    }
+   ]
+  },
+  {
+   "cmd": "get input 3 eq active",
+   "keys": [
+    "in_eq_on"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 3
+    }
+   ]
+  },
+  {
+   "cmd": "get input 4 eq active",
+   "keys": [
+    "in_eq_on"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 4
+    }
+   ]
+  },
+  {
+   "cmd": "get input 5 eq active",
+   "keys": [
+    "in_eq_on"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 5
+    }
+   ]
+  },
+  {
+   "cmd": "get input 6 eq active",
+   "keys": [
+    "in_eq_on"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 6
+    }
+   ]
+  },
+  {
+   "cmd": "get input 7 eq active",
+   "keys": [
+    "in_eq_on"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 7
+    }
+   ]
+  },
+  {
+   "cmd": "get input 8 eq active",
+   "keys": [
+    "in_eq_on"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 8
+    }
+   ]
+  },
+  {
+   "cmd": "get input 1 exp active",
+   "keys": [
+    "in_exp"
+   ],
+   "qs": [
+    {
+     "q": 7,
+     "n": 1
+    }
+   ]
+  },
+  {
+   "cmd": "get input 2 exp active",
+   "keys": [
+    "in_exp"
+   ],
+   "qs": [
+    {
+     "q": 7,
+     "n": 2
+    }
+   ]
+  },
+  {
+   "cmd": "get input 3 exp active",
+   "keys": [
+    "in_exp"
+   ],
+   "qs": [
+    {
+     "q": 7,
+     "n": 3
+    }
+   ]
+  },
+  {
+   "cmd": "get input 4 exp active",
+   "keys": [
+    "in_exp"
+   ],
+   "qs": [
+    {
+     "q": 7,
+     "n": 4
+    }
+   ]
+  },
+  {
+   "cmd": "get input 5 exp active",
+   "keys": [
+    "in_exp"
+   ],
+   "qs": [
+    {
+     "q": 7,
+     "n": 5
+    }
+   ]
+  },
+  {
+   "cmd": "get input 6 exp active",
+   "keys": [
+    "in_exp"
+   ],
+   "qs": [
+    {
+     "q": 7,
+     "n": 6
+    }
+   ]
+  },
+  {
+   "cmd": "get input 7 exp active",
+   "keys": [
+    "in_exp"
+   ],
+   "qs": [
+    {
+     "q": 7,
+     "n": 7
+    }
+   ]
+  },
+  {
+   "cmd": "get input 8 exp active",
+   "keys": [
+    "in_exp"
+   ],
+   "qs": [
+    {
+     "q": 7,
+     "n": 8
+    }
+   ]
+  },
+  {
+   "cmd": "get input 1 exp setting",
+   "keys": [
+    "in_exp_setting"
+   ],
+   "qs": [
+    {
+     "q": 8,
+     "n": 1
+    }
+   ]
+  },
+  {
+   "cmd": "get input 2 exp setting",
+   "keys": [
+    "in_exp_setting"
+   ],
+   "qs": [
+    {
+     "q": 8,
+     "n": 2
+    }
+   ]
+  },
+  {
+   "cmd": "get input 3 exp setting",
+   "keys": [
+    "in_exp_setting"
+   ],
+   "qs": [
+    {
+     "q": 8,
+     "n": 3
+    }
+   ]
+  },
+  {
+   "cmd": "get input 4 exp setting",
+   "keys": [
+    "in_exp_setting"
+   ],
+   "qs": [
+    {
+     "q": 8,
+     "n": 4
+    }
+   ]
+  },
+  {
+   "cmd": "get input 5 exp setting",
+   "keys": [
+    "in_exp_setting"
+   ],
+   "qs": [
+    {
+     "q": 8,
+     "n": 5
+    }
+   ]
+  },
+  {
+   "cmd": "get input 6 exp setting",
+   "keys": [
+    "in_exp_setting"
+   ],
+   "qs": [
+    {
+     "q": 8,
+     "n": 6
+    }
+   ]
+  },
+  {
+   "cmd": "get input 7 exp setting",
+   "keys": [
+    "in_exp_setting"
+   ],
+   "qs": [
+    {
+     "q": 8,
+     "n": 7
+    }
+   ]
+  },
+  {
+   "cmd": "get input 8 exp setting",
+   "keys": [
+    "in_exp_setting"
+   ],
+   "qs": [
+    {
+     "q": 8,
+     "n": 8
+    }
+   ]
+  },
+  {
+   "cmd": "get output 1 lim active",
+   "keys": [
+    "out_lim"
+   ],
+   "qs": [
+    {
+     "q": 9,
+     "n": 1
+    }
+   ]
+  },
+  {
+   "cmd": "get output 2 lim active",
+   "keys": [
+    "out_lim"
+   ],
+   "qs": [
+    {
+     "q": 9,
+     "n": 2
+    }
+   ]
+  },
+  {
+   "cmd": "get output 3 lim active",
+   "keys": [
+    "out_lim"
+   ],
+   "qs": [
+    {
+     "q": 9,
+     "n": 3
+    }
+   ]
+  },
+  {
+   "cmd": "get output 4 lim active",
+   "keys": [
+    "out_lim"
+   ],
+   "qs": [
+    {
+     "q": 9,
+     "n": 4
+    }
+   ]
+  },
+  {
+   "cmd": "get output 5 lim active",
+   "keys": [
+    "out_lim"
+   ],
+   "qs": [
+    {
+     "q": 9,
+     "n": 5
+    }
+   ]
+  },
+  {
+   "cmd": "get output 6 lim active",
+   "keys": [
+    "out_lim"
+   ],
+   "qs": [
+    {
+     "q": 9,
+     "n": 6
+    }
+   ]
+  },
+  {
+   "cmd": "get output 7 lim active",
+   "keys": [
+    "out_lim"
+   ],
+   "qs": [
+    {
+     "q": 9,
+     "n": 7
+    }
+   ]
+  },
+  {
+   "cmd": "get output 8 lim active",
+   "keys": [
+    "out_lim"
+   ],
+   "qs": [
+    {
+     "q": 9,
+     "n": 8
+    }
+   ]
+  },
+  {
+   "cmd": "get output 1 lim setting",
+   "keys": [
+    "out_lim_setting"
+   ],
+   "qs": [
+    {
+     "q": 10,
+     "n": 1
+    }
+   ]
+  },
+  {
+   "cmd": "get output 2 lim setting",
+   "keys": [
+    "out_lim_setting"
+   ],
+   "qs": [
+    {
+     "q": 10,
+     "n": 2
+    }
+   ]
+  },
+  {
+   "cmd": "get output 3 lim setting",
+   "keys": [
+    "out_lim_setting"
+   ],
+   "qs": [
+    {
+     "q": 10,
+     "n": 3
+    }
+   ]
+  },
+  {
+   "cmd": "get output 4 lim setting",
+   "keys": [
+    "out_lim_setting"
+   ],
+   "qs": [
+    {
+     "q": 10,
+     "n": 4
+    }
+   ]
+  },
+  {
+   "cmd": "get output 5 lim setting",
+   "keys": [
+    "out_lim_setting"
+   ],
+   "qs": [
+    {
+     "q": 10,
+     "n": 5
+    }
+   ]
+  },
+  {
+   "cmd": "get output 6 lim setting",
+   "keys": [
+    "out_lim_setting"
+   ],
+   "qs": [
+    {
+     "q": 10,
+     "n": 6
+    }
+   ]
+  },
+  {
+   "cmd": "get output 7 lim setting",
+   "keys": [
+    "out_lim_setting"
+   ],
+   "qs": [
+    {
+     "q": 10,
+     "n": 7
+    }
+   ]
+  },
+  {
+   "cmd": "get output 8 lim setting",
+   "keys": [
+    "out_lim_setting"
+   ],
+   "qs": [
+    {
+     "q": 10,
+     "n": 8
+    }
+   ]
+  }
+ ],
+ "events": [],
+ "zones": []
+}

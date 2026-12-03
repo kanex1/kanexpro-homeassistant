@@ -1,0 +1,2366 @@
+{
+ "model": "AVO-IP265-STREAM",
+ "version": "1.0.5",
+ "wire": {
+  "end": "!",
+  "port": 8000,
+  "quiet": 0.25,
+  "timeout": 1.5
+ },
+ "refuse": {
+  "re": "(?:^|\\*)\\w*_?(?:[pP][aA][rR][aA]_)?[eE][rR][rR][oO][rR]!|[cC][oO][mM][mM][aA][nN][dD]_[eE][rR][rR][oO][rR]!|[sS][yY][nN][tT][aA][xX]_[eE][rR][rR][oO][rR]!",
+  "names": [],
+  "m": false,
+  "a0": false,
+  "a1": false
+ },
+ "inputs": [
+  "HDMI in",
+  "Audio in"
+ ],
+ "outputs": [
+  "Main stream",
+  "Second stream",
+  "Audio-only stream"
+ ],
+ "ops": {
+  "hls": {
+   "Cmd": "STMR SETMAINHLSENABLE_[{on}]",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "ON",
+     "Off": "OFF",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "hls2": {
+   "Cmd": "STMR SETSECONDHLSENABLE_[{on}]",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "ON",
+     "Off": "OFF",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "rtsp_unicast": {
+   "Cmd": "STMR SETRTSPUNICAST_[{x}]",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 2,
+     "Words": [
+      "ENABLE",
+      "DISABLE"
+     ]
+    }
+   ]
+  },
+  "rtsp_multicast": {
+   "Cmd": "STMR SETRTSPMULTICAST_[{x}]",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 2,
+     "Words": [
+      "ENABLE",
+      "DISABLE"
+     ]
+    }
+   ]
+  },
+  "ts_multicast": {
+   "Cmd": "STMR SETTSMULTICAST_[{x}]",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 2,
+     "Words": [
+      "ENABLE",
+      "DISABLE"
+     ]
+    }
+   ]
+  },
+  "audio_multicast": {
+   "Cmd": "STMR SETAUDIOMULTICAST_[{x}]",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 2,
+     "Words": [
+      "ENABLE",
+      "DISABLE"
+     ]
+    }
+   ]
+  },
+  "ts_port": {
+   "Cmd": "STMR SETTSMULTICASTPORT_[{x}]",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 65535
+    }
+   ]
+  },
+  "channel": {
+   "Cmd": "STMR SETCHANNEL_[{x}]",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 999
+    }
+   ]
+  },
+  "codec": {
+   "Cmd": "STMR SETMAINENCODERTYPE_[{x}]",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 2,
+     "Words": [
+      "H265",
+      "H264"
+     ]
+    }
+   ]
+  },
+  "resolution": {
+   "Cmd": "STMR SETMAINENCODERRESOLUTION_[{x}]",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 4,
+     "Words": [
+      "SAME",
+      "2160",
+      "1080",
+      "720"
+     ]
+    }
+   ]
+  },
+  "bitrate": {
+   "Cmd": "STMR SETMAINENCODERBITRATE_[{x}]",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 32,
+     "Hi": 82000
+    }
+   ]
+  },
+  "rate_control": {
+   "Cmd": "STMR SETMAINENCODERBITRATECONTROL_[{x}]",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 2,
+     "Words": [
+      "VBR",
+      "CBR"
+     ]
+    }
+   ]
+  },
+  "fps": {
+   "Cmd": "STMR SETMAINENCODERFRAMERATE_[{x}]",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 5,
+     "Hi": 60
+    }
+   ]
+  },
+  "gop": {
+   "Cmd": "STMR SETMAINENCODERGOP_[{x}]",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 5,
+     "Hi": 300
+    }
+   ]
+  },
+  "level": {
+   "Cmd": "STMR SETMAINENCODERLEVEL_[{x}]",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 3,
+     "Words": [
+      "BASELINE",
+      "MAIN",
+      "HIGH"
+     ]
+    }
+   ]
+  },
+  "resolution2": {
+   "Cmd": "STMR SETSECONDENCODERRESOLUTION_[{x}]",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 3,
+     "Words": [
+      "1080",
+      "720",
+      "480"
+     ]
+    }
+   ]
+  },
+  "bitrate2": {
+   "Cmd": "STMR SETSECONDENCODERBITRATE_[{x}]",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 32,
+     "Hi": 32000
+    }
+   ]
+  },
+  "rate_control2": {
+   "Cmd": "STMR SETSECONDENCODERBITRATECONTROL_[{x}]",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 2,
+     "Words": [
+      "VBR",
+      "CBR"
+     ]
+    }
+   ]
+  },
+  "fps2": {
+   "Cmd": "STMR SETSECONDENCODERFRAMERATE_[{x}]",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 5,
+     "Hi": 30
+    }
+   ]
+  },
+  "gop2": {
+   "Cmd": "STMR SETSECONDENCODERGOP_[{x}]",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 5,
+     "Hi": 300
+    }
+   ]
+  },
+  "level2": {
+   "Cmd": "STMR SETSECONDENCODERH264LEVEL_[{x}]",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 3,
+     "Words": [
+      "BASELINE",
+      "MAIN",
+      "HIGH"
+     ]
+    }
+   ]
+  },
+  "audio_source": {
+   "Cmd": "STMR SETAUDIOSOURCE_[{x}]",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 2,
+     "Words": [
+      "HDMI",
+      "AUDIOIN"
+     ]
+    }
+   ]
+  },
+  "edid": {
+   "Cmd": "STMR SETEDID_[{x}]",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 4,
+     "Words": [
+      "2160",
+      "1080",
+      "720",
+      "CUSTOM"
+     ]
+    }
+   ]
+  },
+  "osd_info": {
+   "Cmd": "STMR SETOSDINFO_[{on}]",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "ON",
+     "Off": "OFF",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "osd_off": {
+   "Cmd": "STMR SETOSDOFF",
+   "Args": []
+  },
+  "fan": {
+   "Cmd": "STMR SETFANSPEDD_[{x}]",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 4
+    }
+   ]
+  },
+  "menu_lock": {
+   "Cmd": "STMR SETMENULOCKSTATE_[{on}]",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "ON",
+     "Off": "OFF",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "time_zone": {
+   "Cmd": "STMR SETTIMEZONEINDEX_[{x}]",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 138
+    }
+   ]
+  }
+ },
+ "ctls": [
+  {
+   "name": "hls",
+   "label": "Main stream as HLS (web players on the network)",
+   "kind": "toggle",
+   "op": "hls",
+   "fixed": {},
+   "value": "on",
+   "key": "hls",
+   "group": "Delivery"
+  },
+  {
+   "name": "hls2",
+   "label": "Second stream as HLS",
+   "kind": "toggle",
+   "op": "hls2",
+   "fixed": {},
+   "value": "on",
+   "key": "hls2",
+   "group": "Delivery"
+  },
+  {
+   "name": "rtsp_unicast",
+   "label": "RTSP (one viewer each)",
+   "kind": "combo",
+   "op": "rtsp_unicast",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "On",
+    "Off"
+   ],
+   "lo": 1,
+   "group": "Delivery"
+  },
+  {
+   "name": "rtsp_multicast",
+   "label": "RTSP multicast",
+   "kind": "combo",
+   "op": "rtsp_multicast",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "On",
+    "Off"
+   ],
+   "lo": 1,
+   "group": "Delivery"
+  },
+  {
+   "name": "ts_multicast",
+   "label": "TS multicast",
+   "kind": "combo",
+   "op": "ts_multicast",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "On",
+    "Off"
+   ],
+   "lo": 1,
+   "group": "Delivery"
+  },
+  {
+   "name": "audio_multicast",
+   "label": "Audio-only multicast",
+   "kind": "combo",
+   "op": "audio_multicast",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "On",
+    "Off"
+   ],
+   "lo": 1,
+   "group": "Delivery"
+  },
+  {
+   "name": "ts_port",
+   "label": "TS multicast port",
+   "kind": "knob",
+   "op": "ts_port",
+   "fixed": {},
+   "value": "x",
+   "min": 1,
+   "max": 65535,
+   "group": "Delivery"
+  },
+  {
+   "name": "channel",
+   "label": "Channel number",
+   "kind": "knob",
+   "op": "channel",
+   "fixed": {},
+   "value": "x",
+   "min": 0,
+   "max": 999,
+   "key": "channel",
+   "group": "Delivery"
+  },
+  {
+   "name": "codec",
+   "label": "Codec",
+   "kind": "combo",
+   "op": "codec",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "H.265",
+    "H.264"
+   ],
+   "lo": 1,
+   "group": "Main stream"
+  },
+  {
+   "name": "resolution",
+   "label": "Resolution",
+   "kind": "combo",
+   "op": "resolution",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Same as input",
+    "2160p",
+    "1080p",
+    "720p"
+   ],
+   "lo": 1,
+   "group": "Main stream"
+  },
+  {
+   "name": "bitrate",
+   "label": "Bitrate (kb/s)",
+   "kind": "knob",
+   "op": "bitrate",
+   "fixed": {},
+   "value": "x",
+   "min": 32,
+   "max": 82000,
+   "key": "bitrate",
+   "group": "Main stream"
+  },
+  {
+   "name": "rate_control",
+   "label": "Bitrate kind",
+   "kind": "combo",
+   "op": "rate_control",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Variable",
+    "Constant"
+   ],
+   "lo": 1,
+   "group": "Main stream"
+  },
+  {
+   "name": "fps",
+   "label": "Frames per second",
+   "kind": "combo",
+   "op": "fps",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "40",
+    "41",
+    "42",
+    "43",
+    "44",
+    "45",
+    "46",
+    "47",
+    "48",
+    "49",
+    "50",
+    "51",
+    "52",
+    "53",
+    "54",
+    "55",
+    "56",
+    "57",
+    "58",
+    "59",
+    "60"
+   ],
+   "lo": 5,
+   "key": "fps",
+   "group": "Main stream"
+  },
+  {
+   "name": "gop",
+   "label": "Key frame every (frames)",
+   "kind": "knob",
+   "op": "gop",
+   "fixed": {},
+   "value": "x",
+   "min": 5,
+   "max": 300,
+   "key": "gop",
+   "group": "Main stream"
+  },
+  {
+   "name": "level",
+   "label": "Profile",
+   "kind": "combo",
+   "op": "level",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Baseline",
+    "Main",
+    "High"
+   ],
+   "lo": 1,
+   "group": "Main stream"
+  },
+  {
+   "name": "resolution2",
+   "label": "Resolution (2)",
+   "kind": "combo",
+   "op": "resolution2",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "1080p",
+    "720p",
+    "480p"
+   ],
+   "lo": 1,
+   "group": "Second stream"
+  },
+  {
+   "name": "bitrate2",
+   "label": "Bitrate (kb/s) (2)",
+   "kind": "knob",
+   "op": "bitrate2",
+   "fixed": {},
+   "value": "x",
+   "min": 32,
+   "max": 32000,
+   "key": "bitrate2",
+   "group": "Second stream"
+  },
+  {
+   "name": "rate_control2",
+   "label": "Bitrate kind (2)",
+   "kind": "combo",
+   "op": "rate_control2",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Variable",
+    "Constant"
+   ],
+   "lo": 1,
+   "group": "Second stream"
+  },
+  {
+   "name": "fps2",
+   "label": "Frames per second (2)",
+   "kind": "combo",
+   "op": "fps2",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30"
+   ],
+   "lo": 5,
+   "key": "fps2",
+   "group": "Second stream"
+  },
+  {
+   "name": "gop2",
+   "label": "Key frame every (frames) (2)",
+   "kind": "knob",
+   "op": "gop2",
+   "fixed": {},
+   "value": "x",
+   "min": 5,
+   "max": 300,
+   "key": "gop2",
+   "group": "Second stream"
+  },
+  {
+   "name": "level2",
+   "label": "Profile (H.264)",
+   "kind": "combo",
+   "op": "level2",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Baseline",
+    "Main",
+    "High"
+   ],
+   "lo": 1,
+   "group": "Second stream"
+  },
+  {
+   "name": "audio_source",
+   "label": "Sound from",
+   "kind": "combo",
+   "op": "audio_source",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "HDMI",
+    "Audio in"
+   ],
+   "lo": 1,
+   "group": "Sound"
+  },
+  {
+   "name": "edid",
+   "label": "EDID it shows the source",
+   "kind": "combo",
+   "op": "edid",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "4K (2160p)",
+    "1080p",
+    "720p",
+    "Its uploaded EDID"
+   ],
+   "lo": 1,
+   "group": "Input"
+  },
+  {
+   "name": "osd_info",
+   "label": "Show stream info on the picture",
+   "kind": "toggle",
+   "op": "osd_info",
+   "fixed": {},
+   "value": "on",
+   "key": "osd_info",
+   "group": "On the picture"
+  },
+  {
+   "name": "osd_off",
+   "label": "Take the text off",
+   "kind": "trigger",
+   "op": "osd_off",
+   "fixed": {},
+   "group": "On the picture"
+  },
+  {
+   "name": "fan",
+   "label": "Fan",
+   "kind": "combo",
+   "op": "fan",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Silent",
+    "Low",
+    "Standard",
+    "High"
+   ],
+   "lo": 1,
+   "key": "fan",
+   "group": "This box"
+  },
+  {
+   "name": "menu_lock",
+   "label": "Lock its front buttons",
+   "kind": "toggle",
+   "op": "menu_lock",
+   "fixed": {},
+   "value": "on",
+   "key": "menu_lock",
+   "group": "This box"
+  },
+  {
+   "name": "time_zone",
+   "label": "Time zone (its own list, 0-138)",
+   "kind": "knob",
+   "op": "time_zone",
+   "fixed": {},
+   "value": "x",
+   "min": 0,
+   "max": 138,
+   "key": "time_zone",
+   "group": "This box"
+  },
+  {
+   "name": "rtmp",
+   "label": "Rtmp",
+   "kind": "led",
+   "key": "rtmp",
+   "group": "Readings"
+  },
+  {
+   "name": "rtmp_status",
+   "label": "Main live push",
+   "kind": "text",
+   "key": "rtmp_status",
+   "group": "Readings"
+  },
+  {
+   "name": "rtmp2",
+   "label": "Rtmp2",
+   "kind": "led",
+   "key": "rtmp2",
+   "group": "Readings"
+  },
+  {
+   "name": "rtmp2_status",
+   "label": "Second live push",
+   "kind": "text",
+   "key": "rtmp2_status",
+   "group": "Readings"
+  },
+  {
+   "name": "signal",
+   "label": "Signal",
+   "kind": "text",
+   "key": "signal",
+   "group": "Readings"
+  },
+  {
+   "name": "input",
+   "label": "Input",
+   "kind": "text",
+   "key": "input",
+   "group": "Readings"
+  },
+  {
+   "name": "osd_on",
+   "label": "Text on the picture",
+   "kind": "led",
+   "key": "osd_on",
+   "group": "Readings"
+  },
+  {
+   "name": "osd_text",
+   "label": "Its text",
+   "kind": "text",
+   "key": "osd_text",
+   "group": "Readings"
+  },
+  {
+   "name": "multicast",
+   "label": "Main multicast (TS, RTSP)",
+   "kind": "text",
+   "key": "multicast",
+   "group": "Readings"
+  },
+  {
+   "name": "multicast2",
+   "label": "Second multicast (TS, RTSP)",
+   "kind": "text",
+   "key": "multicast2",
+   "group": "Readings"
+  },
+  {
+   "name": "multicast_audio",
+   "label": "Audio-only multicast (2)",
+   "kind": "text",
+   "key": "multicast_audio",
+   "group": "Readings"
+  },
+  {
+   "name": "hls_url",
+   "label": "Main HLS address",
+   "kind": "text",
+   "key": "hls_url",
+   "group": "Readings"
+  },
+  {
+   "name": "hls2_url",
+   "label": "Second HLS address",
+   "kind": "text",
+   "key": "hls2_url",
+   "group": "Readings"
+  },
+  {
+   "name": "local_rtmp",
+   "label": "Its own RTMP address (main)",
+   "kind": "text",
+   "key": "local_rtmp",
+   "group": "Readings"
+  },
+  {
+   "name": "local_rtmp2",
+   "label": "Its own RTMP address (second)",
+   "kind": "text",
+   "key": "local_rtmp2",
+   "group": "Readings"
+  },
+  {
+   "name": "rtsp_login",
+   "label": "RTSP asks for a login",
+   "kind": "led",
+   "key": "rtsp_login",
+   "group": "Readings"
+  },
+  {
+   "name": "dev_name",
+   "label": "Its own name",
+   "kind": "text",
+   "key": "dev_name",
+   "group": "Readings"
+  },
+  {
+   "name": "firmware",
+   "label": "Firmware",
+   "kind": "text",
+   "key": "firmware",
+   "group": "Readings"
+  },
+  {
+   "name": "serial_no",
+   "label": "Serial number",
+   "kind": "text",
+   "key": "serial_no",
+   "group": "Readings"
+  },
+  {
+   "name": "cpu",
+   "label": "Processor load",
+   "kind": "text",
+   "key": "cpu",
+   "group": "Readings"
+  },
+  {
+   "name": "memory",
+   "label": "Memory in use",
+   "kind": "text",
+   "key": "memory",
+   "group": "Readings"
+  },
+  {
+   "name": "run_hours",
+   "label": "Hours running",
+   "kind": "text",
+   "key": "run_hours",
+   "group": "Readings"
+  },
+  {
+   "name": "ip_method",
+   "label": "Address from",
+   "kind": "text",
+   "key": "ip_method",
+   "group": "Readings"
+  },
+  {
+   "name": "ip_addr",
+   "label": "Address",
+   "kind": "text",
+   "key": "ip_addr",
+   "group": "Readings"
+  },
+  {
+   "name": "subnet",
+   "label": "Subnet mask",
+   "kind": "text",
+   "key": "subnet",
+   "group": "Readings"
+  },
+  {
+   "name": "gateway",
+   "label": "Gateway",
+   "kind": "text",
+   "key": "gateway",
+   "group": "Readings"
+  },
+  {
+   "name": "mac",
+   "label": "MAC address",
+   "kind": "text",
+   "key": "mac",
+   "group": "Readings"
+  },
+  {
+   "name": "dns1",
+   "label": "DNS",
+   "kind": "text",
+   "key": "dns1",
+   "group": "Readings"
+  },
+  {
+   "name": "dns2",
+   "label": "Second DNS",
+   "kind": "text",
+   "key": "dns2",
+   "group": "Readings"
+  },
+  {
+   "name": "ntp",
+   "label": "Time server",
+   "kind": "text",
+   "key": "ntp",
+   "group": "Readings"
+  },
+  {
+   "name": "ntp_port",
+   "label": "Time server port",
+   "kind": "text",
+   "key": "ntp_port",
+   "group": "Readings"
+  },
+  {
+   "name": "https",
+   "label": "Web page over HTTPS",
+   "kind": "led",
+   "key": "https",
+   "group": "Readings"
+  },
+  {
+   "name": "dot1x",
+   "label": "802.1X network login",
+   "kind": "led",
+   "key": "dot1x",
+   "group": "Readings"
+  },
+  {
+   "name": "close_mode",
+   "label": "Closed system mode",
+   "kind": "text",
+   "key": "close_mode",
+   "group": "Readings"
+  }
+ ],
+ "qs": [
+  {
+   "key": "rtmp",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "\\*[gG][eE][tT][mM][aA][iI][nN][rR][tT][mM][pP][eE][nN][aA][bB][lL][eE]_\\[([^\\]]*)\\]",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|[eE][nN][aA][bB][lL][eE])$"
+  },
+  {
+   "key": "rtmp_status",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "\\*[gG][eE][tT][mM][aA][iI][nN][rR][tT][mM][pP][sS][tT][aA][tT][uU][sS]_\\[([^\\]]*)\\]",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "rtmp2",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "\\*[gG][eE][tT][sS][eE][cC][oO][nN][dD][rR][tT][mM][pP][eE][nN][aA][bB][lL][eE]_\\[([^\\]]*)\\]",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|[eE][nN][aA][bB][lL][eE])$"
+  },
+  {
+   "key": "rtmp2_status",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "\\*[gG][eE][tT][sS][eE][cC][oO][nN][dD][rR][tT][mM][pP][sS][tT][aA][tT][uU][sS]_\\[([^\\]]*)\\]",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "signal",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "\\*[gG][eE][tT][aA][cC][tT][iI][vV][eE][sS][iI][gG][nN][aA][lL]_\\[([^\\]]*)\\]",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "input",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "\\*[gG][eE][tT][iI][nN][pP][uU][tT][dD][aA][tT][aA]_\\[([^\\]]*)\\]",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "bitrate",
+   "kind": "scalar",
+   "as": "int",
+   "re": {
+    "re": "\\*[gG][eE][tT][mM][aA][iI][nN][eE][nN][cC][oO][dD][eE][rR][bB][iI][tT][rR][aA][tT][eE]_\\[([^\\]]*)\\]",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "fps",
+   "kind": "scalar",
+   "as": "int",
+   "re": {
+    "re": "\\*[gG][eE][tT][mM][aA][iI][nN][eE][nN][cC][oO][dD][eE][rR][fF][rR][aA][mM][eE][rR][aA][tT][eE]_\\[([^\\]]*)\\]",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "gop",
+   "kind": "scalar",
+   "as": "int",
+   "re": {
+    "re": "\\*[gG][eE][tT][mM][aA][iI][nN][eE][nN][cC][oO][dD][eE][rR][gG][oO][pP]_\\[([^\\]]*)\\]",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "bitrate2",
+   "kind": "scalar",
+   "as": "int",
+   "re": {
+    "re": "\\*[gG][eE][tT][sS][eE][cC][oO][nN][dD][eE][nN][cC][oO][dD][eE][rR][bB][iI][tT][rR][aA][tT][eE]_\\[([^\\]]*)\\]",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "fps2",
+   "kind": "scalar",
+   "as": "int",
+   "re": {
+    "re": "\\*[gG][eE][tT][sS][eE][cC][oO][nN][dD][eE][nN][cC][oO][dD][eE][rR][fF][rR][aA][mM][eE][rR][aA][tT][eE]_\\[([^\\]]*)\\]",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "gop2",
+   "kind": "scalar",
+   "as": "int",
+   "re": {
+    "re": "\\*[gG][eE][tT][sS][eE][cC][oO][nN][dD][eE][nN][cC][oO][dD][eE][rR][gG][oO][pP]_\\[([^\\]]*)\\]",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "osd_info",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "\\*[gG][eE][tT][oO][sS][dD][iI][nN][fF][oO]_\\[([^\\]]*)\\]",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|[eE][nN][aA][bB][lL][eE])$"
+  },
+  {
+   "key": "osd_on",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "\\*[gG][eE][tT][oO][sS][dD][oO][nN][sS][tT][aA][tT][eE]_\\[([^\\]]*)\\]",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|[eE][nN][aA][bB][lL][eE])$"
+  },
+  {
+   "key": "osd_text",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "\\*[gG][eE][tT][oO][sS][dD][oO][nN]_\\[([^\\]]*)\\]",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "channel",
+   "kind": "scalar",
+   "as": "int",
+   "re": {
+    "re": "\\*[gG][eE][tT][cC][hH][aA][nN][nN][eE][lL]_\\[([^\\]]*)\\]",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "hls",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "\\*[gG][eE][tT][mM][aA][iI][nN][hH][lL][sS][eE][nN][aA][bB][lL][eE]_\\[([^\\]]*)\\]",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|[eE][nN][aA][bB][lL][eE])$"
+  },
+  {
+   "key": "hls2",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "\\*[gG][eE][tT][sS][eE][cC][oO][nN][dD][hH][lL][sS][eE][nN][aA][bB][lL][eE]_\\[([^\\]]*)\\]",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|[eE][nN][aA][bB][lL][eE])$"
+  },
+  {
+   "key": "multicast",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "\\*[gG][eE][tT][mM][aA][iI][nN][mM][uU][lL][tT][iI][cC][aA][sS][tT]_([tT][sS]\\[[^!]*)!",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "multicast2",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "\\*[gG][eE][tT][sS][eE][cC][oO][nN][dD][mM][uU][lL][tT][iI][cC][aA][sS][tT]_([tT][sS]\\[[^!]*)!",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "multicast_audio",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "\\*[gG][eE][tT][aA][uU][dD][iI][oO][mM][uU][lL][tT][iI][cC][aA][sS][tT]_(\\[[^!]*)!",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "hls_url",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "\\*[gG][eE][tT][mM][aA][iI][nN][hH][lL][sS][uU][rR][lL]_\\[([^\\]]*)\\]",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "hls2_url",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "\\*[gG][eE][tT][sS][eE][cC][oO][nN][dD][hH][lL][sS][uU][rR][lL]_\\[([^\\]]*)\\]",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "local_rtmp",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "\\*[gG][eE][tT][mM][aA][iI][nN][lL][oO][cC][aA][lL][rR][tT][mM][pP][uU][rR][lL]_\\[([^\\]]*)\\]",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "local_rtmp2",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "\\*[gG][eE][tT][sS][eE][cC][oO][nN][dD][lL][oO][cC][aA][lL][rR][tT][mM][pP][uU][rR][lL]_\\[([^\\]]*)\\]",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "rtsp_login",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "\\*[gG][eE][tT][rR][tT][sS][pP][aA][uU][tT][hH][eE][nN][aA][bB][lL][eE]_\\[([^\\]]*)\\]",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|[eE][nN][aA][bB][lL][eE])$"
+  },
+  {
+   "key": "dev_name",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "\\*[gG][eE][tT][dD][eE][vV][nN][aA][mM][eE]_\\[([^\\]]*)\\]",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "fan",
+   "kind": "scalar",
+   "as": "int",
+   "re": {
+    "re": "\\*[gG][eE][tT][fF][aA][nN][sS][pP][eE][eE][dD]_\\[([^\\]]*)\\]",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "menu_lock",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "\\*[gG][eE][tT][mM][eE][nN][uU][lL][oO][cC][kK][sS][tT][aA][tT][eE]_\\[([^\\]]*)\\]",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|[eE][nN][aA][bB][lL][eE])$"
+  },
+  {
+   "key": "time_zone",
+   "kind": "scalar",
+   "as": "int",
+   "re": {
+    "re": "\\*[gG][eE][tT][tT][iI][mM][eE][zZ][oO][nN][eE][iI][nN][dD][eE][xX]_\\[([^\\]]*)\\]",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "firmware",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "\\*[gG][eE][tT][fF][iI][rR][mM][wW][aA][rR][eE]_\\[([^\\]]*)\\]",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "serial_no",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "\\*[gG][eE][tT][sS][eE][rR][iI][aA][lL][nN][uU][mM][bB][eE][rR]_\\[([^\\]]*)\\]",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "cpu",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "\\*[gG][eE][tT][cC][pP][uU]_[uU][sS][aA][gG][eE]_\\[([^\\]]*)\\]",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "memory",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "\\*[gG][eE][tT][mM][eE][mM][oO][rR][yY]_[uU][sS][aA][gG][eE]_\\[([^\\]]*)\\]",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "run_hours",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "\\*[gG][eE][tT][rR][uU][nN][hH][oO][uU][rR][sS]_\\[([^\\]]*)\\]",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "ip_method",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "\\*[gG][eE][tT][iI][pP][mM][eE][tT][hH][oO][dD]_\\[([^\\]]*)\\]",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "ip_addr",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "\\*[gG][eE][tT][iI][pP][aA][dD][dD][rR][eE][sS][sS]_\\[([^\\]]*)\\]",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "subnet",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "\\*[gG][eE][tT][sS][uU][bB][nN][eE][tT]_\\[([^\\]]*)\\]",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "gateway",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "\\*[gG][eE][tT][gG][aA][tT][eE][wW][aA][yY]_\\[([^\\]]*)\\]",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "mac",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "\\*[gG][eE][tT][mM][aA][cC][aA][dD][dD][rR][eE][sS][sS]_\\[([^\\]]*)\\]",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "dns1",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "\\*[gG][eE][tT][pP][rR][eE][fF][eE][rR][rR][eE][dD][dD][nN][sS]_\\[([^\\]]*)\\]",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "dns2",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "\\*[gG][eE][tT][aA][lL][tT][eE][rR][nN][aA][tT][eE][dD][nN][sS]_\\[([^\\]]*)\\]",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "ntp",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "\\*[gG][eE][tT][nN][tT][pP][sS][eE][rR][vV][eE][rR]_\\[([^\\]]*)\\]",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "ntp_port",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "\\*[gG][eE][tT][nN][tT][pP][pP][oO][rR][tT]_\\[([^\\]]*)\\]",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "https",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "\\*[gG][eE][tT][hH][tT][tT][pP][sS][eE][nN][aA][bB][lL][eE]_\\[([^\\]]*)\\]",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|[eE][nN][aA][bB][lL][eE])$"
+  },
+  {
+   "key": "dot1x",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "\\*[gG][eE][tT]8021[xX][eE][nN][aA][bB][lL][eE]_\\[([^\\]]*)\\]",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|[eE][nN][aA][bB][lL][eE])$"
+  },
+  {
+   "key": "close_mode",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "\\*[gG][eE][tT][cC][lL][oO][sS][eE][sS][yY][sS][tT][eE][mM][mM][oO][dD][eE]_\\[([^\\]]*)\\]",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  }
+ ],
+ "asks": [
+  {
+   "cmd": "STMR GETMAINRTMPENABLE",
+   "keys": [
+    "rtmp"
+   ],
+   "qs": [
+    {
+     "q": 1,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "STMR GETMAINRTMPSTATUS",
+   "keys": [
+    "rtmp_status"
+   ],
+   "qs": [
+    {
+     "q": 2,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "STMR GETSECONDRTMPENABLE",
+   "keys": [
+    "rtmp2"
+   ],
+   "qs": [
+    {
+     "q": 3,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "STMR GETSECONDRTMPSTATUS",
+   "keys": [
+    "rtmp2_status"
+   ],
+   "qs": [
+    {
+     "q": 4,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "STMR GETACTIVESIGNAL",
+   "keys": [
+    "signal"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "STMR GETINPUTDATA",
+   "keys": [
+    "input"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "STMR GETMAINENCODERBITRATE",
+   "keys": [
+    "bitrate"
+   ],
+   "qs": [
+    {
+     "q": 7,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "STMR GETMAINENCODERFRAMERATE",
+   "keys": [
+    "fps"
+   ],
+   "qs": [
+    {
+     "q": 8,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "STMR GETMAINENCODERGOP",
+   "keys": [
+    "gop"
+   ],
+   "qs": [
+    {
+     "q": 9,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "STMR GETSECONDENCODERBITRATE",
+   "keys": [
+    "bitrate2"
+   ],
+   "qs": [
+    {
+     "q": 10,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "STMR GETSECONDENCODERFRAMERATE",
+   "keys": [
+    "fps2"
+   ],
+   "qs": [
+    {
+     "q": 11,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "STMR GETSECONDENCODERGOP",
+   "keys": [
+    "gop2"
+   ],
+   "qs": [
+    {
+     "q": 12,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "STMR GETOSDINFO",
+   "keys": [
+    "osd_info"
+   ],
+   "qs": [
+    {
+     "q": 13,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "STMR GETOSDONSTATE",
+   "keys": [
+    "osd_on"
+   ],
+   "qs": [
+    {
+     "q": 14,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "STMR GETOSDON",
+   "keys": [
+    "osd_text"
+   ],
+   "qs": [
+    {
+     "q": 15,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "STMR GETCHANNEL",
+   "keys": [
+    "channel"
+   ],
+   "qs": [
+    {
+     "q": 16,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "STMR GETMAINHLSENABLE",
+   "keys": [
+    "hls"
+   ],
+   "qs": [
+    {
+     "q": 17,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "STMR GETSECONDHLSENABLE",
+   "keys": [
+    "hls2"
+   ],
+   "qs": [
+    {
+     "q": 18,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "STMR GETMAINMULTICAST",
+   "keys": [
+    "multicast"
+   ],
+   "qs": [
+    {
+     "q": 19,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "STMR GETSECONDMULTICAST",
+   "keys": [
+    "multicast2"
+   ],
+   "qs": [
+    {
+     "q": 20,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "STMR GETAUDIOMULTICAST",
+   "keys": [
+    "multicast_audio"
+   ],
+   "qs": [
+    {
+     "q": 21,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "STMR GETMAINHLSURL",
+   "keys": [
+    "hls_url"
+   ],
+   "qs": [
+    {
+     "q": 22,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "STMR GETSECONDHLSURL",
+   "keys": [
+    "hls2_url"
+   ],
+   "qs": [
+    {
+     "q": 23,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "STMR GETMAINLOCALRTMPURL",
+   "keys": [
+    "local_rtmp"
+   ],
+   "qs": [
+    {
+     "q": 24,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "STMR GETSECONDLOCALRTMPURL",
+   "keys": [
+    "local_rtmp2"
+   ],
+   "qs": [
+    {
+     "q": 25,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "STMR GETRTSPAUTHENABLE",
+   "keys": [
+    "rtsp_login"
+   ],
+   "qs": [
+    {
+     "q": 26,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "STMR GETDEVNAME",
+   "keys": [
+    "dev_name"
+   ],
+   "qs": [
+    {
+     "q": 27,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "STMR GETFANSPEED",
+   "keys": [
+    "fan"
+   ],
+   "qs": [
+    {
+     "q": 28,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "STMR GETMENULOCKSTATE",
+   "keys": [
+    "menu_lock"
+   ],
+   "qs": [
+    {
+     "q": 29,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "STMR GETTIMEZONEINDEX",
+   "keys": [
+    "time_zone"
+   ],
+   "qs": [
+    {
+     "q": 30,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "STMR GETFIRMWARE",
+   "keys": [
+    "firmware"
+   ],
+   "qs": [
+    {
+     "q": 31,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "STMR GETSERIALNUMBER",
+   "keys": [
+    "serial_no"
+   ],
+   "qs": [
+    {
+     "q": 32,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "STMR GETCPU_USAGE",
+   "keys": [
+    "cpu"
+   ],
+   "qs": [
+    {
+     "q": 33,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "STMR GETMEMORY_USAGE",
+   "keys": [
+    "memory"
+   ],
+   "qs": [
+    {
+     "q": 34,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "STMR GETRUNHOURS",
+   "keys": [
+    "run_hours"
+   ],
+   "qs": [
+    {
+     "q": 35,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "STMR GETIPMETHOD",
+   "keys": [
+    "ip_method"
+   ],
+   "qs": [
+    {
+     "q": 36,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "STMR GETIPADDRESS",
+   "keys": [
+    "ip_addr"
+   ],
+   "qs": [
+    {
+     "q": 37,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "STMR GETSUBNET",
+   "keys": [
+    "subnet"
+   ],
+   "qs": [
+    {
+     "q": 38,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "STMR GETGATEWAY",
+   "keys": [
+    "gateway"
+   ],
+   "qs": [
+    {
+     "q": 39,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "STMR GETMACADDRESS",
+   "keys": [
+    "mac"
+   ],
+   "qs": [
+    {
+     "q": 40,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "STMR GETPREFERREDDNS",
+   "keys": [
+    "dns1"
+   ],
+   "qs": [
+    {
+     "q": 41,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "STMR GETALTERNATEDNS",
+   "keys": [
+    "dns2"
+   ],
+   "qs": [
+    {
+     "q": 42,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "STMR GETNTPSERVER",
+   "keys": [
+    "ntp"
+   ],
+   "qs": [
+    {
+     "q": 43,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "STMR GETNTPPORT",
+   "keys": [
+    "ntp_port"
+   ],
+   "qs": [
+    {
+     "q": 44,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "STMR GETHTTPSENABLE",
+   "keys": [
+    "https"
+   ],
+   "qs": [
+    {
+     "q": 45,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "STMR GET8021XENABLE",
+   "keys": [
+    "dot1x"
+   ],
+   "qs": [
+    {
+     "q": 46,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "STMR GETCLOSESYSTEMMODE",
+   "keys": [
+    "close_mode"
+   ],
+   "qs": [
+    {
+     "q": 47,
+     "n": 0
+    }
+   ]
+  }
+ ],
+ "events": [],
+ "zones": []
+}

@@ -1,0 +1,366 @@
+{
+ "model": "KVM-2X1HDMI8K",
+ "version": "1.0.6",
+ "wire": {
+  "end": "!",
+  "port": 8001,
+  "quiet": 0.3,
+  "timeout": 1.5,
+  "via": "RS-232 only: through a KanexPro control expander's serial port wired to it: the expander's IP address and that port's TCP port."
+ },
+ "refuse": {
+  "re": "^\\s*E0\\d\\s*$",
+  "names": [],
+  "m": true,
+  "a0": true,
+  "a1": true
+ },
+ "inputs": [
+  "Computer 1",
+  "Computer 2"
+ ],
+ "outputs": [
+  "HDMI out"
+ ],
+ "ops": {
+  "input": {
+   "Cmd": "s output 1 in source {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 2
+    }
+   ]
+  },
+  "auto_switch": {
+   "Cmd": "s auto switch {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "1",
+     "Off": "0",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "video": {
+   "Cmd": "s output 1 stream {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "1",
+     "Off": "0",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "beep": {
+   "Cmd": "s beep {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "1",
+     "Off": "0",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  }
+ },
+ "ctls": [
+  {
+   "name": "input",
+   "label": "Show (picture, keyboard and mouse)",
+   "kind": "combo",
+   "op": "input",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Computer 1",
+    "Computer 2"
+   ],
+   "lo": 1,
+   "key": "source",
+   "group": "Show"
+  },
+  {
+   "name": "auto_switch",
+   "label": "Switch to a new source by itself",
+   "kind": "toggle",
+   "op": "auto_switch",
+   "fixed": {},
+   "value": "on",
+   "key": "auto_switch",
+   "group": "Show"
+  },
+  {
+   "name": "video",
+   "label": "Picture out",
+   "kind": "toggle",
+   "op": "video",
+   "fixed": {},
+   "value": "on",
+   "key": "video",
+   "group": "Picture"
+  },
+  {
+   "name": "beep",
+   "label": "Beep on a switch",
+   "kind": "toggle",
+   "op": "beep",
+   "fixed": {},
+   "value": "on",
+   "key": "beep",
+   "group": "Settings"
+  },
+  {
+   "name": "power",
+   "label": "Power",
+   "kind": "led",
+   "key": "power",
+   "group": "Readings"
+  },
+  {
+   "name": "version",
+   "label": "Firmware",
+   "kind": "text",
+   "key": "version",
+   "group": "Readings"
+  },
+  {
+   "name": "hdcp",
+   "label": "HDCP",
+   "kind": "text",
+   "choices": [
+    "User mode",
+    "HDCP 1.4",
+    "HDCP 2.2",
+    "HDCP auto"
+   ],
+   "lo": 0,
+   "key": "hdcp",
+   "group": "Readings"
+  },
+  {
+   "name": "temperature",
+   "label": "Temperature",
+   "kind": "text",
+   "key": "temperature",
+   "group": "Readings"
+  }
+ ],
+ "qs": [
+  {
+   "key": "power",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "^\\s*[pP][oO][wW][eE][rR]\\s+([oO][nN]|[oO][fF][fF])",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "source",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "[oO][uU][tT][pP][uU][tT]\\s*1\\s*->\\s*[iI][nN][pP][uU][tT]\\s*(\\d)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "choices": [
+    "Computer 1",
+    "Computer 2"
+   ],
+   "base": 1
+  },
+  {
+   "key": "auto_switch",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "[aA][uU][tT][oO]\\s+[sS][wW][iI][tT][cC][hH]:\\s*([eE][nN][aA][bB][lL][eE]|[dD][iI][sS][aA][bB][lL][eE])",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^[eE][nN][aA][bB][lL][eE]"
+  },
+  {
+   "key": "video",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "[sS][tT][rR][eE][aA][mM]:\\s*([eE][nN][aA][bB][lL][eE]|[dD][iI][sS][aA][bB][lL][eE])",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^[eE][nN][aA][bB][lL][eE]"
+  },
+  {
+   "key": "beep",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "[bB][eE][eE][pP]\\s+([oO][nN]|[oO][fF][fF])",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "version",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "[mM][cC][uU] [fF][wW] [vV][eE][rR][sS][iI][oO][nN]:\\s*[vV]?([\\d.]+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "hdcp",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "[hH][dD][cC][pP]:\\s*(.+?)\\s*$",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": true
+   },
+   "first": "#1",
+   "choices": [
+    "User mode",
+    "HDCP 1.4",
+    "HDCP 2.2",
+    "HDCP auto"
+   ]
+  },
+  {
+   "key": "temperature",
+   "kind": "scalar",
+   "as": "int",
+   "re": {
+    "re": "[tT][eE][mM][pP][eE][rR][aA][tT][uU][rR][eE]\\s*=\\s*(-?\\d+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  }
+ ],
+ "asks": [
+  {
+   "cmd": "status",
+   "keys": [
+    "power",
+    "source",
+    "auto_switch",
+    "video",
+    "beep",
+    "version"
+   ],
+   "qs": [
+    {
+     "q": 1,
+     "n": 0
+    },
+    {
+     "q": 2,
+     "n": 0
+    },
+    {
+     "q": 3,
+     "n": 0
+    },
+    {
+     "q": 4,
+     "n": 0
+    },
+    {
+     "q": 5,
+     "n": 0
+    },
+    {
+     "q": 6,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r output 1 hdcp",
+   "keys": [
+    "hdcp"
+   ],
+   "qs": [
+    {
+     "q": 7,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r temperature",
+   "keys": [
+    "temperature"
+   ],
+   "qs": [
+    {
+     "q": 8,
+     "n": 0
+    }
+   ]
+  }
+ ],
+ "events": [],
+ "zones": [
+  {
+   "name": "zone",
+   "source": "input"
+  }
+ ]
+}

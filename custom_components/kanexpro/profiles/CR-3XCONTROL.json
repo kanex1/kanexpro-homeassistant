@@ -1,0 +1,334 @@
+{
+ "model": "CR-3XCONTROL",
+ "version": "1.0.7",
+ "wire": {
+  "end": "\r",
+  "port": 23,
+  "quiet": 0.35,
+  "timeout": 1.5,
+  "telnet": true
+ },
+ "refuse": {
+  "re": "(\\b[eE][rR][rR][oO][rR]\\b|\\b[eE][rR][rR]\\b|[uU][nN][kK][nN][oO][wW][nN]|[iI][nN][vV][aA][lL][iI][dD]|[iI][lL][lL][eE][gG][aA][lL]|\\b[fF][aA][iI][lL]([eE][dD]|[uU][rR][eE])?\\b|[nN][oO][tT] [sS][uU][pP][pP][oO][rR][tT]|[uU][nN][sS][uU][pP][pP][oO][rR][tT][eE][dD]|[wW][rR][oO][nN][gG]|[oO][uU][tT] [oO][fF] [rR][aA][nN][gG][eE]|[cC][oO][mM][mM][aA][nN][dD] [nN][oO][tT] [fF][oO][uU][nN][dD])",
+  "names": [
+   null,
+   null
+  ],
+  "m": false,
+  "a0": false,
+  "a1": false
+ },
+ "inputs": [],
+ "outputs": [],
+ "ops": {
+  "relay": {
+   "Cmd": "RELAY {ch} {x}",
+   "Args": [
+    {
+     "Name": "ch",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 4
+    },
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 3,
+     "Words": [
+      "CLOSE",
+      "OPEN",
+      "TOGGLE"
+     ]
+    }
+   ]
+  }
+ },
+ "ctls": [
+  {
+   "name": "relay_ch1",
+   "label": "Relay 1 Relay",
+   "kind": "combo",
+   "op": "relay",
+   "fixed": {
+    "ch": 1
+   },
+   "value": "x",
+   "choices": [
+    "1",
+    "2",
+    "3"
+   ],
+   "lo": 1,
+   "idx": 1,
+   "group": "Relays"
+  },
+  {
+   "name": "relay_ch2",
+   "label": "Relay 2 Relay",
+   "kind": "combo",
+   "op": "relay",
+   "fixed": {
+    "ch": 2
+   },
+   "value": "x",
+   "choices": [
+    "1",
+    "2",
+    "3"
+   ],
+   "lo": 1,
+   "idx": 2,
+   "group": "Relays"
+  },
+  {
+   "name": "relay_ch3",
+   "label": "Relay 3 Relay",
+   "kind": "combo",
+   "op": "relay",
+   "fixed": {
+    "ch": 3
+   },
+   "value": "x",
+   "choices": [
+    "1",
+    "2",
+    "3"
+   ],
+   "lo": 1,
+   "idx": 3,
+   "group": "Relays"
+  },
+  {
+   "name": "relay_ch4",
+   "label": "Relay 4 Relay",
+   "kind": "combo",
+   "op": "relay",
+   "fixed": {
+    "ch": 4
+   },
+   "value": "x",
+   "choices": [
+    "1",
+    "2",
+    "3"
+   ],
+   "lo": 1,
+   "idx": 4,
+   "group": "Relays"
+  },
+  {
+   "name": "version",
+   "label": "Firmware",
+   "kind": "text",
+   "key": "version",
+   "group": "Readings"
+  }
+ ],
+ "qs": [
+  {
+   "key": "version",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "^\\s*(v\\d[\\d.]*)\\s*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1"
+  },
+  {
+   "key": "trigger_mode",
+   "kind": "each",
+   "as": "choice",
+   "re": {
+    "re": "^\\s*[mM][oO][dD][eE]:\\s*(\\w+)",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": false
+   },
+   "first": "#1",
+   "choices": [
+    "Raising",
+    "Falling",
+    "Change"
+   ],
+   "base": 1
+  },
+  {
+   "key": "trigger_active",
+   "kind": "each",
+   "as": "bool",
+   "re": {
+    "re": "^\\s*[aA][cC][tT][iI][vV][eE]:\\s*(\\w+)",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^[eE][nN][aA][bB][lL][eE]"
+  }
+ ],
+ "asks": [
+  {
+   "cmd": "VER",
+   "keys": [
+    "version"
+   ],
+   "qs": [
+    {
+     "q": 1,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "TRIGGER INFO 1",
+   "keys": [
+    "trigger_mode",
+    "trigger_active"
+   ],
+   "qs": [
+    {
+     "q": 2,
+     "n": 1
+    },
+    {
+     "q": 3,
+     "n": 1
+    }
+   ]
+  },
+  {
+   "cmd": "TRIGGER INFO 2",
+   "keys": [
+    "trigger_mode",
+    "trigger_active"
+   ],
+   "qs": [
+    {
+     "q": 2,
+     "n": 2
+    },
+    {
+     "q": 3,
+     "n": 2
+    }
+   ]
+  },
+  {
+   "cmd": "TRIGGER INFO 3",
+   "keys": [
+    "trigger_mode",
+    "trigger_active"
+   ],
+   "qs": [
+    {
+     "q": 2,
+     "n": 3
+    },
+    {
+     "q": 3,
+     "n": 3
+    }
+   ]
+  },
+  {
+   "cmd": "TRIGGER INFO 4",
+   "keys": [
+    "trigger_mode",
+    "trigger_active"
+   ],
+   "qs": [
+    {
+     "q": 2,
+     "n": 4
+    },
+    {
+     "q": 3,
+     "n": 4
+    }
+   ]
+  },
+  {
+   "cmd": "TRIGGER INFO 5",
+   "keys": [
+    "trigger_mode",
+    "trigger_active"
+   ],
+   "qs": [
+    {
+     "q": 2,
+     "n": 5
+    },
+    {
+     "q": 3,
+     "n": 5
+    }
+   ]
+  },
+  {
+   "cmd": "TRIGGER INFO 6",
+   "keys": [
+    "trigger_mode",
+    "trigger_active"
+   ],
+   "qs": [
+    {
+     "q": 2,
+     "n": 6
+    },
+    {
+     "q": 3,
+     "n": 6
+    }
+   ]
+  },
+  {
+   "cmd": "TRIGGER INFO 7",
+   "keys": [
+    "trigger_mode",
+    "trigger_active"
+   ],
+   "qs": [
+    {
+     "q": 2,
+     "n": 7
+    },
+    {
+     "q": 3,
+     "n": 7
+    }
+   ]
+  },
+  {
+   "cmd": "TRIGGER INFO 8",
+   "keys": [
+    "trigger_mode",
+    "trigger_active"
+   ],
+   "qs": [
+    {
+     "q": 2,
+     "n": 8
+    },
+    {
+     "q": 3,
+     "n": 8
+    }
+   ]
+  }
+ ],
+ "events": [],
+ "zones": []
+}

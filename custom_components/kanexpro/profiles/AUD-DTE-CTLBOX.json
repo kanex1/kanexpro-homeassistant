@@ -1,0 +1,180 @@
+{
+ "model": "AUD-DTE-CTLBOX",
+ "version": "1.0.5",
+ "wire": {
+  "end": "\r\n",
+  "port": 23,
+  "quiet": 0.25,
+  "timeout": 3,
+  "telnet": true,
+  "echo": true,
+  "prompts": true
+ },
+ "refuse": {
+  "re": "\\[ERROR\\]",
+  "names": [],
+  "m": false,
+  "a0": false,
+  "a1": false
+ },
+ "inputs": [],
+ "outputs": [],
+ "ops": {
+  "dante_search": {
+   "Cmd": "DANTE DEV SEARCH",
+   "Args": []
+  },
+  "dante_events_clear": {
+   "Cmd": "SET DANTE EVENT CLEAR",
+   "Args": []
+  },
+  "gpio_status": {
+   "Cmd": "GET GPIO {g} STATUS",
+   "Args": [
+    {
+     "Name": "g",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 4,
+     "Words": [
+      "00",
+      "01",
+      "02",
+      "03",
+      "04"
+     ]
+    }
+   ]
+  },
+  "clock": {
+   "Cmd": "GET DATE",
+   "Args": []
+  },
+  "dante_preset_apply": {
+   "Cmd": "APPLY DANTE PRESET {p}",
+   "Args": [
+    {
+     "Name": "p",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 255
+    }
+   ]
+  },
+  "dante_presets": {
+   "Cmd": "GET DANTE PRESET 00 STATUS",
+   "Args": []
+  },
+  "dante_routes": {
+   "Cmd": "GET DANTE PRESET 256 STATUS",
+   "Args": []
+  }
+ },
+ "ctls": [
+  {
+   "name": "dante_search",
+   "label": "Find Dante devices",
+   "kind": "trigger",
+   "op": "dante_search",
+   "fixed": {},
+   "group": "Dante audio"
+  },
+  {
+   "name": "dante_events_clear",
+   "label": "Clear Dante events",
+   "kind": "trigger",
+   "op": "dante_events_clear",
+   "fixed": {},
+   "group": "Dante audio"
+  },
+  {
+   "name": "gpio_status_0",
+   "label": "Read a port Every port",
+   "kind": "trigger",
+   "op": "gpio_status",
+   "fixed": {
+    "g": 0
+   },
+   "group": "Controller I/O"
+  },
+  {
+   "name": "gpio_status_1",
+   "label": "Read a port Port 1",
+   "kind": "trigger",
+   "op": "gpio_status",
+   "fixed": {
+    "g": 1
+   },
+   "group": "Controller I/O"
+  },
+  {
+   "name": "gpio_status_2",
+   "label": "Read a port Port 2",
+   "kind": "trigger",
+   "op": "gpio_status",
+   "fixed": {
+    "g": 2
+   },
+   "group": "Controller I/O"
+  },
+  {
+   "name": "gpio_status_3",
+   "label": "Read a port Port 3",
+   "kind": "trigger",
+   "op": "gpio_status",
+   "fixed": {
+    "g": 3
+   },
+   "group": "Controller I/O"
+  },
+  {
+   "name": "gpio_status_4",
+   "label": "Read a port Port 4",
+   "kind": "trigger",
+   "op": "gpio_status",
+   "fixed": {
+    "g": 4
+   },
+   "group": "Controller I/O"
+  },
+  {
+   "name": "clock",
+   "label": "Its date and time",
+   "kind": "trigger",
+   "op": "clock",
+   "fixed": {},
+   "group": "Status"
+  },
+  {
+   "name": "dante_preset_apply",
+   "label": "Recall a Dante preset",
+   "kind": "knob",
+   "op": "dante_preset_apply",
+   "fixed": {},
+   "value": "p",
+   "min": 1,
+   "max": 255,
+   "group": "Dante presets"
+  },
+  {
+   "name": "dante_presets",
+   "label": "List the Dante presets",
+   "kind": "trigger",
+   "op": "dante_presets",
+   "fixed": {},
+   "group": "Dante presets"
+  },
+  {
+   "name": "dante_routes",
+   "label": "Read routes",
+   "kind": "trigger",
+   "op": "dante_routes",
+   "fixed": {},
+   "group": "Dante audio"
+  }
+ ],
+ "qs": [],
+ "asks": [],
+ "events": [],
+ "zones": []
+}

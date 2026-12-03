@@ -1,0 +1,1706 @@
+{
+ "model": "AUD-DTE-WPBTRCA",
+ "version": "1.0.5",
+ "wire": {
+  "end": "\r\n",
+  "port": 8000,
+  "quiet": 0.3,
+  "timeout": 1.5
+ },
+ "refuse": {
+  "re": "^\\s*[eE]\\d{2}\\b",
+  "names": [],
+  "m": false,
+  "a0": true,
+  "a1": false
+ },
+ "inputs": [
+  "Bluetooth",
+  "3.5 mm in",
+  "RCA in"
+ ],
+ "outputs": [
+  "Analog out left",
+  "Analog out right"
+ ],
+ "ops": {
+  "bt_volume": {
+   "Cmd": "set bt vol {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 100
+    }
+   ]
+  },
+  "bt_mute": {
+   "Cmd": "set bt mute {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "on",
+     "Off": "off",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "bt_pairing": {
+   "Cmd": "set bt discoverable/pairing {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "on",
+     "Off": "off",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "bt_window": {
+   "Cmd": "set bt window time {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 30,
+     "Hi": 300
+    }
+   ]
+  },
+  "bt_window_on": {
+   "Cmd": "set bt window switch {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "on",
+     "Off": "off",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "source_mode": {
+   "Cmd": "set source switch mode {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 2
+    }
+   ]
+  },
+  "source": {
+   "Cmd": "set source select {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 3
+    }
+   ]
+  },
+  "analog_priority": {
+   "Cmd": "set priority analog input {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 2
+    }
+   ]
+  },
+  "in_gain": {
+   "Cmd": "set input {in} gain {x}",
+   "Args": [
+    {
+     "Name": "in",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 6
+    },
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": -12,
+     "Hi": 12
+    }
+   ]
+  },
+  "in_mute": {
+   "Cmd": "set input {in} mute {on}",
+   "Args": [
+    {
+     "Name": "in",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 6
+    },
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "on",
+     "Off": "off",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "in_stereo": {
+   "Cmd": "set input {pair} stereo {on}",
+   "Args": [
+    {
+     "Name": "pair",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 3
+    },
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "on",
+     "Off": "off",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "in_sensitivity": {
+   "Cmd": "set input {in} sensitivity {x}",
+   "Args": [
+    {
+     "Name": "in",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 2
+    },
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 6
+    }
+   ]
+  },
+  "out_level": {
+   "Cmd": "set output gain {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 5
+    }
+   ]
+  },
+  "out_stereo": {
+   "Cmd": "set output stereo {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "on",
+     "Off": "off",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "out_volume": {
+   "Cmd": "set output {out} vol {x}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 2
+    },
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 100
+    }
+   ]
+  },
+  "out_mute": {
+   "Cmd": "set output {out} mute {on}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 2
+    },
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "on",
+     "Off": "off",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "delay": {
+   "Cmd": "set output {out} delay {x}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 2
+    },
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 50
+    }
+   ]
+  },
+  "bt_transport": {
+   "Cmd": "set bt {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 3,
+     "Words": [
+      "backward",
+      "play/pause",
+      "forward"
+     ]
+    }
+   ]
+  },
+  "bt_bridging_set": {
+   "Cmd": "set bt audio bridging {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 3
+    }
+   ]
+  },
+  "bt_disconnect": {
+   "Cmd": "set bt paired disconnect {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 2
+    }
+   ]
+  },
+  "bt_paired_clear": {
+   "Cmd": "set bt paired clear {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 2
+    }
+   ]
+  },
+  "in_eq_clear": {
+   "Cmd": "set {in} eq clear",
+   "Args": [
+    {
+     "Name": "in",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 6
+    }
+   ]
+  },
+  "out_eq_clear": {
+   "Cmd": "set {out} eq clear",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 2,
+     "Words": [
+      "8",
+      "9"
+     ]
+    }
+   ]
+  },
+  "eq_stereo": {
+   "Cmd": "set {pair} eq stereo {on}",
+   "Args": [
+    {
+     "Name": "pair",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 4
+    },
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "on",
+     "Off": "off",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  }
+ },
+ "ctls": [
+  {
+   "name": "bt_volume",
+   "label": "Bluetooth volume",
+   "kind": "knob",
+   "op": "bt_volume",
+   "fixed": {},
+   "value": "x",
+   "min": 0,
+   "max": 100,
+   "key": "bt_volume",
+   "group": "Bluetooth"
+  },
+  {
+   "name": "bt_mute",
+   "label": "Mute Bluetooth",
+   "kind": "toggle",
+   "op": "bt_mute",
+   "fixed": {},
+   "value": "on",
+   "key": "bt_mute",
+   "group": "Bluetooth"
+  },
+  {
+   "name": "bt_pairing",
+   "label": "Open for pairing",
+   "kind": "toggle",
+   "op": "bt_pairing",
+   "fixed": {},
+   "value": "on",
+   "key": "bt_pairing",
+   "group": "Bluetooth"
+  },
+  {
+   "name": "bt_window",
+   "label": "Pairing stays open (s)",
+   "kind": "knob",
+   "op": "bt_window",
+   "fixed": {},
+   "value": "x",
+   "min": 30,
+   "max": 300,
+   "key": "bt_window",
+   "group": "Bluetooth"
+  },
+  {
+   "name": "bt_window_on",
+   "label": "Close pairing by itself",
+   "kind": "toggle",
+   "op": "bt_window_on",
+   "fixed": {},
+   "value": "on",
+   "key": "bt_window_on",
+   "group": "Bluetooth"
+  },
+  {
+   "name": "source_mode",
+   "label": "Choose the source",
+   "kind": "combo",
+   "op": "source_mode",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Auto",
+    "Manual"
+   ],
+   "lo": 1,
+   "group": "Source"
+  },
+  {
+   "name": "source",
+   "label": "Source (Manual)",
+   "kind": "combo",
+   "op": "source",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Bluetooth",
+    "3.5 mm",
+    "RCA"
+   ],
+   "lo": 1,
+   "group": "Source"
+  },
+  {
+   "name": "analog_priority",
+   "label": "Analog input that comes first",
+   "kind": "combo",
+   "op": "analog_priority",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "3.5 mm",
+    "RCA"
+   ],
+   "lo": 1,
+   "group": "Source"
+  },
+  {
+   "name": "in_gain_in1",
+   "label": "Bluetooth left Gain (dB)",
+   "kind": "combo",
+   "op": "in_gain",
+   "fixed": {
+    "in": 1
+   },
+   "value": "x",
+   "choices": [
+    "-12",
+    "-11",
+    "-10",
+    "-9",
+    "-8",
+    "-7",
+    "-6",
+    "-5",
+    "-4",
+    "-3",
+    "-2",
+    "-1",
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12"
+   ],
+   "lo": -12,
+   "idx": 1,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_gain_in2",
+   "label": "Bluetooth right Gain (dB)",
+   "kind": "combo",
+   "op": "in_gain",
+   "fixed": {
+    "in": 2
+   },
+   "value": "x",
+   "choices": [
+    "-12",
+    "-11",
+    "-10",
+    "-9",
+    "-8",
+    "-7",
+    "-6",
+    "-5",
+    "-4",
+    "-3",
+    "-2",
+    "-1",
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12"
+   ],
+   "lo": -12,
+   "idx": 2,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_gain_in3",
+   "label": "3.5 mm left Gain (dB)",
+   "kind": "combo",
+   "op": "in_gain",
+   "fixed": {
+    "in": 3
+   },
+   "value": "x",
+   "choices": [
+    "-12",
+    "-11",
+    "-10",
+    "-9",
+    "-8",
+    "-7",
+    "-6",
+    "-5",
+    "-4",
+    "-3",
+    "-2",
+    "-1",
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12"
+   ],
+   "lo": -12,
+   "idx": 3,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_gain_in4",
+   "label": "3.5 mm right Gain (dB)",
+   "kind": "combo",
+   "op": "in_gain",
+   "fixed": {
+    "in": 4
+   },
+   "value": "x",
+   "choices": [
+    "-12",
+    "-11",
+    "-10",
+    "-9",
+    "-8",
+    "-7",
+    "-6",
+    "-5",
+    "-4",
+    "-3",
+    "-2",
+    "-1",
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12"
+   ],
+   "lo": -12,
+   "idx": 4,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_gain_in5",
+   "label": "RCA left Gain (dB)",
+   "kind": "combo",
+   "op": "in_gain",
+   "fixed": {
+    "in": 5
+   },
+   "value": "x",
+   "choices": [
+    "-12",
+    "-11",
+    "-10",
+    "-9",
+    "-8",
+    "-7",
+    "-6",
+    "-5",
+    "-4",
+    "-3",
+    "-2",
+    "-1",
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12"
+   ],
+   "lo": -12,
+   "idx": 5,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_gain_in6",
+   "label": "RCA right Gain (dB)",
+   "kind": "combo",
+   "op": "in_gain",
+   "fixed": {
+    "in": 6
+   },
+   "value": "x",
+   "choices": [
+    "-12",
+    "-11",
+    "-10",
+    "-9",
+    "-8",
+    "-7",
+    "-6",
+    "-5",
+    "-4",
+    "-3",
+    "-2",
+    "-1",
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12"
+   ],
+   "lo": -12,
+   "idx": 6,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_mute_in1",
+   "label": "Bluetooth left Mute",
+   "kind": "toggle",
+   "op": "in_mute",
+   "fixed": {
+    "in": 1
+   },
+   "value": "on",
+   "idx": 1,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_mute_in2",
+   "label": "Bluetooth right Mute",
+   "kind": "toggle",
+   "op": "in_mute",
+   "fixed": {
+    "in": 2
+   },
+   "value": "on",
+   "idx": 2,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_mute_in3",
+   "label": "3.5 mm left Mute",
+   "kind": "toggle",
+   "op": "in_mute",
+   "fixed": {
+    "in": 3
+   },
+   "value": "on",
+   "idx": 3,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_mute_in4",
+   "label": "3.5 mm right Mute",
+   "kind": "toggle",
+   "op": "in_mute",
+   "fixed": {
+    "in": 4
+   },
+   "value": "on",
+   "idx": 4,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_mute_in5",
+   "label": "RCA left Mute",
+   "kind": "toggle",
+   "op": "in_mute",
+   "fixed": {
+    "in": 5
+   },
+   "value": "on",
+   "idx": 5,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_mute_in6",
+   "label": "RCA right Mute",
+   "kind": "toggle",
+   "op": "in_mute",
+   "fixed": {
+    "in": 6
+   },
+   "value": "on",
+   "idx": 6,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_stereo_pair1",
+   "label": "Bluetooth Left and right together",
+   "kind": "toggle",
+   "op": "in_stereo",
+   "fixed": {
+    "pair": 1
+   },
+   "value": "on",
+   "idx": 1,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_stereo_pair2",
+   "label": "3.5 mm Left and right together",
+   "kind": "toggle",
+   "op": "in_stereo",
+   "fixed": {
+    "pair": 2
+   },
+   "value": "on",
+   "idx": 2,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_stereo_pair3",
+   "label": "RCA Left and right together",
+   "kind": "toggle",
+   "op": "in_stereo",
+   "fixed": {
+    "pair": 3
+   },
+   "value": "on",
+   "idx": 3,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_sensitivity_in1",
+   "label": "3.5 mm in Sensitivity",
+   "kind": "combo",
+   "op": "in_sensitivity",
+   "fixed": {
+    "in": 1
+   },
+   "value": "x",
+   "choices": [
+    "+18 dBu",
+    "+4 dBu",
+    "0 dBu",
+    "0 dBV",
+    "-10 dBV",
+    "-18 dBV"
+   ],
+   "lo": 1,
+   "idx": 1,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_sensitivity_in2",
+   "label": "RCA in Sensitivity",
+   "kind": "combo",
+   "op": "in_sensitivity",
+   "fixed": {
+    "in": 2
+   },
+   "value": "x",
+   "choices": [
+    "+18 dBu",
+    "+4 dBu",
+    "0 dBu",
+    "0 dBV",
+    "-10 dBV",
+    "-18 dBV"
+   ],
+   "lo": 1,
+   "idx": 2,
+   "group": "Inputs"
+  },
+  {
+   "name": "out_level",
+   "label": "Output level",
+   "kind": "combo",
+   "op": "out_level",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "+20 dBu",
+    "+4 dBu",
+    "0 dBu",
+    "0 dBV",
+    "-10 dBV"
+   ],
+   "lo": 1,
+   "group": "Output"
+  },
+  {
+   "name": "out_stereo",
+   "label": "Left and right together",
+   "kind": "toggle",
+   "op": "out_stereo",
+   "fixed": {},
+   "value": "on",
+   "key": "out_stereo",
+   "group": "Output"
+  },
+  {
+   "name": "out_volume_out1",
+   "label": "Analog out left Volume",
+   "kind": "knob",
+   "op": "out_volume",
+   "fixed": {
+    "out": 1
+   },
+   "value": "x",
+   "min": 0,
+   "max": 100,
+   "idx": 1,
+   "group": "Output"
+  },
+  {
+   "name": "out_volume_out2",
+   "label": "Analog out right Volume",
+   "kind": "knob",
+   "op": "out_volume",
+   "fixed": {
+    "out": 2
+   },
+   "value": "x",
+   "min": 0,
+   "max": 100,
+   "idx": 2,
+   "group": "Output"
+  },
+  {
+   "name": "out_mute_out1",
+   "label": "Analog out left Mute",
+   "kind": "toggle",
+   "op": "out_mute",
+   "fixed": {
+    "out": 1
+   },
+   "value": "on",
+   "idx": 1,
+   "group": "Output"
+  },
+  {
+   "name": "out_mute_out2",
+   "label": "Analog out right Mute",
+   "kind": "toggle",
+   "op": "out_mute",
+   "fixed": {
+    "out": 2
+   },
+   "value": "on",
+   "idx": 2,
+   "group": "Output"
+  },
+  {
+   "name": "delay_out1",
+   "label": "Analog out left Delay (ms)",
+   "kind": "combo",
+   "op": "delay",
+   "fixed": {
+    "out": 1
+   },
+   "value": "x",
+   "choices": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "40",
+    "41",
+    "42",
+    "43",
+    "44",
+    "45",
+    "46",
+    "47",
+    "48",
+    "49",
+    "50"
+   ],
+   "lo": 0,
+   "idx": 1,
+   "group": "Output"
+  },
+  {
+   "name": "delay_out2",
+   "label": "Analog out right Delay (ms)",
+   "kind": "combo",
+   "op": "delay",
+   "fixed": {
+    "out": 2
+   },
+   "value": "x",
+   "choices": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "40",
+    "41",
+    "42",
+    "43",
+    "44",
+    "45",
+    "46",
+    "47",
+    "48",
+    "49",
+    "50"
+   ],
+   "lo": 0,
+   "idx": 2,
+   "group": "Output"
+  },
+  {
+   "name": "bt_transport",
+   "label": "Playing on the phone",
+   "kind": "combo",
+   "op": "bt_transport",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Previous",
+    "Play / pause",
+    "Next"
+   ],
+   "lo": 1,
+   "group": "Bluetooth"
+  },
+  {
+   "name": "bt_bridging_set",
+   "label": "Bluetooth bridging",
+   "kind": "combo",
+   "op": "bt_bridging_set",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Call",
+    "Media",
+    "Call and media"
+   ],
+   "lo": 1,
+   "group": "Bluetooth setup"
+  },
+  {
+   "name": "bt_disconnect_0",
+   "label": "Disconnect a phone Both phones",
+   "kind": "trigger",
+   "op": "bt_disconnect",
+   "fixed": {
+    "x": 0
+   },
+   "group": "Bluetooth setup"
+  },
+  {
+   "name": "bt_disconnect_1",
+   "label": "Disconnect a phone Phone 1",
+   "kind": "trigger",
+   "op": "bt_disconnect",
+   "fixed": {
+    "x": 1
+   },
+   "group": "Bluetooth setup"
+  },
+  {
+   "name": "bt_disconnect_2",
+   "label": "Disconnect a phone Phone 2",
+   "kind": "trigger",
+   "op": "bt_disconnect",
+   "fixed": {
+    "x": 2
+   },
+   "group": "Bluetooth setup"
+  },
+  {
+   "name": "bt_paired_clear_0",
+   "label": "Forget a paired phone Both phones",
+   "kind": "trigger",
+   "op": "bt_paired_clear",
+   "fixed": {
+    "x": 0
+   },
+   "group": "Bluetooth setup"
+  },
+  {
+   "name": "bt_paired_clear_1",
+   "label": "Forget a paired phone Phone 1",
+   "kind": "trigger",
+   "op": "bt_paired_clear",
+   "fixed": {
+    "x": 1
+   },
+   "group": "Bluetooth setup"
+  },
+  {
+   "name": "bt_paired_clear_2",
+   "label": "Forget a paired phone Phone 2",
+   "kind": "trigger",
+   "op": "bt_paired_clear",
+   "fixed": {
+    "x": 2
+   },
+   "group": "Bluetooth setup"
+  },
+  {
+   "name": "in_eq_clear_in1",
+   "label": "Bluetooth left Clear the EQ",
+   "kind": "trigger",
+   "op": "in_eq_clear",
+   "fixed": {
+    "in": 1
+   },
+   "idx": 1,
+   "group": "Input EQ"
+  },
+  {
+   "name": "in_eq_clear_in2",
+   "label": "Bluetooth right Clear the EQ",
+   "kind": "trigger",
+   "op": "in_eq_clear",
+   "fixed": {
+    "in": 2
+   },
+   "idx": 2,
+   "group": "Input EQ"
+  },
+  {
+   "name": "in_eq_clear_in3",
+   "label": "3.5 mm left Clear the EQ",
+   "kind": "trigger",
+   "op": "in_eq_clear",
+   "fixed": {
+    "in": 3
+   },
+   "idx": 3,
+   "group": "Input EQ"
+  },
+  {
+   "name": "in_eq_clear_in4",
+   "label": "3.5 mm right Clear the EQ",
+   "kind": "trigger",
+   "op": "in_eq_clear",
+   "fixed": {
+    "in": 4
+   },
+   "idx": 4,
+   "group": "Input EQ"
+  },
+  {
+   "name": "in_eq_clear_in5",
+   "label": "RCA left Clear the EQ",
+   "kind": "trigger",
+   "op": "in_eq_clear",
+   "fixed": {
+    "in": 5
+   },
+   "idx": 5,
+   "group": "Input EQ"
+  },
+  {
+   "name": "in_eq_clear_in6",
+   "label": "RCA right Clear the EQ",
+   "kind": "trigger",
+   "op": "in_eq_clear",
+   "fixed": {
+    "in": 6
+   },
+   "idx": 6,
+   "group": "Input EQ"
+  },
+  {
+   "name": "out_eq_clear_out1",
+   "label": "Analog out left Clear the EQ",
+   "kind": "trigger",
+   "op": "out_eq_clear",
+   "fixed": {
+    "out": 1
+   },
+   "idx": 1,
+   "group": "Output EQ"
+  },
+  {
+   "name": "out_eq_clear_out2",
+   "label": "Analog out right Clear the EQ",
+   "kind": "trigger",
+   "op": "out_eq_clear",
+   "fixed": {
+    "out": 2
+   },
+   "idx": 2,
+   "group": "Output EQ"
+  },
+  {
+   "name": "eq_stereo_pair1",
+   "label": "Bluetooth Same EQ on left and right",
+   "kind": "toggle",
+   "op": "eq_stereo",
+   "fixed": {
+    "pair": 1
+   },
+   "value": "on",
+   "idx": 1,
+   "group": "Input EQ"
+  },
+  {
+   "name": "eq_stereo_pair2",
+   "label": "3.5 mm Same EQ on left and right",
+   "kind": "toggle",
+   "op": "eq_stereo",
+   "fixed": {
+    "pair": 2
+   },
+   "value": "on",
+   "idx": 2,
+   "group": "Input EQ"
+  },
+  {
+   "name": "eq_stereo_pair3",
+   "label": "RCA Same EQ on left and right",
+   "kind": "toggle",
+   "op": "eq_stereo",
+   "fixed": {
+    "pair": 3
+   },
+   "value": "on",
+   "idx": 3,
+   "group": "Input EQ"
+  },
+  {
+   "name": "eq_stereo_pair4",
+   "label": "Analog out Same EQ on left and right",
+   "kind": "toggle",
+   "op": "eq_stereo",
+   "fixed": {
+    "pair": 4
+   },
+   "value": "on",
+   "idx": 4,
+   "group": "Input EQ"
+  },
+  {
+   "name": "bt_bridging",
+   "label": "Bluetooth bridging (2)",
+   "kind": "text",
+   "key": "bt_bridging",
+   "group": "Readings"
+  },
+  {
+   "name": "bt_name",
+   "label": "Bluetooth name",
+   "kind": "text",
+   "key": "bt_name",
+   "group": "Readings"
+  },
+  {
+   "name": "firmware",
+   "label": "Firmware",
+   "kind": "text",
+   "key": "firmware",
+   "group": "Readings"
+  },
+  {
+   "name": "bt_artist",
+   "label": "Artist",
+   "kind": "text",
+   "key": "bt_artist",
+   "group": "Readings"
+  },
+  {
+   "name": "bt_album",
+   "label": "Album",
+   "kind": "text",
+   "key": "bt_album",
+   "group": "Readings"
+  },
+  {
+   "name": "bt_track",
+   "label": "Track",
+   "kind": "text",
+   "key": "bt_track",
+   "group": "Readings"
+  },
+  {
+   "name": "bt_format",
+   "label": "Bluetooth format",
+   "kind": "text",
+   "key": "bt_format",
+   "group": "Readings"
+  }
+ ],
+ "qs": [
+  {
+   "key": "bt_volume",
+   "kind": "scalar",
+   "as": "int",
+   "re": {
+    "re": "[bB][lL][uU][eE][tT][oO][oO][tT][hH] [vV][oO][lL][uU][mM][eE]:\\s*(\\d+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "bt_mute",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "[bB][lL][uU][eE][tT][oO][oO][tT][hH] [mM][uU][tT][eE]:\\s*(\\S+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "bt_pairing",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "[pP][aA][iI][rR][iI][nN][gG]:\\s*(\\S+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "bt_bridging",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "[aA][uU][dD][iI][oO] [bB][rR][iI][dD][gG][iI][nN][gG]:\\s*(.+?)(?:\\s+[bB][rR][iI][dD][gG][iI][nN][gG])?\\s*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": false,
+    "a1": true
+   },
+   "first": "#1"
+  },
+  {
+   "key": "bt_name",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "^(\\S.*?)\\s*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1"
+  },
+  {
+   "key": "out_stereo",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "[sS][tT][eE][rR][eE][oO] [mM][oO][dD][eE]:\\s*(\\S+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "bt_window",
+   "kind": "scalar",
+   "as": "int",
+   "re": {
+    "re": "[wW][iI][nN][dD][oO][wW] [tT][iI][mM][eE]:\\s*(\\d+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "bt_window_on",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "[wW][iI][nN][dD][oO][wW] [sS][wW][iI][tT][cC][hH]:\\s*(\\S+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "firmware",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "^(MCU: ?.*)$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1"
+  },
+  {
+   "key": "bt_artist",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "^[aA][rR][tT][iI][sS][tT]:[ \\t]*(.*?)\\s*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1"
+  },
+  {
+   "key": "bt_album",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "^[aA][lL][bB][uU][mM]:[ \\t]*(.*?)\\s*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1"
+  },
+  {
+   "key": "bt_track",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "^[tT][rR][aA][cC][kK]:[ \\t]*(.*?)\\s*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1"
+  },
+  {
+   "key": "bt_format",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "^[bB][lL][uU][eE][tT][oO][oO][tT][hH] [fF][oO][rR][mM][aA][tT]:[ \\t]*(\\S+)",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": false
+   },
+   "first": "#1"
+  }
+ ],
+ "asks": [
+  {
+   "cmd": "get bt vol",
+   "keys": [
+    "bt_volume"
+   ],
+   "qs": [
+    {
+     "q": 1,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "get bt mute",
+   "keys": [
+    "bt_mute"
+   ],
+   "qs": [
+    {
+     "q": 2,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "get bt discoverable/pairing",
+   "keys": [
+    "bt_pairing"
+   ],
+   "qs": [
+    {
+     "q": 3,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "get bt audio bridging",
+   "keys": [
+    "bt_bridging"
+   ],
+   "qs": [
+    {
+     "q": 4,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "get bt name",
+   "keys": [
+    "bt_name"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "get output stereo",
+   "keys": [
+    "out_stereo"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "get bt window time",
+   "keys": [
+    "bt_window"
+   ],
+   "qs": [
+    {
+     "q": 7,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "get bt window switch",
+   "keys": [
+    "bt_window_on"
+   ],
+   "qs": [
+    {
+     "q": 8,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "get fw version",
+   "keys": [
+    "firmware"
+   ],
+   "qs": [
+    {
+     "q": 9,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "get artist",
+   "keys": [
+    "bt_artist"
+   ],
+   "qs": [
+    {
+     "q": 10,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "get album",
+   "keys": [
+    "bt_album"
+   ],
+   "qs": [
+    {
+     "q": 11,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "get track",
+   "keys": [
+    "bt_track"
+   ],
+   "qs": [
+    {
+     "q": 12,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "get bt format",
+   "keys": [
+    "bt_format"
+   ],
+   "qs": [
+    {
+     "q": 13,
+     "n": 0
+    }
+   ]
+  }
+ ],
+ "events": [],
+ "zones": [
+  {
+   "name": "zone",
+   "source": "source"
+  }
+ ]
+}

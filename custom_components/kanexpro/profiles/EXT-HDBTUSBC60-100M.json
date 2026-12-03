@@ -1,0 +1,660 @@
+{
+ "model": "EXT-HDBTUSBC60-100M",
+ "version": "1.0.5",
+ "wire": {
+  "end": "\r\n",
+  "port": 8001,
+  "quiet": 0.6,
+  "timeout": 1.5,
+  "via": "RS-232 only: through a KanexPro control expander's serial port wired to it: the expander's IP address and that port's TCP port."
+ },
+ "refuse": {
+  "re": "(\\b[eE][rR][rR][oO][rR]\\b|\\b[eE][rR][rR]\\b|[uU][nN][kK][nN][oO][wW][nN]|[iI][nN][vV][aA][lL][iI][dD]|[iI][lL][lL][eE][gG][aA][lL]|\\b[fF][aA][iI][lL]([eE][dD]|[uU][rR][eE])?\\b|[nN][oO][tT] [sS][uU][pP][pP][oO][rR][tT]|[uU][nN][sS][uU][pP][pP][oO][rR][tT][eE][dD]|[wW][rR][oO][nN][gG]|[oO][uU][tT] [oO][fF] [rR][aA][nN][gG][eE]|[cC][oO][mM][mM][aA][nN][dD] [nN][oO][tT] [fF][oO][uU][nN][dD])",
+  "names": [
+   null,
+   null
+  ],
+  "m": false,
+  "a0": false,
+  "a1": false
+ },
+ "inputs": [
+  "USB-C",
+  "HDMI"
+ ],
+ "outputs": [
+  "RX HDMI out"
+ ],
+ "ops": {
+  "input": {
+   "Cmd": "s tx input {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 1,
+     "Words": [
+      "USBC",
+      "HDMI"
+     ]
+    }
+   ]
+  },
+  "auto_switch": {
+   "Cmd": "s tx autoswitch {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "ON",
+     "Off": "OFF",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "auto_switch_mode": {
+   "Cmd": "s tx autoswitch mode {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 1
+    }
+   ]
+  },
+  "rx_downscale": {
+   "Cmd": "s rx downscale {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 2,
+     "Words": [
+      "AUTO",
+      "OFF",
+      "ON"
+     ]
+    }
+   ]
+  },
+  "rx_hdcp": {
+   "Cmd": "s rx hdcp {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 2,
+     "Words": [
+      "AUTO",
+      "H22",
+      "H14"
+     ]
+    }
+   ]
+  },
+  "tx_audio_mute": {
+   "Cmd": "s tx audio mute {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "ON",
+     "Off": "OFF",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "rx_audio_mute": {
+   "Cmd": "s rx audio mute {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "ON",
+     "Off": "OFF",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "front_lock": {
+   "Cmd": "s front button {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "1",
+     "Off": "0",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  }
+ },
+ "ctls": [
+  {
+   "name": "input",
+   "label": "Show",
+   "kind": "combo",
+   "op": "input",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "USB-C",
+    "HDMI"
+   ],
+   "lo": 0,
+   "key": "source",
+   "group": "Show"
+  },
+  {
+   "name": "auto_switch",
+   "label": "Switch to a new source by itself",
+   "kind": "toggle",
+   "op": "auto_switch",
+   "fixed": {},
+   "value": "on",
+   "key": "auto_switch",
+   "group": "Show"
+  },
+  {
+   "name": "auto_switch_mode",
+   "label": "Auto switch when",
+   "kind": "combo",
+   "op": "auto_switch_mode",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "A cable is plugged in",
+    "A picture arrives"
+   ],
+   "lo": 0,
+   "key": "auto_switch_mode",
+   "group": "Show"
+  },
+  {
+   "name": "rx_downscale",
+   "label": "RX HDMI out: scale down",
+   "kind": "combo",
+   "op": "rx_downscale",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Auto",
+    "Never",
+    "Always 1080p"
+   ],
+   "lo": 0,
+   "key": "rx_downscale",
+   "group": "Picture"
+  },
+  {
+   "name": "rx_hdcp",
+   "label": "RX output HDCP",
+   "kind": "combo",
+   "op": "rx_hdcp",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Follow the screen",
+    "HDCP 2.2",
+    "HDCP 1.4"
+   ],
+   "lo": 0,
+   "key": "rx_hdcp",
+   "group": "Picture"
+  },
+  {
+   "name": "tx_audio_mute",
+   "label": "Mute the TX audio out",
+   "kind": "toggle",
+   "op": "tx_audio_mute",
+   "fixed": {},
+   "value": "on",
+   "key": "tx_audio_mute",
+   "group": "Sound"
+  },
+  {
+   "name": "rx_audio_mute",
+   "label": "Mute the RX audio out",
+   "kind": "toggle",
+   "op": "rx_audio_mute",
+   "fixed": {},
+   "value": "on",
+   "key": "rx_audio_mute",
+   "group": "Sound"
+  },
+  {
+   "name": "front_lock",
+   "label": "Lock the front buttons",
+   "kind": "toggle",
+   "op": "front_lock",
+   "fixed": {},
+   "value": "on",
+   "key": "front_lock",
+   "group": "Settings"
+  },
+  {
+   "name": "hdbt_link",
+   "label": "HDBaseT link",
+   "kind": "led",
+   "key": "hdbt_link",
+   "group": "Readings"
+  },
+  {
+   "name": "version",
+   "label": "Firmware (TX)",
+   "kind": "text",
+   "key": "version",
+   "group": "Readings"
+  },
+  {
+   "name": "rx_version",
+   "label": "Firmware (RX)",
+   "kind": "text",
+   "key": "rx_version",
+   "group": "Readings"
+  },
+  {
+   "name": "edid",
+   "label": "USB-C input EDID",
+   "kind": "text",
+   "key": "edid",
+   "group": "Readings"
+  },
+  {
+   "name": "edid_hdmi",
+   "label": "HDMI input EDID",
+   "kind": "text",
+   "key": "edid_hdmi",
+   "group": "Readings"
+  }
+ ],
+ "qs": [
+  {
+   "key": "source",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "^([uU][sS][bB][cC]|[hH][dD][mM][iI]|[aA][vV][mM][uU][tT][eE]|[oO][fF][fF])\\s*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "choices": [
+    "USBC",
+    "HDMI",
+    "AVMUTE",
+    "OFF"
+   ]
+  },
+  {
+   "key": "auto_switch",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "^([oO][nN]|[oO][fF][fF])\\s*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "auto_switch_mode",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "^(5[vV]|[tT][mM][dD][sS])\\s*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "choices": [
+    "5V",
+    "TMDS"
+   ]
+  },
+  {
+   "key": "front_lock",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "^([lL][oO][cC][kK][eE][dD]|[uU][nN][lL][oO][cC][kK][eE][dD])\\s*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "on": "^[lL][oO][cC][kK][eE][dD]"
+  },
+  {
+   "key": "hdbt_link",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "^[hH][dD][bB][tT] [lL][iI][nN][kK]:\\s*([oO][nN]|[oO][fF][fF])",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "version",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "^[tT][xX]\\s+([\\d.]+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": true,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "rx_version",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "[rR][xX]\\s+([\\d.]+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "rx_downscale",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "^([aA][uU][tT][oO]|[oO][fF][fF]|[oO][nN])\\s*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "choices": [
+    "AUTO",
+    "OFF",
+    "ON"
+   ]
+  },
+  {
+   "key": "rx_hdcp",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "^([aA][uU][tT][oO]|[hH]22|[hH]14|[rR][sS][vV])\\s*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "choices": [
+    "AUTO",
+    "H22",
+    "H14",
+    "RSV"
+   ]
+  },
+  {
+   "key": "edid",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "^(\\d\\d-.+?)\\s*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1"
+  },
+  {
+   "key": "edid_hdmi",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "^(\\d\\d-.+?)\\s*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1"
+  },
+  {
+   "key": "tx_audio_mute",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "^([oO][nN]|[oO][fF][fF])\\s*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "rx_audio_mute",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "^([oO][nN]|[oO][fF][fF])\\s*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  }
+ ],
+ "asks": [
+  {
+   "cmd": "r tx input",
+   "keys": [
+    "source"
+   ],
+   "qs": [
+    {
+     "q": 1,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r tx autoswitch",
+   "keys": [
+    "auto_switch"
+   ],
+   "qs": [
+    {
+     "q": 2,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r tx autoswitch mode",
+   "keys": [
+    "auto_switch_mode"
+   ],
+   "qs": [
+    {
+     "q": 3,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r front button",
+   "keys": [
+    "front_lock"
+   ],
+   "qs": [
+    {
+     "q": 4,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r status",
+   "keys": [
+    "hdbt_link"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r fw version",
+   "keys": [
+    "version",
+    "rx_version"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 0
+    },
+    {
+     "q": 7,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r rx downscale",
+   "keys": [
+    "rx_downscale"
+   ],
+   "qs": [
+    {
+     "q": 8,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r rx hdcp",
+   "keys": [
+    "rx_hdcp"
+   ],
+   "qs": [
+    {
+     "q": 9,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r edid usbc",
+   "keys": [
+    "edid"
+   ],
+   "qs": [
+    {
+     "q": 10,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r edid hdmi",
+   "keys": [
+    "edid_hdmi"
+   ],
+   "qs": [
+    {
+     "q": 11,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r tx audio mute",
+   "keys": [
+    "tx_audio_mute"
+   ],
+   "qs": [
+    {
+     "q": 12,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r rx audio mute",
+   "keys": [
+    "rx_audio_mute"
+   ],
+   "qs": [
+    {
+     "q": 13,
+     "n": 0
+    }
+   ]
+  }
+ ],
+ "events": [],
+ "zones": [
+  {
+   "name": "zone",
+   "source": "input"
+  }
+ ]
+}

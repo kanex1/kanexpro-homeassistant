@@ -1,0 +1,230 @@
+{
+ "model": "AVO-IP265HDK-ENC",
+ "version": "1.0.5",
+ "wire": {
+  "end": "\r\n",
+  "port": 23,
+  "quiet": 0.6,
+  "timeout": 3,
+  "telnet": true,
+  "prompts": true,
+  "box": "Encoder Number",
+  "via": "Through the AVO-IPCTL-265HD: its IP address, Telnet 23."
+ },
+ "refuse": {
+  "re": "\\[(ERROR|FAILED)\\]",
+  "names": [
+   null
+  ],
+  "m": false,
+  "a0": false,
+  "a1": false
+ },
+ "inputs": [],
+ "outputs": [
+  "Decoder 1",
+  "Decoder 2",
+  "Decoder 3",
+  "Decoder 4",
+  "Decoder 5",
+  "Decoder 6",
+  "Decoder 7",
+  "Decoder 8",
+  "Decoder 9",
+  "Decoder 10",
+  "Decoder 11",
+  "Decoder 12",
+  "Decoder 13",
+  "Decoder 14",
+  "Decoder 15",
+  "Decoder 16",
+  "Decoder 17",
+  "Decoder 18",
+  "Decoder 19",
+  "Decoder 20",
+  "Decoder 21",
+  "Decoder 22",
+  "Decoder 23",
+  "Decoder 24",
+  "Decoder 25",
+  "Decoder 26",
+  "Decoder 27",
+  "Decoder 28",
+  "Decoder 29",
+  "Decoder 30",
+  "Decoder 31",
+  "Decoder 32",
+  "Decoder 33",
+  "Decoder 34",
+  "Decoder 35",
+  "Decoder 36",
+  "Decoder 37",
+  "Decoder 38",
+  "Decoder 39",
+  "Decoder 40",
+  "Decoder 41",
+  "Decoder 42",
+  "Decoder 43",
+  "Decoder 44",
+  "Decoder 45",
+  "Decoder 46",
+  "Decoder 47",
+  "Decoder 48",
+  "Decoder 49",
+  "Decoder 50",
+  "Decoder 51",
+  "Decoder 52",
+  "Decoder 53",
+  "Decoder 54",
+  "Decoder 55",
+  "Decoder 56",
+  "Decoder 57",
+  "Decoder 58",
+  "Decoder 59",
+  "Decoder 60",
+  "Decoder 61",
+  "Decoder 62",
+  "Decoder 63",
+  "Decoder 64"
+ ],
+ "ops": {
+  "show": {
+   "Cmd": "SET DEC {out} SWITCH {box} ALL",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 64
+    }
+   ]
+  }
+ },
+ "ctls": [
+  {
+   "name": "show",
+   "label": "Encoder Show on decoder",
+   "kind": "combo",
+   "op": "show",
+   "fixed": {},
+   "value": "out",
+   "choices": [
+    "Decoder 1",
+    "Decoder 2",
+    "Decoder 3",
+    "Decoder 4",
+    "Decoder 5",
+    "Decoder 6",
+    "Decoder 7",
+    "Decoder 8",
+    "Decoder 9",
+    "Decoder 10",
+    "Decoder 11",
+    "Decoder 12",
+    "Decoder 13",
+    "Decoder 14",
+    "Decoder 15",
+    "Decoder 16",
+    "Decoder 17",
+    "Decoder 18",
+    "Decoder 19",
+    "Decoder 20",
+    "Decoder 21",
+    "Decoder 22",
+    "Decoder 23",
+    "Decoder 24",
+    "Decoder 25",
+    "Decoder 26",
+    "Decoder 27",
+    "Decoder 28",
+    "Decoder 29",
+    "Decoder 30",
+    "Decoder 31",
+    "Decoder 32",
+    "Decoder 33",
+    "Decoder 34",
+    "Decoder 35",
+    "Decoder 36",
+    "Decoder 37",
+    "Decoder 38",
+    "Decoder 39",
+    "Decoder 40",
+    "Decoder 41",
+    "Decoder 42",
+    "Decoder 43",
+    "Decoder 44",
+    "Decoder 45",
+    "Decoder 46",
+    "Decoder 47",
+    "Decoder 48",
+    "Decoder 49",
+    "Decoder 50",
+    "Decoder 51",
+    "Decoder 52",
+    "Decoder 53",
+    "Decoder 54",
+    "Decoder 55",
+    "Decoder 56",
+    "Decoder 57",
+    "Decoder 58",
+    "Decoder 59",
+    "Decoder 60",
+    "Decoder 61",
+    "Decoder 62",
+    "Decoder 63",
+    "Decoder 64"
+   ],
+   "lo": 1,
+   "group": "Encoder"
+  },
+  {
+   "name": "online",
+   "label": "Online",
+   "kind": "led",
+   "key": "online",
+   "group": "Readings"
+  },
+  {
+   "name": "signal",
+   "label": "Picture in",
+   "kind": "led",
+   "key": "signal",
+   "group": "Readings"
+  }
+ ],
+ "qs": [
+  {
+   "key": "online",
+   "kind": "ctl",
+   "as": "bool",
+   "ctl": "enc.online",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "signal",
+   "kind": "ctl",
+   "as": "bool",
+   "ctl": "enc.signal",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  }
+ ],
+ "asks": [
+  {
+   "cmd": "GET STATUS",
+   "keys": [
+    "online",
+    "signal"
+   ],
+   "qs": [
+    {
+     "q": 1
+    },
+    {
+     "q": 2
+    }
+   ]
+  }
+ ],
+ "events": [],
+ "zones": []
+}

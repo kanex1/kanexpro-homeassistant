@@ -1,0 +1,838 @@
+{
+ "model": "SP-HDMI2X8-8K",
+ "version": "1.0.5",
+ "wire": {
+  "end": "\r\n",
+  "port": 8001,
+  "quiet": 0.6,
+  "timeout": 1.5,
+  "via": "RS-232 only: through a KanexPro control expander's serial port wired to it: the expander's IP address and that port's TCP port."
+ },
+ "refuse": {
+  "re": "^\\s*(E0\\d|\\[ERROR\\].*)\\s*$",
+  "names": [
+   null
+  ],
+  "m": true,
+  "a0": true,
+  "a1": true
+ },
+ "inputs": [
+  "HDMI 1",
+  "HDMI 2"
+ ],
+ "outputs": [
+  "HDMI out 1",
+  "HDMI out 2",
+  "HDMI out 3",
+  "HDMI out 4",
+  "HDMI out 5",
+  "HDMI out 6",
+  "HDMI out 7",
+  "HDMI out 8"
+ ],
+ "ops": {
+  "input": {
+   "Cmd": "set input {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 2
+    }
+   ]
+  },
+  "auto_switch": {
+   "Cmd": "set autoswitch {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "on",
+     "Off": "off",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "downscale": {
+   "Cmd": "set output {out} downscale {x}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 8
+    },
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 2
+    }
+   ]
+  },
+  "display": {
+   "Cmd": "set output {out} display {x}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 8
+    },
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 3
+    }
+   ]
+  },
+  "hdcp": {
+   "Cmd": "set output {out} HDCP {x}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 8
+    },
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 4
+    }
+   ]
+  },
+  "analog_gain": {
+   "Cmd": "set analog gain {x}dB",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": -79,
+     "Hi": 0
+    }
+   ]
+  },
+  "analog_mute": {
+   "Cmd": "set analog mute {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "on",
+     "Off": "off",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "front_keys": {
+   "Cmd": "set key {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "on",
+     "Off": "off",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "ir": {
+   "Cmd": "set IR {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "on",
+     "Off": "off",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  }
+ },
+ "ctls": [
+  {
+   "name": "input",
+   "label": "Show",
+   "kind": "combo",
+   "op": "input",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "HDMI 1",
+    "HDMI 2"
+   ],
+   "lo": 1,
+   "key": "source",
+   "group": "Show"
+  },
+  {
+   "name": "auto_switch",
+   "label": "Switch to a new source by itself",
+   "kind": "toggle",
+   "op": "auto_switch",
+   "fixed": {},
+   "value": "on",
+   "group": "Show"
+  },
+  {
+   "name": "downscale_out1",
+   "label": "HDMI out 1 Scale down",
+   "kind": "combo",
+   "op": "downscale",
+   "fixed": {
+    "out": 1
+   },
+   "value": "x",
+   "choices": [
+    "Auto",
+    "Never",
+    "Always 1080p"
+   ],
+   "lo": 0,
+   "idx": 1,
+   "group": "Picture"
+  },
+  {
+   "name": "downscale_out2",
+   "label": "HDMI out 2 Scale down",
+   "kind": "combo",
+   "op": "downscale",
+   "fixed": {
+    "out": 2
+   },
+   "value": "x",
+   "choices": [
+    "Auto",
+    "Never",
+    "Always 1080p"
+   ],
+   "lo": 0,
+   "idx": 2,
+   "group": "Picture"
+  },
+  {
+   "name": "downscale_out3",
+   "label": "HDMI out 3 Scale down",
+   "kind": "combo",
+   "op": "downscale",
+   "fixed": {
+    "out": 3
+   },
+   "value": "x",
+   "choices": [
+    "Auto",
+    "Never",
+    "Always 1080p"
+   ],
+   "lo": 0,
+   "idx": 3,
+   "group": "Picture"
+  },
+  {
+   "name": "downscale_out4",
+   "label": "HDMI out 4 Scale down",
+   "kind": "combo",
+   "op": "downscale",
+   "fixed": {
+    "out": 4
+   },
+   "value": "x",
+   "choices": [
+    "Auto",
+    "Never",
+    "Always 1080p"
+   ],
+   "lo": 0,
+   "idx": 4,
+   "group": "Picture"
+  },
+  {
+   "name": "downscale_out5",
+   "label": "HDMI out 5 Scale down",
+   "kind": "combo",
+   "op": "downscale",
+   "fixed": {
+    "out": 5
+   },
+   "value": "x",
+   "choices": [
+    "Auto",
+    "Never",
+    "Always 1080p"
+   ],
+   "lo": 0,
+   "idx": 5,
+   "group": "Picture"
+  },
+  {
+   "name": "downscale_out6",
+   "label": "HDMI out 6 Scale down",
+   "kind": "combo",
+   "op": "downscale",
+   "fixed": {
+    "out": 6
+   },
+   "value": "x",
+   "choices": [
+    "Auto",
+    "Never",
+    "Always 1080p"
+   ],
+   "lo": 0,
+   "idx": 6,
+   "group": "Picture"
+  },
+  {
+   "name": "downscale_out7",
+   "label": "HDMI out 7 Scale down",
+   "kind": "combo",
+   "op": "downscale",
+   "fixed": {
+    "out": 7
+   },
+   "value": "x",
+   "choices": [
+    "Auto",
+    "Never",
+    "Always 1080p"
+   ],
+   "lo": 0,
+   "idx": 7,
+   "group": "Picture"
+  },
+  {
+   "name": "downscale_out8",
+   "label": "HDMI out 8 Scale down",
+   "kind": "combo",
+   "op": "downscale",
+   "fixed": {
+    "out": 8
+   },
+   "value": "x",
+   "choices": [
+    "Auto",
+    "Never",
+    "Always 1080p"
+   ],
+   "lo": 0,
+   "idx": 8,
+   "group": "Picture"
+  },
+  {
+   "name": "display_out1",
+   "label": "HDMI out 1 Output shows",
+   "kind": "combo",
+   "op": "display",
+   "fixed": {
+    "out": 1
+   },
+   "value": "x",
+   "choices": [
+    "Off",
+    "The source",
+    "AV mute",
+    "Test pattern"
+   ],
+   "lo": 0,
+   "idx": 1,
+   "group": "Picture"
+  },
+  {
+   "name": "display_out2",
+   "label": "HDMI out 2 Output shows",
+   "kind": "combo",
+   "op": "display",
+   "fixed": {
+    "out": 2
+   },
+   "value": "x",
+   "choices": [
+    "Off",
+    "The source",
+    "AV mute",
+    "Test pattern"
+   ],
+   "lo": 0,
+   "idx": 2,
+   "group": "Picture"
+  },
+  {
+   "name": "display_out3",
+   "label": "HDMI out 3 Output shows",
+   "kind": "combo",
+   "op": "display",
+   "fixed": {
+    "out": 3
+   },
+   "value": "x",
+   "choices": [
+    "Off",
+    "The source",
+    "AV mute",
+    "Test pattern"
+   ],
+   "lo": 0,
+   "idx": 3,
+   "group": "Picture"
+  },
+  {
+   "name": "display_out4",
+   "label": "HDMI out 4 Output shows",
+   "kind": "combo",
+   "op": "display",
+   "fixed": {
+    "out": 4
+   },
+   "value": "x",
+   "choices": [
+    "Off",
+    "The source",
+    "AV mute",
+    "Test pattern"
+   ],
+   "lo": 0,
+   "idx": 4,
+   "group": "Picture"
+  },
+  {
+   "name": "display_out5",
+   "label": "HDMI out 5 Output shows",
+   "kind": "combo",
+   "op": "display",
+   "fixed": {
+    "out": 5
+   },
+   "value": "x",
+   "choices": [
+    "Off",
+    "The source",
+    "AV mute",
+    "Test pattern"
+   ],
+   "lo": 0,
+   "idx": 5,
+   "group": "Picture"
+  },
+  {
+   "name": "display_out6",
+   "label": "HDMI out 6 Output shows",
+   "kind": "combo",
+   "op": "display",
+   "fixed": {
+    "out": 6
+   },
+   "value": "x",
+   "choices": [
+    "Off",
+    "The source",
+    "AV mute",
+    "Test pattern"
+   ],
+   "lo": 0,
+   "idx": 6,
+   "group": "Picture"
+  },
+  {
+   "name": "display_out7",
+   "label": "HDMI out 7 Output shows",
+   "kind": "combo",
+   "op": "display",
+   "fixed": {
+    "out": 7
+   },
+   "value": "x",
+   "choices": [
+    "Off",
+    "The source",
+    "AV mute",
+    "Test pattern"
+   ],
+   "lo": 0,
+   "idx": 7,
+   "group": "Picture"
+  },
+  {
+   "name": "display_out8",
+   "label": "HDMI out 8 Output shows",
+   "kind": "combo",
+   "op": "display",
+   "fixed": {
+    "out": 8
+   },
+   "value": "x",
+   "choices": [
+    "Off",
+    "The source",
+    "AV mute",
+    "Test pattern"
+   ],
+   "lo": 0,
+   "idx": 8,
+   "group": "Picture"
+  },
+  {
+   "name": "hdcp_out1",
+   "label": "HDMI out 1 HDCP",
+   "kind": "combo",
+   "op": "hdcp",
+   "fixed": {
+    "out": 1
+   },
+   "value": "x",
+   "choices": [
+    "Follow the screen",
+    "Follow the source",
+    "HDCP 1.4",
+    "HDCP 2.2"
+   ],
+   "lo": 1,
+   "idx": 1,
+   "group": "Picture"
+  },
+  {
+   "name": "hdcp_out2",
+   "label": "HDMI out 2 HDCP",
+   "kind": "combo",
+   "op": "hdcp",
+   "fixed": {
+    "out": 2
+   },
+   "value": "x",
+   "choices": [
+    "Follow the screen",
+    "Follow the source",
+    "HDCP 1.4",
+    "HDCP 2.2"
+   ],
+   "lo": 1,
+   "idx": 2,
+   "group": "Picture"
+  },
+  {
+   "name": "hdcp_out3",
+   "label": "HDMI out 3 HDCP",
+   "kind": "combo",
+   "op": "hdcp",
+   "fixed": {
+    "out": 3
+   },
+   "value": "x",
+   "choices": [
+    "Follow the screen",
+    "Follow the source",
+    "HDCP 1.4",
+    "HDCP 2.2"
+   ],
+   "lo": 1,
+   "idx": 3,
+   "group": "Picture"
+  },
+  {
+   "name": "hdcp_out4",
+   "label": "HDMI out 4 HDCP",
+   "kind": "combo",
+   "op": "hdcp",
+   "fixed": {
+    "out": 4
+   },
+   "value": "x",
+   "choices": [
+    "Follow the screen",
+    "Follow the source",
+    "HDCP 1.4",
+    "HDCP 2.2"
+   ],
+   "lo": 1,
+   "idx": 4,
+   "group": "Picture"
+  },
+  {
+   "name": "hdcp_out5",
+   "label": "HDMI out 5 HDCP",
+   "kind": "combo",
+   "op": "hdcp",
+   "fixed": {
+    "out": 5
+   },
+   "value": "x",
+   "choices": [
+    "Follow the screen",
+    "Follow the source",
+    "HDCP 1.4",
+    "HDCP 2.2"
+   ],
+   "lo": 1,
+   "idx": 5,
+   "group": "Picture"
+  },
+  {
+   "name": "hdcp_out6",
+   "label": "HDMI out 6 HDCP",
+   "kind": "combo",
+   "op": "hdcp",
+   "fixed": {
+    "out": 6
+   },
+   "value": "x",
+   "choices": [
+    "Follow the screen",
+    "Follow the source",
+    "HDCP 1.4",
+    "HDCP 2.2"
+   ],
+   "lo": 1,
+   "idx": 6,
+   "group": "Picture"
+  },
+  {
+   "name": "hdcp_out7",
+   "label": "HDMI out 7 HDCP",
+   "kind": "combo",
+   "op": "hdcp",
+   "fixed": {
+    "out": 7
+   },
+   "value": "x",
+   "choices": [
+    "Follow the screen",
+    "Follow the source",
+    "HDCP 1.4",
+    "HDCP 2.2"
+   ],
+   "lo": 1,
+   "idx": 7,
+   "group": "Picture"
+  },
+  {
+   "name": "hdcp_out8",
+   "label": "HDMI out 8 HDCP",
+   "kind": "combo",
+   "op": "hdcp",
+   "fixed": {
+    "out": 8
+   },
+   "value": "x",
+   "choices": [
+    "Follow the screen",
+    "Follow the source",
+    "HDCP 1.4",
+    "HDCP 2.2"
+   ],
+   "lo": 1,
+   "idx": 8,
+   "group": "Picture"
+  },
+  {
+   "name": "analog_gain",
+   "label": "Analog out level (dB)",
+   "kind": "knob",
+   "op": "analog_gain",
+   "fixed": {},
+   "value": "x",
+   "min": -79,
+   "max": 0,
+   "group": "Sound"
+  },
+  {
+   "name": "analog_mute",
+   "label": "Mute the analog out",
+   "kind": "toggle",
+   "op": "analog_mute",
+   "fixed": {},
+   "value": "on",
+   "group": "Sound"
+  },
+  {
+   "name": "front_keys",
+   "label": "Front buttons work",
+   "kind": "toggle",
+   "op": "front_keys",
+   "fixed": {},
+   "value": "on",
+   "group": "Settings"
+  },
+  {
+   "name": "ir",
+   "label": "IR remote works",
+   "kind": "toggle",
+   "op": "ir",
+   "fixed": {},
+   "value": "on",
+   "group": "Settings"
+  },
+  {
+   "name": "power",
+   "label": "Power",
+   "kind": "led",
+   "key": "power",
+   "group": "Readings"
+  },
+  {
+   "name": "edid_in1",
+   "label": "HDMI 1 EDID",
+   "kind": "text",
+   "key": "edid",
+   "idx": 1
+  },
+  {
+   "name": "edid_in2",
+   "label": "HDMI 2 EDID",
+   "kind": "text",
+   "key": "edid",
+   "idx": 2
+  },
+  {
+   "name": "version",
+   "label": "Firmware",
+   "kind": "text",
+   "key": "version",
+   "group": "Readings"
+  }
+ ],
+ "qs": [
+  {
+   "key": "source",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "[iI][nN][pP][uU][tT]\\s*(?:[hH][dD][mM][iI]\\s*)?([12])\\s*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": false,
+    "a1": true
+   },
+   "first": "#1",
+   "choices": [
+    "HDMI 1",
+    "HDMI 2"
+   ],
+   "base": 1
+  },
+  {
+   "key": "power",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "[pP][oO][wW][eE][rR]\\s+([oO][nN]|[oO][fF][fF])",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "edid",
+   "kind": "each",
+   "as": "str",
+   "re": {
+    "re": "[eE][dD][iI][dD]\\s+(.+?)\\s*$",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": true
+   },
+   "first": "#1"
+  },
+  {
+   "key": "version",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "[mM][cC][uU] [vV][eE][rR][sS][iI][oO][nN]:\\s*[vV]?([\\d.]+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  }
+ ],
+ "asks": [
+  {
+   "cmd": "get input",
+   "keys": [
+    "source"
+   ],
+   "qs": [
+    {
+     "q": 1,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "get power",
+   "keys": [
+    "power"
+   ],
+   "qs": [
+    {
+     "q": 2,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "get edid 1",
+   "keys": [
+    "edid"
+   ],
+   "qs": [
+    {
+     "q": 3,
+     "n": 1
+    }
+   ]
+  },
+  {
+   "cmd": "get edid 2",
+   "keys": [
+    "edid"
+   ],
+   "qs": [
+    {
+     "q": 3,
+     "n": 2
+    }
+   ]
+  },
+  {
+   "cmd": "get fw version",
+   "keys": [
+    "version"
+   ],
+   "qs": [
+    {
+     "q": 4,
+     "n": 0
+    }
+   ]
+  }
+ ],
+ "events": [],
+ "zones": [
+  {
+   "name": "zone",
+   "source": "input"
+  }
+ ]
+}

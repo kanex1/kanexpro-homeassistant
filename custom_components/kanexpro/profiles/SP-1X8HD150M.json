@@ -1,0 +1,786 @@
+{
+ "model": "SP-1X8HD150M",
+ "version": "1.0.5",
+ "wire": {
+  "end": "!",
+  "port": 8001,
+  "quiet": 0.3,
+  "timeout": 1.5,
+  "via": "RS-232 only: through a KanexPro control expander's serial port wired to it: the expander's IP address and that port's TCP port."
+ },
+ "refuse": {
+  "re": "(\\b[eE][rR][rR][oO][rR]\\b|\\b[eE][rR][rR]\\b|[uU][nN][kK][nN][oO][wW][nN]|[iI][nN][vV][aA][lL][iI][dD]|[iI][lL][lL][eE][gG][aA][lL]|\\b[fF][aA][iI][lL]([eE][dD]|[uU][rR][eE])?\\b|[nN][oO][tT] [sS][uU][pP][pP][oO][rR][tT]|[uU][nN][sS][uU][pP][pP][oO][rR][tT][eE][dD]|[wW][rR][oO][nN][gG]|[oO][uU][tT] [oO][fF] [rR][aA][nN][gG][eE]|[cC][oO][mM][mM][aA][nN][dD] [nN][oO][tT] [fF][oO][uU][nN][dD])",
+  "names": [
+   null,
+   null
+  ],
+  "m": false,
+  "a0": false,
+  "a1": false
+ },
+ "inputs": [
+  "HDMI in"
+ ],
+ "outputs": [
+  "HDBaseT out 1",
+  "HDBaseT out 2",
+  "HDBaseT out 3",
+  "HDBaseT out 4",
+  "HDBaseT out 5",
+  "HDBaseT out 6",
+  "HDBaseT out 7",
+  "HDBaseT out 8"
+ ],
+ "ops": {
+  "stream": {
+   "Cmd": "s hdbt {out} stream {on}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 8
+    },
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "1",
+     "Off": "0",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "loop_stream": {
+   "Cmd": "s hdmi stream {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "1",
+     "Off": "0",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "downscale": {
+   "Cmd": "s hdbt {out} downscale mode {on}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 8
+    },
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "1",
+     "Off": "0",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "loop_downscale": {
+   "Cmd": "s loopout downscale mode {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "1",
+     "Off": "0",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "rs232_to": {
+   "Cmd": "s rs232 bypass hdbt {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 9
+    }
+   ]
+  },
+  "power": {
+   "Cmd": "s power {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "1",
+     "Off": "0",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  }
+ },
+ "ctls": [
+  {
+   "name": "stream_out1",
+   "label": "HDBaseT out 1 Send a picture",
+   "kind": "toggle",
+   "op": "stream",
+   "fixed": {
+    "out": 1
+   },
+   "value": "on",
+   "key": "stream",
+   "idx": 1,
+   "group": "Picture"
+  },
+  {
+   "name": "stream_out2",
+   "label": "HDBaseT out 2 Send a picture",
+   "kind": "toggle",
+   "op": "stream",
+   "fixed": {
+    "out": 2
+   },
+   "value": "on",
+   "key": "stream",
+   "idx": 2,
+   "group": "Picture"
+  },
+  {
+   "name": "stream_out3",
+   "label": "HDBaseT out 3 Send a picture",
+   "kind": "toggle",
+   "op": "stream",
+   "fixed": {
+    "out": 3
+   },
+   "value": "on",
+   "key": "stream",
+   "idx": 3,
+   "group": "Picture"
+  },
+  {
+   "name": "stream_out4",
+   "label": "HDBaseT out 4 Send a picture",
+   "kind": "toggle",
+   "op": "stream",
+   "fixed": {
+    "out": 4
+   },
+   "value": "on",
+   "key": "stream",
+   "idx": 4,
+   "group": "Picture"
+  },
+  {
+   "name": "stream_out5",
+   "label": "HDBaseT out 5 Send a picture",
+   "kind": "toggle",
+   "op": "stream",
+   "fixed": {
+    "out": 5
+   },
+   "value": "on",
+   "key": "stream",
+   "idx": 5,
+   "group": "Picture"
+  },
+  {
+   "name": "stream_out6",
+   "label": "HDBaseT out 6 Send a picture",
+   "kind": "toggle",
+   "op": "stream",
+   "fixed": {
+    "out": 6
+   },
+   "value": "on",
+   "key": "stream",
+   "idx": 6,
+   "group": "Picture"
+  },
+  {
+   "name": "stream_out7",
+   "label": "HDBaseT out 7 Send a picture",
+   "kind": "toggle",
+   "op": "stream",
+   "fixed": {
+    "out": 7
+   },
+   "value": "on",
+   "key": "stream",
+   "idx": 7,
+   "group": "Picture"
+  },
+  {
+   "name": "stream_out8",
+   "label": "HDBaseT out 8 Send a picture",
+   "kind": "toggle",
+   "op": "stream",
+   "fixed": {
+    "out": 8
+   },
+   "value": "on",
+   "key": "stream",
+   "idx": 8,
+   "group": "Picture"
+  },
+  {
+   "name": "loop_stream",
+   "label": "HDMI loop out picture",
+   "kind": "toggle",
+   "op": "loop_stream",
+   "fixed": {},
+   "value": "on",
+   "key": "loop_stream",
+   "group": "Picture"
+  },
+  {
+   "name": "downscale_out1",
+   "label": "HDBaseT out 1 Scale down",
+   "kind": "toggle",
+   "op": "downscale",
+   "fixed": {
+    "out": 1
+   },
+   "value": "on",
+   "key": "downscale",
+   "idx": 1,
+   "group": "Picture"
+  },
+  {
+   "name": "downscale_out2",
+   "label": "HDBaseT out 2 Scale down",
+   "kind": "toggle",
+   "op": "downscale",
+   "fixed": {
+    "out": 2
+   },
+   "value": "on",
+   "key": "downscale",
+   "idx": 2,
+   "group": "Picture"
+  },
+  {
+   "name": "downscale_out3",
+   "label": "HDBaseT out 3 Scale down",
+   "kind": "toggle",
+   "op": "downscale",
+   "fixed": {
+    "out": 3
+   },
+   "value": "on",
+   "key": "downscale",
+   "idx": 3,
+   "group": "Picture"
+  },
+  {
+   "name": "downscale_out4",
+   "label": "HDBaseT out 4 Scale down",
+   "kind": "toggle",
+   "op": "downscale",
+   "fixed": {
+    "out": 4
+   },
+   "value": "on",
+   "key": "downscale",
+   "idx": 4,
+   "group": "Picture"
+  },
+  {
+   "name": "downscale_out5",
+   "label": "HDBaseT out 5 Scale down",
+   "kind": "toggle",
+   "op": "downscale",
+   "fixed": {
+    "out": 5
+   },
+   "value": "on",
+   "key": "downscale",
+   "idx": 5,
+   "group": "Picture"
+  },
+  {
+   "name": "downscale_out6",
+   "label": "HDBaseT out 6 Scale down",
+   "kind": "toggle",
+   "op": "downscale",
+   "fixed": {
+    "out": 6
+   },
+   "value": "on",
+   "key": "downscale",
+   "idx": 6,
+   "group": "Picture"
+  },
+  {
+   "name": "downscale_out7",
+   "label": "HDBaseT out 7 Scale down",
+   "kind": "toggle",
+   "op": "downscale",
+   "fixed": {
+    "out": 7
+   },
+   "value": "on",
+   "key": "downscale",
+   "idx": 7,
+   "group": "Picture"
+  },
+  {
+   "name": "downscale_out8",
+   "label": "HDBaseT out 8 Scale down",
+   "kind": "toggle",
+   "op": "downscale",
+   "fixed": {
+    "out": 8
+   },
+   "value": "on",
+   "key": "downscale",
+   "idx": 8,
+   "group": "Picture"
+  },
+  {
+   "name": "loop_downscale",
+   "label": "Scale down the HDMI loop out",
+   "kind": "toggle",
+   "op": "loop_downscale",
+   "fixed": {},
+   "value": "on",
+   "key": "loop_downscale",
+   "group": "Picture"
+  },
+  {
+   "name": "rs232_to",
+   "label": "RS-232 port goes to",
+   "kind": "combo",
+   "op": "rs232_to",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Every receiver",
+    "Receiver 1",
+    "Receiver 2",
+    "Receiver 3",
+    "Receiver 4",
+    "Receiver 5",
+    "Receiver 6",
+    "Receiver 7",
+    "Receiver 8",
+    "No receiver"
+   ],
+   "lo": 0,
+   "group": "RS-232"
+  },
+  {
+   "name": "power_on",
+   "label": "Power On",
+   "kind": "trigger",
+   "op": "power",
+   "fixed": {
+    "on": true
+   },
+   "group": "Power"
+  },
+  {
+   "name": "power_standby",
+   "label": "Power Standby",
+   "kind": "trigger",
+   "op": "power",
+   "fixed": {
+    "on": false
+   },
+   "group": "Power"
+  },
+  {
+   "name": "power",
+   "label": "Power",
+   "kind": "led",
+   "key": "power",
+   "group": "Readings"
+  },
+  {
+   "name": "signal",
+   "label": "Source connected",
+   "kind": "led",
+   "key": "signal",
+   "group": "Readings"
+  },
+  {
+   "name": "version",
+   "label": "Firmware",
+   "kind": "text",
+   "key": "version",
+   "group": "Readings"
+  }
+ ],
+ "qs": [
+  {
+   "key": "power",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "[pP][oO][wW][eE][rR]\\s+([oO][nN]|[oO][fF][fF])",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "signal",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "[iI][nN][pP][uU][tT]\\s*:\\s*(\\w+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^[cC][oO][nN][nN][eE][cC][tT]"
+  },
+  {
+   "key": "stream",
+   "kind": "each",
+   "as": "bool",
+   "re": {
+    "re": "\\b([eE][nN][aA][bB][lL][eE]|[dD][iI][sS][aA][bB][lL][eE])",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^[eE][nN][aA][bB][lL][eE]"
+  },
+  {
+   "key": "loop_stream",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "\\b([eE][nN][aA][bB][lL][eE]|[dD][iI][sS][aA][bB][lL][eE])",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^[eE][nN][aA][bB][lL][eE]"
+  },
+  {
+   "key": "downscale",
+   "kind": "each",
+   "as": "bool",
+   "re": {
+    "re": "[dD][oO][wW][nN][sS][cC][aA][lL][eE]\\s+([oO][nN]|[oO][fF][fF])",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "loop_downscale",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "[dD][oO][wW][nN][sS][cC][aA][lL][eE]\\s+([oO][nN]|[oO][fF][fF])",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "version",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "[aA][pP][pP]\\s*:\\s*[vV]?([\\d.]+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  }
+ ],
+ "asks": [
+  {
+   "cmd": "r power",
+   "keys": [
+    "power"
+   ],
+   "qs": [
+    {
+     "q": 1,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r link in",
+   "keys": [
+    "signal"
+   ],
+   "qs": [
+    {
+     "q": 2,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r hdbt 1 stream",
+   "keys": [
+    "stream"
+   ],
+   "qs": [
+    {
+     "q": 3,
+     "n": 1
+    }
+   ]
+  },
+  {
+   "cmd": "r hdbt 2 stream",
+   "keys": [
+    "stream"
+   ],
+   "qs": [
+    {
+     "q": 3,
+     "n": 2
+    }
+   ]
+  },
+  {
+   "cmd": "r hdbt 3 stream",
+   "keys": [
+    "stream"
+   ],
+   "qs": [
+    {
+     "q": 3,
+     "n": 3
+    }
+   ]
+  },
+  {
+   "cmd": "r hdbt 4 stream",
+   "keys": [
+    "stream"
+   ],
+   "qs": [
+    {
+     "q": 3,
+     "n": 4
+    }
+   ]
+  },
+  {
+   "cmd": "r hdbt 5 stream",
+   "keys": [
+    "stream"
+   ],
+   "qs": [
+    {
+     "q": 3,
+     "n": 5
+    }
+   ]
+  },
+  {
+   "cmd": "r hdbt 6 stream",
+   "keys": [
+    "stream"
+   ],
+   "qs": [
+    {
+     "q": 3,
+     "n": 6
+    }
+   ]
+  },
+  {
+   "cmd": "r hdbt 7 stream",
+   "keys": [
+    "stream"
+   ],
+   "qs": [
+    {
+     "q": 3,
+     "n": 7
+    }
+   ]
+  },
+  {
+   "cmd": "r hdbt 8 stream",
+   "keys": [
+    "stream"
+   ],
+   "qs": [
+    {
+     "q": 3,
+     "n": 8
+    }
+   ]
+  },
+  {
+   "cmd": "r hdmi stream",
+   "keys": [
+    "loop_stream"
+   ],
+   "qs": [
+    {
+     "q": 4,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r hdbt 1 downscale mode",
+   "keys": [
+    "downscale"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 1
+    }
+   ]
+  },
+  {
+   "cmd": "r hdbt 2 downscale mode",
+   "keys": [
+    "downscale"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 2
+    }
+   ]
+  },
+  {
+   "cmd": "r hdbt 3 downscale mode",
+   "keys": [
+    "downscale"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 3
+    }
+   ]
+  },
+  {
+   "cmd": "r hdbt 4 downscale mode",
+   "keys": [
+    "downscale"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 4
+    }
+   ]
+  },
+  {
+   "cmd": "r hdbt 5 downscale mode",
+   "keys": [
+    "downscale"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 5
+    }
+   ]
+  },
+  {
+   "cmd": "r hdbt 6 downscale mode",
+   "keys": [
+    "downscale"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 6
+    }
+   ]
+  },
+  {
+   "cmd": "r hdbt 7 downscale mode",
+   "keys": [
+    "downscale"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 7
+    }
+   ]
+  },
+  {
+   "cmd": "r hdbt 8 downscale mode",
+   "keys": [
+    "downscale"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 8
+    }
+   ]
+  },
+  {
+   "cmd": "r loopout downscale mode",
+   "keys": [
+    "loop_downscale"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r fw version",
+   "keys": [
+    "version"
+   ],
+   "qs": [
+    {
+     "q": 7,
+     "n": 0
+    }
+   ]
+  }
+ ],
+ "events": [],
+ "zones": []
+}

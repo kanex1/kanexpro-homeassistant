@@ -1,0 +1,260 @@
+{
+ "model": "CR-HOST8R",
+ "version": "1.0.5",
+ "wire": {
+  "end": "\r\n",
+  "port": 6971,
+  "quiet": 0.3,
+  "timeout": 1.5
+ },
+ "refuse": {
+  "re": "(\\b[eE][rR][rR][oO][rR]\\b|\\b[eE][rR][rR]\\b|[uU][nN][kK][nN][oO][wW][nN]|[iI][nN][vV][aA][lL][iI][dD]|[iI][lL][lL][eE][gG][aA][lL]|\\b[fF][aA][iI][lL]([eE][dD]|[uU][rR][eE])?\\b|[nN][oO][tT] [sS][uU][pP][pP][oO][rR][tT]|[uU][nN][sS][uU][pP][pP][oO][rR][tT][eE][dD]|[wW][rR][oO][nN][gG]|[oO][uU][tT] [oO][fF] [rR][aA][nN][gG][eE]|[cC][oO][mM][mM][aA][nN][dD] [nN][oO][tT] [fF][oO][uU][nN][dD])",
+  "names": [
+   null,
+   null
+  ],
+  "m": false,
+  "a0": false,
+  "a1": false
+ },
+ "inputs": [],
+ "outputs": [],
+ "ops": {
+  "relay": {
+   "Cmd": "PR{ch}|{on}",
+   "Args": [
+    {
+     "Name": "ch",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 8
+    },
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "1",
+     "Off": "0",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "output": {
+   "Cmd": "PO{ch}|{on}",
+   "Args": [
+    {
+     "Name": "ch",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 8
+    },
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "1",
+     "Off": "0",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  }
+ },
+ "ctls": [
+  {
+   "name": "relay_ch1",
+   "label": "Relay 1 On",
+   "kind": "toggle",
+   "op": "relay",
+   "fixed": {
+    "ch": 1
+   },
+   "value": "on",
+   "idx": 1,
+   "group": "Relays"
+  },
+  {
+   "name": "relay_ch2",
+   "label": "Relay 2 On",
+   "kind": "toggle",
+   "op": "relay",
+   "fixed": {
+    "ch": 2
+   },
+   "value": "on",
+   "idx": 2,
+   "group": "Relays"
+  },
+  {
+   "name": "relay_ch3",
+   "label": "Relay 3 On",
+   "kind": "toggle",
+   "op": "relay",
+   "fixed": {
+    "ch": 3
+   },
+   "value": "on",
+   "idx": 3,
+   "group": "Relays"
+  },
+  {
+   "name": "relay_ch4",
+   "label": "Relay 4 On",
+   "kind": "toggle",
+   "op": "relay",
+   "fixed": {
+    "ch": 4
+   },
+   "value": "on",
+   "idx": 4,
+   "group": "Relays"
+  },
+  {
+   "name": "relay_ch5",
+   "label": "Relay 5 On",
+   "kind": "toggle",
+   "op": "relay",
+   "fixed": {
+    "ch": 5
+   },
+   "value": "on",
+   "idx": 5,
+   "group": "Relays"
+  },
+  {
+   "name": "relay_ch6",
+   "label": "Relay 6 On",
+   "kind": "toggle",
+   "op": "relay",
+   "fixed": {
+    "ch": 6
+   },
+   "value": "on",
+   "idx": 6,
+   "group": "Relays"
+  },
+  {
+   "name": "relay_ch7",
+   "label": "Relay 7 On",
+   "kind": "toggle",
+   "op": "relay",
+   "fixed": {
+    "ch": 7
+   },
+   "value": "on",
+   "idx": 7,
+   "group": "Relays"
+  },
+  {
+   "name": "relay_ch8",
+   "label": "Relay 8 On",
+   "kind": "toggle",
+   "op": "relay",
+   "fixed": {
+    "ch": 8
+   },
+   "value": "on",
+   "idx": 8,
+   "group": "Relays"
+  },
+  {
+   "name": "output_ch1",
+   "label": "Output 1 High",
+   "kind": "toggle",
+   "op": "output",
+   "fixed": {
+    "ch": 1
+   },
+   "value": "on",
+   "idx": 1,
+   "group": "Digital outputs"
+  },
+  {
+   "name": "output_ch2",
+   "label": "Output 2 High",
+   "kind": "toggle",
+   "op": "output",
+   "fixed": {
+    "ch": 2
+   },
+   "value": "on",
+   "idx": 2,
+   "group": "Digital outputs"
+  },
+  {
+   "name": "output_ch3",
+   "label": "Output 3 High",
+   "kind": "toggle",
+   "op": "output",
+   "fixed": {
+    "ch": 3
+   },
+   "value": "on",
+   "idx": 3,
+   "group": "Digital outputs"
+  },
+  {
+   "name": "output_ch4",
+   "label": "Output 4 High",
+   "kind": "toggle",
+   "op": "output",
+   "fixed": {
+    "ch": 4
+   },
+   "value": "on",
+   "idx": 4,
+   "group": "Digital outputs"
+  },
+  {
+   "name": "output_ch5",
+   "label": "Output 5 High",
+   "kind": "toggle",
+   "op": "output",
+   "fixed": {
+    "ch": 5
+   },
+   "value": "on",
+   "idx": 5,
+   "group": "Digital outputs"
+  },
+  {
+   "name": "output_ch6",
+   "label": "Output 6 High",
+   "kind": "toggle",
+   "op": "output",
+   "fixed": {
+    "ch": 6
+   },
+   "value": "on",
+   "idx": 6,
+   "group": "Digital outputs"
+  },
+  {
+   "name": "output_ch7",
+   "label": "Output 7 High",
+   "kind": "toggle",
+   "op": "output",
+   "fixed": {
+    "ch": 7
+   },
+   "value": "on",
+   "idx": 7,
+   "group": "Digital outputs"
+  },
+  {
+   "name": "output_ch8",
+   "label": "Output 8 High",
+   "kind": "toggle",
+   "op": "output",
+   "fixed": {
+    "ch": 8
+   },
+   "value": "on",
+   "idx": 8,
+   "group": "Digital outputs"
+  }
+ ],
+ "qs": [],
+ "asks": [],
+ "events": [],
+ "zones": []
+}

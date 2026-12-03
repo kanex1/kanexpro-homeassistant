@@ -1,0 +1,433 @@
+{
+ "model": "VW-HDUSBC1X4",
+ "version": "1.0.5",
+ "wire": {
+  "end": "!",
+  "port": 8001,
+  "quiet": 0.3,
+  "timeout": 1.5,
+  "via": "RS-232 only: through a KanexPro control expander's serial port wired to it: the expander's IP address and that port's TCP port."
+ },
+ "refuse": {
+  "re": "(^\\s*[cC][mM][dD] [oO][uU][tT] [oO][fF] [rR][aA][nN][gG][eE]!?\\s*$|[aA][dD][jJ][uU][sS][tT][mM][eE][nN][tT] [iI][sS] [nN][oO][tT] [aA][lL][lL][oO][wW][eE][dD]|[lL][iI][mM][iI][tT] [hH][aA][sS] [bB][eE][eE][nN] [rR][eE][aA][cC][hH][eE][dD])",
+  "names": [
+   null
+  ],
+  "m": true,
+  "a0": false,
+  "a1": false
+ },
+ "inputs": [
+  "HDMI in",
+  "USB-C in"
+ ],
+ "outputs": [
+  "Output 1",
+  "Output 2",
+  "Output 3",
+  "Output 4"
+ ],
+ "ops": {
+  "source": {
+   "Cmd": "s output in source {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 2
+    }
+   ]
+  },
+  "wall": {
+   "Cmd": "s tw mode {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 8
+    }
+   ]
+  },
+  "wall_res": {
+   "Cmd": "s tw res {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 4
+    }
+   ]
+  },
+  "edid": {
+   "Cmd": "s input {in} edid {x}",
+   "Args": [
+    {
+     "Name": "in",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 2
+    },
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 6
+    }
+   ]
+  },
+  "h_bezel": {
+   "Cmd": "s tw h bezel {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 10
+    }
+   ]
+  },
+  "v_bezel": {
+   "Cmd": "s tw v bezel {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 10
+    }
+   ]
+  }
+ },
+ "ctls": [
+  {
+   "name": "source",
+   "label": "Show",
+   "kind": "combo",
+   "op": "source",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "HDMI in",
+    "USB-C in"
+   ],
+   "lo": 1,
+   "group": "Show"
+  },
+  {
+   "name": "wall",
+   "label": "Wall layout",
+   "kind": "combo",
+   "op": "wall",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "1x1",
+    "2x1",
+    "3x1",
+    "4x1",
+    "1x2",
+    "1x3",
+    "1x4",
+    "2x2"
+   ],
+   "lo": 1,
+   "key": "wall",
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_res",
+   "label": "Output resolution",
+   "kind": "combo",
+   "op": "wall_res",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "1280x720p60",
+    "1920x1080p60",
+    "3840x2160p30",
+    "1024x768p60"
+   ],
+   "lo": 1,
+   "key": "wall_res",
+   "group": "Video"
+  },
+  {
+   "name": "edid_in1",
+   "label": "HDMI in EDID",
+   "kind": "combo",
+   "op": "edid",
+   "fixed": {
+    "in": 1
+   },
+   "value": "x",
+   "choices": [
+    "4K60, stereo",
+    "4K60, 5.1",
+    "4K30, stereo",
+    "4K30, 5.1",
+    "1080p, stereo",
+    "1080p, 5.1"
+   ],
+   "lo": 1,
+   "idx": 1,
+   "group": "Video"
+  },
+  {
+   "name": "edid_in2",
+   "label": "USB-C in EDID",
+   "kind": "combo",
+   "op": "edid",
+   "fixed": {
+    "in": 2
+   },
+   "value": "x",
+   "choices": [
+    "4K60, stereo",
+    "4K60, 5.1",
+    "4K30, stereo",
+    "4K30, 5.1",
+    "1080p, stereo",
+    "1080p, 5.1"
+   ],
+   "lo": 1,
+   "idx": 2,
+   "group": "Video"
+  },
+  {
+   "name": "h_bezel",
+   "label": "Bezel, left-right",
+   "kind": "combo",
+   "op": "h_bezel",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10"
+   ],
+   "lo": 0,
+   "key": "h_bezel",
+   "group": "Video wall"
+  },
+  {
+   "name": "v_bezel",
+   "label": "Bezel, top-bottom",
+   "kind": "combo",
+   "op": "v_bezel",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10"
+   ],
+   "lo": 0,
+   "key": "v_bezel",
+   "group": "Video wall"
+  },
+  {
+   "name": "power",
+   "label": "Power",
+   "kind": "led",
+   "key": "power",
+   "group": "Readings"
+  },
+  {
+   "name": "version",
+   "label": "Firmware",
+   "kind": "text",
+   "key": "version",
+   "group": "Readings"
+  }
+ ],
+ "qs": [
+  {
+   "key": "power",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "^\\s*[pP][oO][wW][eE][rR]\\s+([oO][nN]|[oO][fF][fF])",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "wall",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "[wW][aA][lL][lL] [mM][oO][dD][eE]\\s*:\\s*(\\d+[xX]\\d+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "choices": [
+    "1x1",
+    "2x1",
+    "3x1",
+    "4x1",
+    "1x2",
+    "1x3",
+    "1x4",
+    "2x2"
+   ],
+   "base": 1
+  },
+  {
+   "key": "h_bezel",
+   "kind": "scalar",
+   "as": "int",
+   "re": {
+    "re": "[hH][oO][rR][iI][zZ][oO][nN][tT][aA][lL] [bB][eE][zZ][eE][lL]:\\s*(\\d+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "v_bezel",
+   "kind": "scalar",
+   "as": "int",
+   "re": {
+    "re": "[vV][eE][rR][tT][iI][cC][aA][lL] [bB][eE][zZ][eE][lL]:\\s*(\\d+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "wall_res",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "[tT][vV] [wW][aA][lL][lL] [rR][eE][sS][oO][lL][uU][tT][iI][oO][nN]:\\s*(\\S+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "choices": [
+    "1280x720p60",
+    "1920x1080p60",
+    "3840x2160p30",
+    "1024x768p60"
+   ],
+   "base": 1
+  },
+  {
+   "key": "version",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "[mM][cC][uU] [fF][wW] [vV][eE][rR][sS][iI][oO][nN]\\s*:\\s*[vV]?([\\d.]+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  }
+ ],
+ "asks": [
+  {
+   "cmd": "r status",
+   "keys": [
+    "power",
+    "wall",
+    "h_bezel",
+    "v_bezel"
+   ],
+   "qs": [
+    {
+     "q": 1,
+     "n": 0
+    },
+    {
+     "q": 2,
+     "n": 0
+    },
+    {
+     "q": 3,
+     "n": 0
+    },
+    {
+     "q": 4,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r tw res",
+   "keys": [
+    "wall_res"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r fw version",
+   "keys": [
+    "version"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 0
+    }
+   ]
+  }
+ ],
+ "events": [],
+ "zones": [
+  {
+   "name": "zone",
+   "source": "source"
+  }
+ ]
+}

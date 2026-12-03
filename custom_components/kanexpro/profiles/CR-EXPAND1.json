@@ -1,0 +1,286 @@
+{
+ "model": "CR-EXPAND1",
+ "version": "1.0.7",
+ "wire": {
+  "end": "!",
+  "port": 8000,
+  "quiet": 0.25,
+  "timeout": 1.5
+ },
+ "refuse": {
+  "re": "(\\b[eE]0\\d\\b|[eE][rR][rR][oO][rR]|[uU][nN][kK][nN][oO][wW][nN]|[iI][nN][vV][aA][lL][iI][dD])",
+  "names": [
+   null
+  ],
+  "m": false,
+  "a0": false,
+  "a1": false
+ },
+ "inputs": [],
+ "outputs": [],
+ "ops": {
+  "relay": {
+   "Cmd": "cs relay {ch} to {on}",
+   "Args": [
+    {
+     "Name": "ch",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 2
+    },
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "1",
+     "Off": "0",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "io_mode": {
+   "Cmd": "cs i/o mode {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 2
+    }
+   ]
+  },
+  "io_out": {
+   "Cmd": "cs i/o output level {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "1",
+     "Off": "0",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  }
+ },
+ "ctls": [
+  {
+   "name": "relay_ch1",
+   "label": "Relay 1 On",
+   "kind": "toggle",
+   "op": "relay",
+   "fixed": {
+    "ch": 1
+   },
+   "value": "on",
+   "key": "relay",
+   "idx": 1,
+   "group": "Relays"
+  },
+  {
+   "name": "relay_ch2",
+   "label": "Relay 2 On",
+   "kind": "toggle",
+   "op": "relay",
+   "fixed": {
+    "ch": 2
+   },
+   "value": "on",
+   "key": "relay",
+   "idx": 2,
+   "group": "Relays"
+  },
+  {
+   "name": "io_mode",
+   "label": "I/O port",
+   "kind": "combo",
+   "op": "io_mode",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Input",
+    "Output"
+   ],
+   "lo": 1,
+   "key": "io_mode",
+   "group": "Digital I/O"
+  },
+  {
+   "name": "io_out",
+   "label": "Output high",
+   "kind": "toggle",
+   "op": "io_out",
+   "fixed": {},
+   "value": "on",
+   "key": "io_out",
+   "group": "Digital I/O"
+  },
+  {
+   "name": "version",
+   "label": "Firmware",
+   "kind": "text",
+   "key": "version",
+   "group": "Readings"
+  },
+  {
+   "name": "io_in",
+   "label": "I/O input",
+   "kind": "text",
+   "key": "io_in",
+   "group": "Readings"
+  }
+ ],
+ "qs": [
+  {
+   "key": "relay",
+   "kind": "each",
+   "as": "bool",
+   "re": {
+    "re": "[rR][eE][lL][aA][yY]\\s*\\d\\s*:\\s*([oO][nN]|[oO][fF][fF])",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "io_mode",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "[iI]/[oO] [mM][oO][dD][eE]\\s*:\\s*(\\w+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "choices": [
+    "input",
+    "output"
+   ],
+   "base": 1
+  },
+  {
+   "key": "io_out",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "[oO][uU][tT][pP][uU][tT] [lL][eE][vV][eE][lL]\\s*:\\s*(\\w+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^[hH][iI][gG][hH]"
+  },
+  {
+   "key": "version",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "[aA][pP][pP] [vV][eE][rR][sS][iI][oO][nN]\\s*:\\s*[vV]?([\\d.]+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "io_in",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "[iI]/[oO] [iI][nN][pP][uU][tT] [lL][eE][vV][eE][lL]\\s*:\\s*([hH][iI][gG][hH]|[lL][oO][wW])",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  }
+ ],
+ "asks": [
+  {
+   "cmd": "cr relay 1",
+   "keys": [
+    "relay"
+   ],
+   "qs": [
+    {
+     "q": 1,
+     "n": 1
+    }
+   ]
+  },
+  {
+   "cmd": "cr relay 2",
+   "keys": [
+    "relay"
+   ],
+   "qs": [
+    {
+     "q": 1,
+     "n": 2
+    }
+   ]
+  },
+  {
+   "cmd": "cr i/o mode",
+   "keys": [
+    "io_mode"
+   ],
+   "qs": [
+    {
+     "q": 2,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "cr i/o output level",
+   "keys": [
+    "io_out"
+   ],
+   "qs": [
+    {
+     "q": 3,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "cr status",
+   "keys": [
+    "version",
+    "io_in"
+   ],
+   "qs": [
+    {
+     "q": 4,
+     "n": 0
+    },
+    {
+     "q": 5,
+     "n": 0
+    }
+   ]
+  }
+ ],
+ "events": [],
+ "zones": []
+}

@@ -1,0 +1,566 @@
+{
+ "model": "AVO-IPSDV-4K",
+ "version": "1.0.5",
+ "wire": {
+  "end": "\r\n",
+  "port": 23,
+  "quiet": 0.6,
+  "timeout": 3,
+  "telnet": true,
+  "prompts": true,
+  "box": "Box Number",
+  "set_as": "Set as",
+  "via": "Through the AVO-IPCTL-SDV: its IP address, Telnet 23."
+ },
+ "refuse": {
+  "re": "\\[(ERROR|FAILED)\\]",
+  "names": [
+   null
+  ],
+  "m": false,
+  "a0": false,
+  "a1": false
+ },
+ "inputs": [
+  "Nothing",
+  "Encoder 1",
+  "Encoder 2",
+  "Encoder 3",
+  "Encoder 4",
+  "Encoder 5",
+  "Encoder 6",
+  "Encoder 7",
+  "Encoder 8",
+  "Encoder 9",
+  "Encoder 10",
+  "Encoder 11",
+  "Encoder 12",
+  "Encoder 13",
+  "Encoder 14",
+  "Encoder 15",
+  "Encoder 16",
+  "Encoder 17",
+  "Encoder 18",
+  "Encoder 19",
+  "Encoder 20",
+  "Encoder 21",
+  "Encoder 22",
+  "Encoder 23",
+  "Encoder 24",
+  "Encoder 25",
+  "Encoder 26",
+  "Encoder 27",
+  "Encoder 28",
+  "Encoder 29",
+  "Encoder 30",
+  "Encoder 31",
+  "Encoder 32",
+  "Encoder 33",
+  "Encoder 34",
+  "Encoder 35",
+  "Encoder 36",
+  "Encoder 37",
+  "Encoder 38",
+  "Encoder 39",
+  "Encoder 40",
+  "Encoder 41",
+  "Encoder 42",
+  "Encoder 43",
+  "Encoder 44",
+  "Encoder 45",
+  "Encoder 46",
+  "Encoder 47",
+  "Encoder 48",
+  "Encoder 49",
+  "Encoder 50",
+  "Encoder 51",
+  "Encoder 52",
+  "Encoder 53",
+  "Encoder 54",
+  "Encoder 55",
+  "Encoder 56",
+  "Encoder 57",
+  "Encoder 58",
+  "Encoder 59",
+  "Encoder 60",
+  "Encoder 61",
+  "Encoder 62",
+  "Encoder 63",
+  "Encoder 64"
+ ],
+ "outputs": [
+  "Decoder 1",
+  "Decoder 2",
+  "Decoder 3",
+  "Decoder 4",
+  "Decoder 5",
+  "Decoder 6",
+  "Decoder 7",
+  "Decoder 8",
+  "Decoder 9",
+  "Decoder 10",
+  "Decoder 11",
+  "Decoder 12",
+  "Decoder 13",
+  "Decoder 14",
+  "Decoder 15",
+  "Decoder 16",
+  "Decoder 17",
+  "Decoder 18",
+  "Decoder 19",
+  "Decoder 20",
+  "Decoder 21",
+  "Decoder 22",
+  "Decoder 23",
+  "Decoder 24",
+  "Decoder 25",
+  "Decoder 26",
+  "Decoder 27",
+  "Decoder 28",
+  "Decoder 29",
+  "Decoder 30",
+  "Decoder 31",
+  "Decoder 32",
+  "Decoder 33",
+  "Decoder 34",
+  "Decoder 35",
+  "Decoder 36",
+  "Decoder 37",
+  "Decoder 38",
+  "Decoder 39",
+  "Decoder 40",
+  "Decoder 41",
+  "Decoder 42",
+  "Decoder 43",
+  "Decoder 44",
+  "Decoder 45",
+  "Decoder 46",
+  "Decoder 47",
+  "Decoder 48",
+  "Decoder 49",
+  "Decoder 50",
+  "Decoder 51",
+  "Decoder 52",
+  "Decoder 53",
+  "Decoder 54",
+  "Decoder 55",
+  "Decoder 56",
+  "Decoder 57",
+  "Decoder 58",
+  "Decoder 59",
+  "Decoder 60",
+  "Decoder 61",
+  "Decoder 62",
+  "Decoder 63",
+  "Decoder 64"
+ ],
+ "ops": {
+  "route": {
+   "Cmd": "SET DEC {box} SWITCH {in} ALL",
+   "Args": [
+    {
+     "Name": "in",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 64
+    }
+   ],
+   "Role": "dec"
+  },
+  "output": {
+   "Cmd": "SET DEC {box} OUTPUT {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "ON",
+     "Off": "OFF",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ],
+   "Role": "dec"
+  },
+  "mute": {
+   "Cmd": "SET DEC {box} OUTPUT MUTE {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "ON",
+     "Off": "OFF",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ],
+   "Role": "dec"
+  },
+  "show_id": {
+   "Cmd": "SET DEC {box} OUTPUT OSD {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "ON",
+     "Off": "OFF",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ],
+   "Role": "dec"
+  },
+  "show": {
+   "Cmd": "SET DEC {out} SWITCH {box} ALL",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 64
+    }
+   ],
+   "Role": "enc"
+  }
+ },
+ "ctls": [
+  {
+   "name": "route",
+   "label": "Decoder Shows encoder",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {},
+   "value": "in",
+   "choices": [
+    "Nothing",
+    "Encoder 1",
+    "Encoder 2",
+    "Encoder 3",
+    "Encoder 4",
+    "Encoder 5",
+    "Encoder 6",
+    "Encoder 7",
+    "Encoder 8",
+    "Encoder 9",
+    "Encoder 10",
+    "Encoder 11",
+    "Encoder 12",
+    "Encoder 13",
+    "Encoder 14",
+    "Encoder 15",
+    "Encoder 16",
+    "Encoder 17",
+    "Encoder 18",
+    "Encoder 19",
+    "Encoder 20",
+    "Encoder 21",
+    "Encoder 22",
+    "Encoder 23",
+    "Encoder 24",
+    "Encoder 25",
+    "Encoder 26",
+    "Encoder 27",
+    "Encoder 28",
+    "Encoder 29",
+    "Encoder 30",
+    "Encoder 31",
+    "Encoder 32",
+    "Encoder 33",
+    "Encoder 34",
+    "Encoder 35",
+    "Encoder 36",
+    "Encoder 37",
+    "Encoder 38",
+    "Encoder 39",
+    "Encoder 40",
+    "Encoder 41",
+    "Encoder 42",
+    "Encoder 43",
+    "Encoder 44",
+    "Encoder 45",
+    "Encoder 46",
+    "Encoder 47",
+    "Encoder 48",
+    "Encoder 49",
+    "Encoder 50",
+    "Encoder 51",
+    "Encoder 52",
+    "Encoder 53",
+    "Encoder 54",
+    "Encoder 55",
+    "Encoder 56",
+    "Encoder 57",
+    "Encoder 58",
+    "Encoder 59",
+    "Encoder 60",
+    "Encoder 61",
+    "Encoder 62",
+    "Encoder 63",
+    "Encoder 64"
+   ],
+   "lo": 0,
+   "key": "source",
+   "group": "Decoder",
+   "role": "dec"
+  },
+  {
+   "name": "output_on",
+   "label": "Picture On",
+   "kind": "trigger",
+   "op": "output",
+   "fixed": {
+    "on": true
+   },
+   "group": "Decoder",
+   "role": "dec"
+  },
+  {
+   "name": "output_off",
+   "label": "Picture Off",
+   "kind": "trigger",
+   "op": "output",
+   "fixed": {
+    "on": false
+   },
+   "group": "Decoder",
+   "role": "dec"
+  },
+  {
+   "name": "mute_on",
+   "label": "Sound Mute",
+   "kind": "trigger",
+   "op": "mute",
+   "fixed": {
+    "on": true
+   },
+   "group": "Decoder",
+   "role": "dec"
+  },
+  {
+   "name": "mute_off",
+   "label": "Sound Sound on",
+   "kind": "trigger",
+   "op": "mute",
+   "fixed": {
+    "on": false
+   },
+   "group": "Decoder",
+   "role": "dec"
+  },
+  {
+   "name": "show_id_on",
+   "label": "ID on screen Show",
+   "kind": "trigger",
+   "op": "show_id",
+   "fixed": {
+    "on": true
+   },
+   "group": "Decoder",
+   "role": "dec"
+  },
+  {
+   "name": "show_id_off",
+   "label": "ID on screen Hide",
+   "kind": "trigger",
+   "op": "show_id",
+   "fixed": {
+    "on": false
+   },
+   "group": "Decoder",
+   "role": "dec"
+  },
+  {
+   "name": "online",
+   "label": "Decoder readings Online",
+   "kind": "led",
+   "key": "online",
+   "group": "Decoder readings",
+   "role": "dec"
+  },
+  {
+   "name": "hdmi",
+   "label": "Decoder readings Screen connected",
+   "kind": "led",
+   "key": "hdmi",
+   "group": "Decoder readings",
+   "role": "dec"
+  },
+  {
+   "name": "show",
+   "label": "Encoder Show on decoder",
+   "kind": "combo",
+   "op": "show",
+   "fixed": {},
+   "value": "out",
+   "choices": [
+    "Decoder 1",
+    "Decoder 2",
+    "Decoder 3",
+    "Decoder 4",
+    "Decoder 5",
+    "Decoder 6",
+    "Decoder 7",
+    "Decoder 8",
+    "Decoder 9",
+    "Decoder 10",
+    "Decoder 11",
+    "Decoder 12",
+    "Decoder 13",
+    "Decoder 14",
+    "Decoder 15",
+    "Decoder 16",
+    "Decoder 17",
+    "Decoder 18",
+    "Decoder 19",
+    "Decoder 20",
+    "Decoder 21",
+    "Decoder 22",
+    "Decoder 23",
+    "Decoder 24",
+    "Decoder 25",
+    "Decoder 26",
+    "Decoder 27",
+    "Decoder 28",
+    "Decoder 29",
+    "Decoder 30",
+    "Decoder 31",
+    "Decoder 32",
+    "Decoder 33",
+    "Decoder 34",
+    "Decoder 35",
+    "Decoder 36",
+    "Decoder 37",
+    "Decoder 38",
+    "Decoder 39",
+    "Decoder 40",
+    "Decoder 41",
+    "Decoder 42",
+    "Decoder 43",
+    "Decoder 44",
+    "Decoder 45",
+    "Decoder 46",
+    "Decoder 47",
+    "Decoder 48",
+    "Decoder 49",
+    "Decoder 50",
+    "Decoder 51",
+    "Decoder 52",
+    "Decoder 53",
+    "Decoder 54",
+    "Decoder 55",
+    "Decoder 56",
+    "Decoder 57",
+    "Decoder 58",
+    "Decoder 59",
+    "Decoder 60",
+    "Decoder 61",
+    "Decoder 62",
+    "Decoder 63",
+    "Decoder 64"
+   ],
+   "lo": 1,
+   "group": "Encoder",
+   "role": "enc"
+  },
+  {
+   "name": "enc_online",
+   "label": "Encoder readings Online",
+   "kind": "led",
+   "key": "enc_online",
+   "group": "Encoder readings",
+   "role": "enc"
+  },
+  {
+   "name": "signal",
+   "label": "Encoder readings Picture in",
+   "kind": "led",
+   "key": "signal",
+   "group": "Encoder readings",
+   "role": "enc"
+  }
+ ],
+ "qs": [
+  {
+   "key": "source",
+   "kind": "ctl",
+   "as": "int",
+   "ctl": "dec.source",
+   "role": "dec"
+  },
+  {
+   "key": "online",
+   "kind": "ctl",
+   "as": "bool",
+   "ctl": "dec.online",
+   "role": "dec",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "hdmi",
+   "kind": "ctl",
+   "as": "bool",
+   "ctl": "dec.hdmi",
+   "role": "dec",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "enc_online",
+   "kind": "ctl",
+   "as": "bool",
+   "ctl": "enc.online",
+   "role": "enc",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "signal",
+   "kind": "ctl",
+   "as": "bool",
+   "ctl": "enc.signal",
+   "role": "enc",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  }
+ ],
+ "asks": [
+  {
+   "cmd": "GET STATUS",
+   "keys": [
+    "source",
+    "online",
+    "hdmi",
+    "enc_online",
+    "signal"
+   ],
+   "qs": [
+    {
+     "q": 1
+    },
+    {
+     "q": 2
+    },
+    {
+     "q": 3
+    },
+    {
+     "q": 4
+    },
+    {
+     "q": 5
+    }
+   ]
+  }
+ ],
+ "events": [],
+ "zones": [
+  {
+   "name": "zone",
+   "source": "route",
+   "power": {
+    "on": "output_on",
+    "off": "output_off"
+   },
+   "mute": {
+    "on": "mute_on",
+    "off": "mute_off"
+   }
+  }
+ ]
+}

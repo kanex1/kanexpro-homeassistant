@@ -1,0 +1,73 @@
+{
+ "model": "CR-HOST6S",
+ "version": "1.0.5",
+ "wire": {
+  "end": "\r\n",
+  "port": 6971,
+  "quiet": 0.3,
+  "timeout": 1.5
+ },
+ "refuse": {
+  "re": "(\\b[eE][rR][rR][oO][rR]\\b|\\b[eE][rR][rR]\\b|[uU][nN][kK][nN][oO][wW][nN]|[iI][nN][vV][aA][lL][iI][dD]|[iI][lL][lL][eE][gG][aA][lL]|\\b[fF][aA][iI][lL]([eE][dD]|[uU][rR][eE])?\\b|[nN][oO][tT] [sS][uU][pP][pP][oO][rR][tT]|[uU][nN][sS][uU][pP][pP][oO][rR][tT][eE][dD]|[wW][rR][oO][nN][gG]|[oO][uU][tT] [oO][fF] [rR][aA][nN][gG][eE]|[cC][oO][mM][mM][aA][nN][dD] [nN][oO][tT] [fF][oO][uU][nN][dD])",
+  "names": [
+   null,
+   null
+  ],
+  "m": false,
+  "a0": false,
+  "a1": false
+ },
+ "inputs": [],
+ "outputs": [],
+ "ops": {
+  "relay": {
+   "Cmd": "PR{ch}|{on}",
+   "Args": [
+    {
+     "Name": "ch",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 2
+    },
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "1",
+     "Off": "0",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  }
+ },
+ "ctls": [
+  {
+   "name": "relay_ch1",
+   "label": "Relay 1 On",
+   "kind": "toggle",
+   "op": "relay",
+   "fixed": {
+    "ch": 1
+   },
+   "value": "on",
+   "idx": 1,
+   "group": "Relays"
+  },
+  {
+   "name": "relay_ch2",
+   "label": "Relay 2 On",
+   "kind": "toggle",
+   "op": "relay",
+   "fixed": {
+    "ch": 2
+   },
+   "value": "on",
+   "idx": 2,
+   "group": "Relays"
+  }
+ ],
+ "qs": [],
+ "asks": [],
+ "events": [],
+ "zones": []
+}

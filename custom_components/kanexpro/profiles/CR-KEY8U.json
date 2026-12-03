@@ -1,0 +1,183 @@
+{
+ "model": "CR-KEY8U",
+ "version": "1.0.5",
+ "wire": {
+  "end": "\r\n",
+  "port": 6971,
+  "quiet": 0.3,
+  "timeout": 1.5
+ },
+ "refuse": {
+  "re": "(\\b[eE][rR][rR][oO][rR]\\b|\\b[eE][rR][rR]\\b|[uU][nN][kK][nN][oO][wW][nN]|[iI][nN][vV][aA][lL][iI][dD]|[iI][lL][lL][eE][gG][aA][lL]|\\b[fF][aA][iI][lL]([eE][dD]|[uU][rR][eE])?\\b|[nN][oO][tT] [sS][uU][pP][pP][oO][rR][tT]|[uU][nN][sS][uU][pP][pP][oO][rR][tT][eE][dD]|[wW][rR][oO][nN][gG]|[oO][uU][tT] [oO][fF] [rR][aA][nN][gG][eE]|[cC][oO][mM][mM][aA][nN][dD] [nN][oO][tT] [fF][oO][uU][nN][dD])",
+  "names": [
+   null,
+   null
+  ],
+  "m": false,
+  "a0": false,
+  "a1": false
+ },
+ "inputs": [],
+ "outputs": [],
+ "ops": {
+  "led": {
+   "Cmd": "S{ch}={x}",
+   "Args": [
+    {
+     "Name": "ch",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 8
+    },
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 1
+    }
+   ]
+  }
+ },
+ "ctls": [
+  {
+   "name": "led_ch1",
+   "label": "Button 1 Light",
+   "kind": "combo",
+   "op": "led",
+   "fixed": {
+    "ch": 1
+   },
+   "value": "x",
+   "choices": [
+    "Normal",
+    "Lit"
+   ],
+   "lo": 0,
+   "idx": 1,
+   "group": "Buttons"
+  },
+  {
+   "name": "led_ch2",
+   "label": "Button 2 Light",
+   "kind": "combo",
+   "op": "led",
+   "fixed": {
+    "ch": 2
+   },
+   "value": "x",
+   "choices": [
+    "Normal",
+    "Lit"
+   ],
+   "lo": 0,
+   "idx": 2,
+   "group": "Buttons"
+  },
+  {
+   "name": "led_ch3",
+   "label": "Button 3 Light",
+   "kind": "combo",
+   "op": "led",
+   "fixed": {
+    "ch": 3
+   },
+   "value": "x",
+   "choices": [
+    "Normal",
+    "Lit"
+   ],
+   "lo": 0,
+   "idx": 3,
+   "group": "Buttons"
+  },
+  {
+   "name": "led_ch4",
+   "label": "Button 4 Light",
+   "kind": "combo",
+   "op": "led",
+   "fixed": {
+    "ch": 4
+   },
+   "value": "x",
+   "choices": [
+    "Normal",
+    "Lit"
+   ],
+   "lo": 0,
+   "idx": 4,
+   "group": "Buttons"
+  },
+  {
+   "name": "led_ch5",
+   "label": "Button 5 Light",
+   "kind": "combo",
+   "op": "led",
+   "fixed": {
+    "ch": 5
+   },
+   "value": "x",
+   "choices": [
+    "Normal",
+    "Lit"
+   ],
+   "lo": 0,
+   "idx": 5,
+   "group": "Buttons"
+  },
+  {
+   "name": "led_ch6",
+   "label": "Button 6 Light",
+   "kind": "combo",
+   "op": "led",
+   "fixed": {
+    "ch": 6
+   },
+   "value": "x",
+   "choices": [
+    "Normal",
+    "Lit"
+   ],
+   "lo": 0,
+   "idx": 6,
+   "group": "Buttons"
+  },
+  {
+   "name": "led_ch7",
+   "label": "Button 7 Light",
+   "kind": "combo",
+   "op": "led",
+   "fixed": {
+    "ch": 7
+   },
+   "value": "x",
+   "choices": [
+    "Normal",
+    "Lit"
+   ],
+   "lo": 0,
+   "idx": 7,
+   "group": "Buttons"
+  },
+  {
+   "name": "led_ch8",
+   "label": "Button 8 Light",
+   "kind": "combo",
+   "op": "led",
+   "fixed": {
+    "ch": 8
+   },
+   "value": "x",
+   "choices": [
+    "Normal",
+    "Lit"
+   ],
+   "lo": 0,
+   "idx": 8,
+   "group": "Buttons"
+  }
+ ],
+ "qs": [],
+ "asks": [],
+ "events": [],
+ "zones": []
+}

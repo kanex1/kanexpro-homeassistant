@@ -1,0 +1,665 @@
+"""What a KanexPro box sends and reads, from its profile (profiles/<MODEL>.json).
+
+Plain Python with no Home Assistant import, so it runs anywhere. The profile says every command the
+box takes, the reads that report its state, and how each reply is read; this module formats the commands, cleans the
+replies and keeps the readings.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+from typing import Any, Callable, Dict, List, Optional
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PROFILES = os.path.join(HERE, "profiles")
+PROMPT_RE = re.compile(r"^[A-Z][A-Z0-9]*>")
+DEFAULT_ON = r"^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+
+
+def models() -> List[str]:
+    """Every model this copy carries a profile for."""
+    if not os.path.isdir(PROFILES):
+        return []
+    return sorted(f[:-5] for f in os.listdir(PROFILES) if f.endswith(".json"))
+
+
+def load_profile(model: str) -> Dict[str, Any]:
+    if model not in models():
+        raise KeyError(model)
+    with open(os.path.join(PROFILES, model + ".json"), encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+class Pattern:
+    """A reply pattern, matched line by line: m = any line; a0 = the first line only; a1 = the last line only."""
+
+    def __init__(self, spec: Dict[str, Any], box: Optional[str] = None):
+        src = spec["re"]
+        if box is not None:
+            src = src.replace("{box}", box)
+        self.re = re.compile(src)
+        self.names: List[Optional[str]] = spec.get("names", [])
+        self.m = spec.get("m", True)
+        self.a0 = spec.get("a0", False)
+        self.a1 = spec.get("a1", False)
+
+    def _caps(self, mt: "re.Match[str]") -> Dict[str, str]:
+        out: Dict[str, str] = {}
+        for k, val in enumerate(mt.groups()):
+            if val is None:
+                continue
+            out["#%d" % (k + 1)] = val
+            name = self.names[k] if k < len(self.names) else None
+            if name:
+                out[name] = val
+        return out
+
+    def _lines(self, lines: List[str]):
+        for i, line in enumerate(lines):
+            if self.m or ((not self.a0 or i == 0) and (not self.a1 or i == len(lines) - 1)):
+                yield line
+
+    def first(self, lines: List[str]) -> Optional[Dict[str, str]]:
+        for line in self._lines(lines):
+            mt = self.re.search(line)
+            if mt:
+                return self._caps(mt)
+        return None
+
+    def all(self, lines: List[str]) -> List[Dict[str, str]]:
+        out = []
+        for line in self._lines(lines):
+            out.extend(self._caps(mt) for mt in self.re.finditer(line))
+        return out
+
+
+def untelnet(data: bytes) -> bytes:
+    """Drop a Telnet console's option bytes (never answered)."""
+    data = re.sub(rb"\xff\xfa.*?\xff\xf0", b"", data, flags=re.S)
+    data = re.sub(rb"\xff[\xfb-\xfe].", b"", data, flags=re.S)
+    data = re.sub(rb"\xff[\xf0-\xf9]", b"", data)
+    return data.replace(b"\xff\xff", b"\xff")
+
+
+def atoi(s: str) -> Optional[int]:
+    s = s.strip()
+    return int(s) if re.fullmatch(r"[+-]?\d+", s) else None
+
+
+def _norm(x: str) -> str:
+    x = re.sub(r"[!.]+$", "", x.lower())
+    return re.sub(r"\s+", "", x)
+
+
+def choice_of(raw: str, choices: List[str], base: int) -> Optional[int]:
+    v = _norm(raw)
+    if v == "":
+        return None
+    if re.fullmatch(r"[+-]?\d+", v):
+        n = int(v)
+        return n if base <= n < base + len(choices) else None
+    fits = [lambda c: c == v, lambda c: c.startswith(v) or v.startswith(c), lambda c: v in c]
+    for fit in fits:
+        found = [i for i, c in enumerate(choices) if fit(_norm(c))]
+        if len(found) > 1:
+            return None
+        if found:
+            return found[0] + base
+    return None
+
+
+class Box:
+    """One box: its profile, its readings, and the commands it takes. box_number is its number in its controller's
+    list (a box driven through its controller); role is 'dec' or 'enc' for a box set as either at install."""
+
+    def __init__(self, profile: Dict[str, Any], box_number: Optional[int] = None, role: Optional[str] = None):
+        self.p = profile
+        self.wire = profile["wire"]
+        self.ops = profile["ops"]
+        self.role = role or ("dec" if self.wire.get("set_as") else None)
+        self.boxn: Optional[str] = None
+        if self.wire.get("box"):
+            n = int(box_number or 0)
+            self.boxn = str(n).zfill(self.wire.get("box_pad") or 1) if n >= 1 else "0"
+        self.refuse = Pattern(profile["refuse"])
+        self.qs = []
+        for q in profile["qs"]:
+            q = dict(q)
+            if q.get("re"):
+                q["pat"] = Pattern(q["re"], self.boxn)
+            if q.get("on"):
+                q["on_pat"] = re.compile(q["on"])
+            if q["kind"] == "table":
+                q["rows"] = [dict(r, pat=Pattern(r["re"]), put=[self._put_spec(x) for x in r["put"]]) for r in q.get("rows", [])]
+                q["next"] = [dict(r, after_pat=Pattern(r["after"]), pat=Pattern(r["re"]), put=[self._put_spec(x) for x in r["put"]])
+                             for r in q.get("next", [])]
+            self.qs.append(q)
+        self.events = [dict(e, pat=Pattern(e["re"])) for e in profile.get("events", [])]
+        self.state: Dict[str, Any] = {}
+        self.ebuf = ""
+        self.listeners: List[Callable[[str], None]] = []
+
+    @staticmethod
+    def _put_spec(x: Dict[str, Any]) -> Dict[str, Any]:
+        x = dict(x)
+        if x.get("on"):
+            x["on_pat"] = re.compile(x["on"])
+        return x
+
+    def ctls(self) -> List[Dict[str, Any]]:
+        """The controls, without those of the role this box is not set as."""
+        return [c for c in self.p["ctls"] if not c.get("role") or c["role"] == self.role]
+
+    def asks(self) -> List[Dict[str, Any]]:
+        return [dict(a, cmd=self.boxed(a["cmd"])) for a in self.p["asks"]]
+
+    def boxed(self, cmd: str) -> str:
+        return cmd.replace("{box}", self.boxn) if self.boxn is not None else cmd
+
+    def fmt(self, op_name: str, args: Dict[str, Any]) -> str:
+        """The command for an op and its values, exactly as the driver table writes it (without the line ending)."""
+        o = self.ops[op_name]
+        cmd = o["Cmd"]
+        for a in o["Args"]:
+            v = args.get(a["Name"])
+            if a.get("Text"):
+                t = "" if v is None else str(v)
+                if "\r" in t or "\n" in t:
+                    raise ValueError("%s: the words must be one line" % op_name)
+                if len(t) > (a.get("Max") or 20):
+                    raise ValueError("%s: at most %d characters" % (op_name, a.get("Max") or 20))
+                if t == "":
+                    t = " "
+            elif a.get("Bool"):
+                b = v is True or v == 1
+                t = (a.get("On") if b else a.get("Off")) or ("1" if b else "0")
+            else:
+                n = int(v)
+                if n < a["Lo"] or n > a["Hi"]:
+                    raise ValueError("%s: %s out of range" % (op_name, a["Name"]))
+                t = a["Words"][n - a["Lo"]] if a.get("Words") else "%d" % (n + (a.get("Add") or 0))
+            cmd = cmd.replace("{" + a["Name"] + "}", t)
+        cmd = self.boxed(cmd)
+        if "{" in cmd:
+            raise ValueError("%s: not something this device does" % op_name)
+        return cmd
+
+    def command(self, ctl: Dict[str, Any], value: Any = None) -> str:
+        args = dict(ctl.get("fixed") or {})
+        if ctl["kind"] == "toggle":
+            args[ctl["value"]] = bool(value)
+        elif ctl["kind"] == "knob":
+            args[ctl["value"]] = int(round(float(value)))
+        elif ctl["kind"] == "words":
+            args[ctl["value"]] = value
+        elif ctl["kind"] == "combo":
+            if value not in ctl["choices"]:
+                raise ValueError("%s: no such choice" % value)
+            args[ctl["value"]] = ctl["choices"].index(value) + ctl["lo"]
+        return self.fmt(ctl["op"], args)
+
+    def clean_reply(self, raw: str, cmd: str) -> List[str]:
+        out = []
+        for line in raw.replace("\r", "").split("\n"):
+            t = line.strip()
+            while t.startswith(">"):
+                t = t[1:].strip()
+            if self.wire.get("prompts"):
+                again = True
+                while again:
+                    mt = PROMPT_RE.match(t)
+                    again = bool(mt)
+                    if mt:
+                        t = t[mt.end():].strip()
+            if t and t.lower() != cmd.lower():
+                out.append(t)
+        return out
+
+    def refused(self, lines: List[str]) -> bool:
+        return not lines or self.refuse.first(lines) is not None
+
+    def complete(self, ask: Dict[str, Any], raw: str) -> bool:
+        """Every read the ask carries has its line (an early end to the reply window)."""
+        lines = self.clean_reply(raw, ask["cmd"])
+        if lines and self.refuse.first(lines) is not None:
+            return True
+        for qn in ask["qs"]:
+            q = self.qs[qn["q"] - 1]
+            if q["kind"] == "ctl":
+                return False
+            if q["kind"] == "table":
+                if not self._table_done(q, lines):
+                    return False
+                continue
+            if q["kind"] == "inout":
+                if len(q["pat"].all(lines)) < len(self.p["outputs"]):
+                    return False
+            elif q["pat"].first(lines) is None:
+                return False
+        return True
+
+    def value(self, q: Dict[str, Any], raw: Optional[str]) -> Any:
+        raw = (raw or "").strip()
+        if q["as"] == "int":
+            n = atoi((raw + " x").split()[0] if raw else "")
+            return None if n is None else n + (q.get("add") or 0)
+        if q["as"] == "choice":
+            return choice_of(raw, q["choices"], q.get("base") or 0)
+        if q["as"] == "bool":
+            return q["on_pat"].search(raw) is not None
+        return raw
+
+    def put(self, key: str, k: Optional[str], v: Any) -> None:
+        if k is None:
+            self.state[key] = v
+        else:
+            if not isinstance(self.state.get(key), dict):
+                self.state[key] = {}
+            self.state[key][k] = v
+
+    def read(self, ask: Dict[str, Any], raw: str) -> None:
+        """Read one ask's reply into the readings."""
+        lines = self.clean_reply(raw, ask["cmd"])
+        if self.refused(lines):
+            return
+        for qn in ask["qs"]:
+            self.parse(self.qs[qn["q"] - 1], qn.get("n"), lines)
+
+    def parse(self, q: Dict[str, Any], n: Optional[int], lines: List[str]) -> None:
+        kind = q["kind"]
+        if kind == "ctl":
+            return self.ctl_read(q, lines)
+        if kind == "table":
+            return self.table_read(q, lines)
+        if kind == "inout":
+            for c in q["pat"].all(lines):
+                i, o = atoi(c.get("in", "")), atoi(c.get("out", ""))
+                if i is not None and o is not None and 1 <= o <= len(self.p["outputs"]):
+                    self.put(q["key"], str(o), i)
+        elif kind == "iv":
+            for c in q["pat"].all(lines):
+                v = self.value(q, c.get("v"))
+                if v is not None and "i" in c:
+                    self.put(q["key"], c["i"].lstrip("0"), v)
+        else:
+            c = q["pat"].first(lines)
+            if c and c.get(q["first"]) is not None:
+                v = self.value(q, c[q["first"]])
+                if v is not None:
+                    self.put(q["key"], str(n) if kind == "each" else None, v)
+
+    def _table_rows(self, q: Dict[str, Any], lines: List[str]):
+        """(idx or None, put specs, captures) for every row and every line after a header the table names."""
+        for i, line in enumerate(lines):
+            for r in q["rows"]:
+                c = r["pat"].first([line])
+                if c and c.get(r["idx"]) is not None:
+                    yield c[r["idx"]].lstrip("0") or "0", r["put"], c
+            for r in q["next"]:
+                if r["after_pat"].first([line]) is None:
+                    continue
+                nxt = next((x for x in lines[i + 1:] if x.strip()), None)
+                c = r["pat"].first([nxt]) if nxt is not None else None
+                if c:
+                    yield None, r["put"], c
+
+    def _table_done(self, q: Dict[str, Any], lines: List[str]) -> bool:
+        """Every row the outputs number, and every header's line, are in (an early end to the reply window)."""
+        got = list(self._table_rows(q, lines))
+        rows = {k for k, _, _ in got if k is not None}
+        heads = sum(1 for k, _, _ in got if k is None)
+        return (not q["rows"] or len(rows) >= len(self.p["outputs"])) and heads >= len(q["next"])
+
+    def table_read(self, q: Dict[str, Any], lines: List[str]) -> None:
+        for k, puts, c in self._table_rows(q, lines):
+            for x in puts:
+                raw = c.get(x["from"])
+                if raw is None:
+                    continue
+                v = self.value({"as": x["as"], "on_pat": x.get("on_pat"), "add": x.get("add"), "choices": x.get("choices"), "base": x.get("base")}, raw)
+                if v is not None:
+                    self.put(x["key"], k, v)
+
+    @staticmethod
+    def _on_off(a: Optional[str], b: Optional[str]):
+        a = (a or "").lower()
+        b = b.lower() if b else None
+        if a not in ("on", "off") or (b is not None and b not in ("on", "off")):
+            return None, None
+        return a == "on", (None if b is None else b == "on")
+
+    @classmethod
+    def ctl_rows(cls, lines: List[str]) -> Dict[str, Any]:
+        R: Dict[str, Any] = {"enc": {}, "dec": {}, "ne": 0, "nd": 0}
+        sec = ""
+        for ln in lines:
+            low = ln.lower()
+            if re.match(r"enc\s+type", low):
+                sec = "enc"
+            elif re.match(r"dec\s+type", low):
+                sec = "dec"
+            elif re.match(r"in\s+edid\s+ip", low):
+                sec = "in"
+            elif re.match(r"out\s+fromin\s+ip", low):
+                sec = "out"
+            elif re.match(r"lan\s+dhcp|usb2\.0\s+|telnet\s+ssh|domain\s*name", low):
+                sec = ""
+            elif sec in ("enc", "in"):
+                if sec == "enc":
+                    mt = re.match(r"(\d\d\d)\s+[gG][eE][nN]\s*\d\s+\S+\s+[\d.]+\s+([A-Za-z]+)\s*/\s*([A-Za-z]+)", ln)
+                else:
+                    mt = re.match(r"(\d\d\d)\s+\S+\s+[\d.]+\s+([A-Za-z]+)\s*/\s*([A-Za-z]+)", ln)
+                if mt:
+                    on, sig = cls._on_off(mt.group(2), mt.group(3))
+                    if on is not None and sig is not None:
+                        R["enc"][int(mt.group(1))] = {"online": on, "signal": sig}
+                        R["ne"] += 1
+            elif sec in ("dec", "out"):
+                ident = frm = a = b = None
+                if sec == "dec":
+                    mt = re.match(r"(\d\d\d)\s+[gG][eE][nN]\s*\d\s+(\S+)\s+[\d.]+\s+([A-Za-z]+)\s*/\s*([A-Za-z]+)\s+\S+\s+\S+", ln)
+                    if mt:
+                        ident, frm, a, b = mt.groups()
+                else:
+                    mt = re.match(r"(\d\d\d)\s+(\S+)\s+[\d.]+\s+([A-Za-z]+)\s*/\s*([A-Za-z]+)\s+\S+\s+\S+", ln)
+                    if mt:
+                        ident, frm, a, b = mt.groups()
+                    else:
+                        mt = re.match(r"(\d\d\d)\s+(\S+)\s+[\d.]+\s+([A-Za-z]+)\s+\S+\s+\S+", ln)
+                        if mt:
+                            ident, frm, a = mt.groups()
+                    if frm is not None and not (re.fullmatch(r"\d\d\d", frm) or re.fullmatch(r"-+", frm)):
+                        ident = None
+                on, hdmi = cls._on_off(a, b)
+                if ident and on is not None:
+                    src = int(frm) if re.fullmatch(r"\d+", frm) else 0
+                    R["dec"][int(ident)] = {"source": src if src > 0 else None, "online": on, "hdmi": on if hdmi is None else hdmi}
+                    R["nd"] += 1
+        return R
+
+    def ctl_read(self, q: Dict[str, Any], lines: List[str]) -> None:
+        if q.get("role") and q["role"] != self.role:
+            return
+        R = self.ctl_rows(lines)
+        what = q["ctl"]
+        if what == "routes":
+            for ident, d in R["dec"].items():
+                if 1 <= ident <= len(self.p["outputs"]):
+                    self.put(q["key"], str(ident), d["source"] or 0)
+        elif what == "count":
+            self.put(q["key"], None, "%d encoder%s, %d decoder%s" % (R["ne"], "" if R["ne"] == 1 else "s", R["nd"], "" if R["nd"] == 1 else "s"))
+        else:
+            side, f = what.split(".")
+            row = R[side].get(int(self.boxn or "0"))
+            if f == "source":
+                self.put(q["key"], None, (row or {}).get("source") or 0)
+            else:
+                self.put(q["key"], None, (row or {}).get(f) is True)
+
+    def event_data(self, chunk: str) -> List[Dict[str, Any]]:
+        """Whole lines the unit sent; returns what each meant (for the event bus)."""
+        if not self.events:
+            return []
+        self.ebuf += chunk.replace("\r", "")
+        out = []
+        while "\n" in self.ebuf:
+            line, self.ebuf = self.ebuf.split("\n", 1)
+            line = line.strip()
+            if line:
+                e = self.on_line(line)
+                if e:
+                    out.append(e)
+        if len(self.ebuf) > 4096:
+            self.ebuf = ""
+        return out
+
+    def on_line(self, line: str) -> Optional[Dict[str, Any]]:
+        for e in self.events:
+            c = e["pat"].first([line])
+            if c is None:
+                continue
+            ev: Dict[str, Any] = {"line": line, "what": e["what"]}
+            if e["do"] == "led":
+                name = e["ctl"].replace("{i}", c.get("i", ""))
+                self.state["@" + name] = c.get("v") == e["on_word"]
+                ev.update(control=name, pressed=self.state["@" + name])
+            elif e["do"] == "pulse":
+                ev.update(control=e["ctl"])
+            elif e["do"] == "text":
+                self.state["@" + e["ctl"]] = c.get("v", "")
+                ev.update(control=e["ctl"], value=c.get("v", ""))
+            elif e["do"] == "put":
+                v = self.value({"as": e["as"], "choices": e.get("choices"), "base": 0}, c.get("v"))
+                if v is not None:
+                    self.put(e["key"], None, v)
+                ev.update(key=e["key"], value=v)
+            if self.p.get("event_last"):
+                self.state["@" + self.p["event_last"]] = line
+            return ev
+        return None
+
+    def reading(self, ctl: Dict[str, Any]) -> Any:
+        if ctl.get("event"):
+            return self.state.get("@" + ctl["name"])
+        key = ctl.get("key")
+        if not key or key not in self.state:
+            return None
+        if ctl.get("all"):
+            m = self.state[key] if isinstance(self.state[key], dict) else {}
+            parts = []
+            for i in sorted(m, key=lambda x: int(x) if x.lstrip("-").isdigit() else 0):
+                x = m[i]
+                if ctl.get("choices") and isinstance(x, int) and 0 <= x - ctl["lo"] < len(ctl["choices"]):
+                    x = ctl["choices"][x - ctl["lo"]]
+                parts.append("%s: %s" % (i, x))
+            return ", ".join(parts)
+        v = self.state[key]
+        if ctl.get("idx") is not None:
+            v = v.get(str(ctl["idx"])) if isinstance(v, dict) else None
+        if v is None:
+            return None
+        kind = ctl["kind"]
+        if kind == "knob":
+            return v if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+        if kind in ("toggle", "led"):
+            return v is True
+        if kind == "combo":
+            if isinstance(v, int) and not isinstance(v, bool) and 0 <= v - ctl["lo"] < len(ctl["choices"]):
+                return ctl["choices"][v - ctl["lo"]]
+            return None
+        if isinstance(v, bool):
+            return "true" if v else "false"
+        return str(v)
+
+
+CONNECT_CONTROLLER = "Controller"
+CONNECT_BOX = "The box itself"
+IPV4_RE = re.compile(r"^\s*(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\s*$")
+CGI_ANSWER_RE = re.compile(r"^\s*cb\s*\((.*)\);\s*$", re.S)
+
+
+def ipv4(s: Any) -> Optional[str]:
+    """An IPv4 address as four numbers 0-255 and nothing else (the only typed value that reaches the box), or None."""
+    mt = IPV4_RE.match(s) if isinstance(s, str) else None
+    if not mt or any(int(n) > 255 for n in mt.groups()):
+        return None
+    return ".".join(str(int(n)) for n in mt.groups())
+
+
+def raw_request(host: str, path: str, body: str, ctype: str) -> bytes:
+    """The request exactly as every runtime sends it (one per connection)."""
+    b = body.encode("latin-1")
+    head = "POST %s HTTP/1.1\r\nHost: %s\r\nContent-Type: %s\r\nContent-Length: %d\r\nConnection: close\r\n\r\n" % (path, host, ctype, len(b))
+    return head.encode("latin-1") + b
+
+
+def json_body(verb: str, pairs: List[Any]) -> str:
+    return "{" + ",".join(['"comhead":' + json.dumps(verb)] + ["%s:%d" % (json.dumps(k), v) for k, v in pairs]) + "}"
+
+
+def json_reply(s: Optional[str]) -> Optional[Dict[str, Any]]:
+    if not isinstance(s, str) or "{" not in s or "}" not in s:
+        return None
+    try:
+        j = json.loads(s[s.index("{"):s.rindex("}") + 1])
+    except ValueError:
+        return None
+    return j if isinstance(j, dict) else None
+
+
+def num_text(v: Any) -> str:
+    if isinstance(v, float) and v == int(v):
+        return "%d" % v
+    return str(v)
+
+
+class BoxItself:
+    """One box reached on its own address (port 80): its controls, the requests they send, and its readings."""
+
+    itself = True
+
+    def __init__(self, profile: Dict[str, Any], host: str):
+        self.p = profile
+        self.b = profile["box_itself"]
+        self.host = host.strip()
+        self.cgi = self.b["api"] == "cgi"
+        self.wire = {"port": self.b["port"], "timeout": self.b.get("timeout", 5)}
+        self.state: Dict[str, Any] = {}
+        self.online: Optional[bool] = None
+
+    def ctls(self) -> List[Dict[str, Any]]:
+        return list(self.b["ctls"])
+
+    def request(self, path: str, body: str, ctype: str) -> bytes:
+        return raw_request(self.host, path, body, ctype)
+
+    def read_of(self, r: str):
+        """(path, body, content type) of one fixed read."""
+        if self.cgi:
+            return self.b["read_paths"][r], "", "text/plain"
+        return self.b["path"], json_body(r, []), "application/json"
+
+    def take_read(self, r: str, code: int, data: Optional[str]) -> bool:
+        """A read's answer into the readings. False: not this read's answer (no answer)."""
+        if code != 200 or not data:
+            return False
+        if self.cgi:
+            mt = CGI_ANSWER_RE.match(data)
+            if not mt:
+                return False
+            v = mt.group(1).strip()
+            self.state[r] = None if (v == "" or "not defined" in v) else v
+            return True
+        j = json_reply(data)
+        if not j or j.get("comhead") != r:
+            return False
+        self.state[r] = j
+        return True
+
+    def _val(self, c: Dict[str, Any], value: Any):
+        """A control's value as it goes out, or ValueError: only a fixed word, a whole number in range, an address."""
+        if c.get("ipv4"):
+            v = ipv4(value)
+            if v is None:
+                raise ValueError("%s: an IP address, four numbers 0-255" % c["label"])
+            return v
+        if c["kind"] == "combo":
+            if value in c["choices"]:
+                return c["vals"][c["choices"].index(value)]
+            raise ValueError("%s: no such choice" % value)
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise ValueError("%s: a number" % c["label"])
+        n = int(round(float(value)))
+        if n < c["min"] or n > c["max"]:
+            raise ValueError("%s: %s to %s" % (c["label"], c["min"], c["max"]))
+        return n
+
+    def _now(self, c: Dict[str, Any]) -> Any:
+        """A control's value as the box last said it (the other keys of a set that sends several), checked as a send."""
+        if self.cgi:
+            v = self.state.get(c["key"])
+        else:
+            j = self.state.get(c["read"])
+            v = j.get(c["key"]) if isinstance(j, dict) else None
+        if v is None:
+            return None
+        if c["kind"] == "combo":
+            return v if v in c["vals"] else None
+        return self._val(c, v)
+
+    def set_of(self, ctl: Dict[str, Any], value: Any = None):
+        """(path, body, content type, op) of a control's set, or ValueError if that value may not go out."""
+        op = self.b["ops"][ctl["op"]]
+        mates = {c.get("arg"): c for c in self.b["ctls"] if c.get("op") == ctl["op"]}
+        vals = []
+        for k in op["Args"]:
+            c = mates[k]
+            v = self._val(c, value) if c["name"] == ctl["name"] else self._now(c)
+            if v is None:
+                raise ValueError("%s: the box has not been read yet" % ctl["label"])
+            vals.append((k, v))
+        if self.cgi:
+            return self.b["set"] + op["Event"] + "::".join(str(v) for _, v in vals) + op["Tail"], "", "text/plain", op
+        return self.b["path"], json_body(op["Verb"], vals), "application/json", op
+
+    def take_set(self, op: Dict[str, Any], code: int, data: Optional[str]) -> Optional[bool]:
+        """True: done; False: the box refused it; None: no answer to it (a reply that is not this verb's)."""
+        if code != 200 or not data:
+            return None
+        if self.cgi:
+            return "e_stdout" in data
+        j = json_reply(data)
+        if not j or j.get("comhead") != op["Verb"]:
+            return None
+        return j.get("result") == 1
+
+    @staticmethod
+    def reads_after(op: Dict[str, Any]) -> List[str]:
+        return [op["Read"]] + list(op.get("Also") or [])
+
+    def reading(self, ctl: Dict[str, Any]) -> Any:
+        if ctl.get("online"):
+            return self.online is True
+        r = ctl.get("read")
+        if not r:
+            return None
+        if self.cgi:
+            v = self.state.get(ctl["key"])
+            if v is None:
+                return None
+            if ctl["kind"] == "combo":
+                return ctl["choices"][ctl["vals"].index(v)] if v in ctl["vals"] else None
+            for k, t in ctl.get("words") or []:
+                if k == v:
+                    return t
+            return v
+        j = self.state.get(r)
+        if not isinstance(j, dict):
+            return None
+        if ctl.get("parts"):
+            out = []
+            for p in ctl["parts"]:
+                if "t" in p:
+                    out.append(p["t"])
+                    continue
+                if j.get(p["k"]) is None:
+                    return None
+                x = j[p["k"]]
+                out.append(next((t for k, t in (p.get("w") or []) if k == x), num_text(x)))
+            return "".join(out)
+        v = j.get(ctl.get("key"))
+        if v is None:
+            return None
+        if ctl["kind"] == "knob":
+            return v if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+        if ctl["kind"] == "combo":
+            return ctl["choices"][ctl["vals"].index(v)] if v in ctl["vals"] else None
+        return num_text(v)
+
+
+def make_box(profile: Dict[str, Any], connect: Optional[str], host: str, box_number: Optional[int] = None, role: Optional[str] = None):
+    """The box as set up: on its own address (Connect to = The box itself, a profile with that mode) or as before."""
+    if connect == CONNECT_BOX and profile.get("box_itself"):
+        return BoxItself(profile, host)
+    return Box(profile, box_number, role)

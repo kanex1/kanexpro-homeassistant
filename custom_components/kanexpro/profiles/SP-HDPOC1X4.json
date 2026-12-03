@@ -1,0 +1,570 @@
+{
+ "model": "SP-HDPOC1X4",
+ "version": "1.0.5",
+ "wire": {
+  "end": "!",
+  "port": 8001,
+  "quiet": 0.3,
+  "timeout": 1.5,
+  "via": "RS-232 only: through a KanexPro control expander's serial port wired to it: the expander's IP address and that port's TCP port."
+ },
+ "refuse": {
+  "re": "(\\b[eE][rR][rR][oO][rR]\\b|\\b[eE][rR][rR]\\b|[uU][nN][kK][nN][oO][wW][nN]|[iI][nN][vV][aA][lL][iI][dD]|[iI][lL][lL][eE][gG][aA][lL]|\\b[fF][aA][iI][lL]([eE][dD]|[uU][rR][eE])?\\b|[nN][oO][tT] [sS][uU][pP][pP][oO][rR][tT]|[uU][nN][sS][uU][pP][pP][oO][rR][tT][eE][dD]|[wW][rR][oO][nN][gG]|[oO][uU][tT] [oO][fF] [rR][aA][nN][gG][eE]|[cC][oO][mM][mM][aA][nN][dD] [nN][oO][tT] [fF][oO][uU][nN][dD])",
+  "names": [
+   null,
+   null
+  ],
+  "m": false,
+  "a0": false,
+  "a1": false
+ },
+ "inputs": [
+  "HDMI in"
+ ],
+ "outputs": [
+  "CAT out 1",
+  "CAT out 2",
+  "CAT out 3",
+  "CAT out 4"
+ ],
+ "ops": {
+  "stream": {
+   "Cmd": "s cat {out} stream {on}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 4
+    },
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "1",
+     "Off": "0",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "loop_stream": {
+   "Cmd": "s hdmi stream {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "1",
+     "Off": "0",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "cat_dsc": {
+   "Cmd": "s cat {out} dsc mode {x}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 4
+    },
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 3
+    }
+   ]
+  },
+  "audio_mute": {
+   "Cmd": "s audio mute {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "1",
+     "Off": "0",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "power": {
+   "Cmd": "s power {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "1",
+     "Off": "0",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  }
+ },
+ "ctls": [
+  {
+   "name": "stream_out1",
+   "label": "CAT out 1 Send a picture",
+   "kind": "toggle",
+   "op": "stream",
+   "fixed": {
+    "out": 1
+   },
+   "value": "on",
+   "key": "stream",
+   "idx": 1,
+   "group": "Picture"
+  },
+  {
+   "name": "stream_out2",
+   "label": "CAT out 2 Send a picture",
+   "kind": "toggle",
+   "op": "stream",
+   "fixed": {
+    "out": 2
+   },
+   "value": "on",
+   "key": "stream",
+   "idx": 2,
+   "group": "Picture"
+  },
+  {
+   "name": "stream_out3",
+   "label": "CAT out 3 Send a picture",
+   "kind": "toggle",
+   "op": "stream",
+   "fixed": {
+    "out": 3
+   },
+   "value": "on",
+   "key": "stream",
+   "idx": 3,
+   "group": "Picture"
+  },
+  {
+   "name": "stream_out4",
+   "label": "CAT out 4 Send a picture",
+   "kind": "toggle",
+   "op": "stream",
+   "fixed": {
+    "out": 4
+   },
+   "value": "on",
+   "key": "stream",
+   "idx": 4,
+   "group": "Picture"
+  },
+  {
+   "name": "loop_stream",
+   "label": "HDMI loop out picture",
+   "kind": "toggle",
+   "op": "loop_stream",
+   "fixed": {},
+   "value": "on",
+   "key": "loop_stream",
+   "group": "Picture"
+  },
+  {
+   "name": "cat_dsc_out1",
+   "label": "CAT out 1 Cable length mode",
+   "kind": "combo",
+   "op": "cat_dsc",
+   "fixed": {
+    "out": 1
+   },
+   "value": "x",
+   "choices": [
+    "Normal (default)",
+    "35 m cable",
+    "70 m cable"
+   ],
+   "lo": 1,
+   "key": "cat_dsc",
+   "idx": 1,
+   "group": "Picture"
+  },
+  {
+   "name": "cat_dsc_out2",
+   "label": "CAT out 2 Cable length mode",
+   "kind": "combo",
+   "op": "cat_dsc",
+   "fixed": {
+    "out": 2
+   },
+   "value": "x",
+   "choices": [
+    "Normal (default)",
+    "35 m cable",
+    "70 m cable"
+   ],
+   "lo": 1,
+   "key": "cat_dsc",
+   "idx": 2,
+   "group": "Picture"
+  },
+  {
+   "name": "cat_dsc_out3",
+   "label": "CAT out 3 Cable length mode",
+   "kind": "combo",
+   "op": "cat_dsc",
+   "fixed": {
+    "out": 3
+   },
+   "value": "x",
+   "choices": [
+    "Normal (default)",
+    "35 m cable",
+    "70 m cable"
+   ],
+   "lo": 1,
+   "key": "cat_dsc",
+   "idx": 3,
+   "group": "Picture"
+  },
+  {
+   "name": "cat_dsc_out4",
+   "label": "CAT out 4 Cable length mode",
+   "kind": "combo",
+   "op": "cat_dsc",
+   "fixed": {
+    "out": 4
+   },
+   "value": "x",
+   "choices": [
+    "Normal (default)",
+    "35 m cable",
+    "70 m cable"
+   ],
+   "lo": 1,
+   "key": "cat_dsc",
+   "idx": 4,
+   "group": "Picture"
+  },
+  {
+   "name": "audio_mute",
+   "label": "Mute the audio outputs",
+   "kind": "toggle",
+   "op": "audio_mute",
+   "fixed": {},
+   "value": "on",
+   "key": "audio_mute",
+   "group": "Sound"
+  },
+  {
+   "name": "power_on",
+   "label": "Power On",
+   "kind": "trigger",
+   "op": "power",
+   "fixed": {
+    "on": true
+   },
+   "group": "Power"
+  },
+  {
+   "name": "power_standby",
+   "label": "Power Standby",
+   "kind": "trigger",
+   "op": "power",
+   "fixed": {
+    "on": false
+   },
+   "group": "Power"
+  },
+  {
+   "name": "power",
+   "label": "Power",
+   "kind": "led",
+   "key": "power",
+   "group": "Readings"
+  },
+  {
+   "name": "signal",
+   "label": "Source connected",
+   "kind": "led",
+   "key": "signal",
+   "group": "Readings"
+  },
+  {
+   "name": "version",
+   "label": "Firmware",
+   "kind": "text",
+   "key": "version",
+   "group": "Readings"
+  }
+ ],
+ "qs": [
+  {
+   "key": "power",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "[pP][oO][wW][eE][rR]\\s+([oO][nN]|[oO][fF][fF])",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "signal",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "[hH][dD][mM][iI]\\s+[iI][nN]\\s*:\\s*(\\w+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^[cC][oO][nN][nN][eE][cC][tT]"
+  },
+  {
+   "key": "stream",
+   "kind": "each",
+   "as": "bool",
+   "re": {
+    "re": "\\b([eE][nN][aA][bB][lL][eE]|[dD][iI][sS][aA][bB][lL][eE])",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^[eE][nN][aA][bB][lL][eE]"
+  },
+  {
+   "key": "loop_stream",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "\\b([eE][nN][aA][bB][lL][eE]|[dD][iI][sS][aA][bB][lL][eE])",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^[eE][nN][aA][bB][lL][eE]"
+  },
+  {
+   "key": "cat_dsc",
+   "kind": "each",
+   "as": "int",
+   "re": {
+    "re": "[dD][sS][cC]\\s+[mM][oO][dD][eE]\\s+(\\d)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "audio_mute",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "[aA][uU][dD][iI][oO]\\s+[mM][uU][tT][eE]\\s+(\\d)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^1"
+  },
+  {
+   "key": "version",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "[aA][pP][pP]\\s*:\\s*[vV]?([\\d.]+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  }
+ ],
+ "asks": [
+  {
+   "cmd": "r power",
+   "keys": [
+    "power"
+   ],
+   "qs": [
+    {
+     "q": 1,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r link in",
+   "keys": [
+    "signal"
+   ],
+   "qs": [
+    {
+     "q": 2,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r cat 1 stream",
+   "keys": [
+    "stream"
+   ],
+   "qs": [
+    {
+     "q": 3,
+     "n": 1
+    }
+   ]
+  },
+  {
+   "cmd": "r cat 2 stream",
+   "keys": [
+    "stream"
+   ],
+   "qs": [
+    {
+     "q": 3,
+     "n": 2
+    }
+   ]
+  },
+  {
+   "cmd": "r cat 3 stream",
+   "keys": [
+    "stream"
+   ],
+   "qs": [
+    {
+     "q": 3,
+     "n": 3
+    }
+   ]
+  },
+  {
+   "cmd": "r cat 4 stream",
+   "keys": [
+    "stream"
+   ],
+   "qs": [
+    {
+     "q": 3,
+     "n": 4
+    }
+   ]
+  },
+  {
+   "cmd": "r hdmi stream",
+   "keys": [
+    "loop_stream"
+   ],
+   "qs": [
+    {
+     "q": 4,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r cat 1 dsc mode",
+   "keys": [
+    "cat_dsc"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 1
+    }
+   ]
+  },
+  {
+   "cmd": "r cat 2 dsc mode",
+   "keys": [
+    "cat_dsc"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 2
+    }
+   ]
+  },
+  {
+   "cmd": "r cat 3 dsc mode",
+   "keys": [
+    "cat_dsc"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 3
+    }
+   ]
+  },
+  {
+   "cmd": "r cat 4 dsc mode",
+   "keys": [
+    "cat_dsc"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 4
+    }
+   ]
+  },
+  {
+   "cmd": "r audio mute",
+   "keys": [
+    "audio_mute"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r fw version",
+   "keys": [
+    "version"
+   ],
+   "qs": [
+    {
+     "q": 7,
+     "n": 0
+    }
+   ]
+  }
+ ],
+ "events": [],
+ "zones": []
+}

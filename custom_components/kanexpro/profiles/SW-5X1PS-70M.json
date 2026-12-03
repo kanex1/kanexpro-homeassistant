@@ -1,0 +1,3827 @@
+{
+ "model": "SW-5X1PS-70M",
+ "version": "1.0.7",
+ "wire": {
+  "end": "\r\n",
+  "port": 8000,
+  "quiet": 0.3,
+  "timeout": 1.5
+ },
+ "refuse": {
+  "re": "(\\b[eE][rR][rR][oO][rR]\\b|\\b[eE][rR][rR]\\b|[uU][nN][kK][nN][oO][wW][nN]|[iI][nN][vV][aA][lL][iI][dD]|[iI][lL][lL][eE][gG][aA][lL]|\\b[fF][aA][iI][lL]([eE][dD]|[uU][rR][eE])?\\b|[nN][oO][tT] [sS][uU][pP][pP][oO][rR][tT]|[uU][nN][sS][uU][pP][pP][oO][rR][tT][eE][dD]|[oO][uU][tT] [oO][fF] [rR][aA][nN][gG][eE]|[cC][oO][mM][mM][aA][nN][dD] [nN][oO][tT] [fF][oO][uU][nN][dD]|[pP][oO][wW][eE][rR] [iI][sS] [oO][fF][fF]|[nN][oO][tT] [rR][eE][aA][dD][yY])",
+  "names": [
+   null,
+   null
+  ],
+  "m": false,
+  "a0": false,
+  "a1": false
+ },
+ "inputs": [
+  "USB-C 1",
+  "USB-C 2",
+  "HDMI 3",
+  "HDMI 4",
+  "HDMI 5"
+ ],
+ "outputs": [
+  "HDMI OUT",
+  "HDBT OUT"
+ ],
+ "ops": {
+  "input": {
+   "Cmd": "s input source {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 5
+    }
+   ]
+  },
+  "multiview": {
+   "Cmd": "s multiview {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 5
+    }
+   ]
+  },
+  "pip_position": {
+   "Cmd": "s PIP position {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 4
+    }
+   ]
+  },
+  "pip_size": {
+   "Cmd": "s PIP size {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 3
+    }
+   ]
+  },
+  "pbp_mode": {
+   "Cmd": "s PBP mode {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 2
+    }
+   ]
+  },
+  "pbp_aspect": {
+   "Cmd": "s PBP aspect {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 2
+    }
+   ]
+  },
+  "triple_mode": {
+   "Cmd": "s triple mode {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 2
+    }
+   ]
+  },
+  "triple_aspect": {
+   "Cmd": "s triple aspect {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 2
+    }
+   ]
+  },
+  "quad_mode": {
+   "Cmd": "s quad mode {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 2
+    }
+   ]
+  },
+  "quad_aspect": {
+   "Cmd": "s quad aspect {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 2
+    }
+   ]
+  },
+  "border": {
+   "Cmd": "s window {win} border {x}",
+   "Args": [
+    {
+     "Name": "win",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 4
+    },
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 9
+    }
+   ]
+  },
+  "avmute": {
+   "Cmd": "s output avmute {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "freeze": {
+   "Cmd": "s output freeze {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "auto_switch": {
+   "Cmd": "s auto switch {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "fallback": {
+   "Cmd": "s fallback input {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 5
+    }
+   ]
+  },
+  "resolution": {
+   "Cmd": "s output res {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 15
+    }
+   ]
+  },
+  "hdcp": {
+   "Cmd": "s output {out} hdcp {x}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 2
+    },
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 3
+    }
+   ]
+  },
+  "itc": {
+   "Cmd": "s output itc {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 2
+    }
+   ]
+  },
+  "volume": {
+   "Cmd": "s master audio vol {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 100
+    }
+   ]
+  },
+  "volume_step": {
+   "Cmd": "s master audio vol{x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 1,
+     "Words": [
+      "-",
+      "+"
+     ]
+    }
+   ]
+  },
+  "mute": {
+   "Cmd": "s master audio mute {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "out_volume": {
+   "Cmd": "s output {out} audio vol {x}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 3
+    },
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 100
+    }
+   ]
+  },
+  "out_mute": {
+   "Cmd": "s output {out} audio mute {on}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 3
+    },
+    {
+     "Name": "on",
+     "Bool": true,
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "out_audio": {
+   "Cmd": "s output {out} audio {x}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 3
+    },
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 3
+    }
+   ]
+  },
+  "mix": {
+   "Cmd": "s output {out} audio mix {x}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 3
+    },
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 4
+    }
+   ]
+  },
+  "delay": {
+   "Cmd": "s output {out} audio delay {x}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 3
+    },
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 50
+    }
+   ]
+  },
+  "main_audio": {
+   "Cmd": "s main in audio {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 6
+    }
+   ]
+  },
+  "in_volume": {
+   "Cmd": "s input {in} audio vol {x}",
+   "Args": [
+    {
+     "Name": "in",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 3
+    },
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 100
+    }
+   ]
+  },
+  "in_mute": {
+   "Cmd": "s input {in} audio mute {on}",
+   "Args": [
+    {
+     "Name": "in",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 3
+    },
+    {
+     "Name": "on",
+     "Bool": true,
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "eq_preset": {
+   "Cmd": "s output {out} audio eq preset {x}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 3
+    },
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 6
+    }
+   ]
+  },
+  "eq_reset": {
+   "Cmd": "s output {out} audio eq reset",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 3
+    }
+   ]
+  },
+  "edid": {
+   "Cmd": "s input {in} EDID {x}",
+   "Args": [
+    {
+     "Name": "in",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 5
+    },
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 16
+    }
+   ]
+  },
+  "rx_input": {
+   "Cmd": "s rx input {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 2
+    }
+   ]
+  },
+  "rx_auto": {
+   "Cmd": "s rx auto switch {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "rx_auto_mode": {
+   "Cmd": "s rx auto switch mode {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 2
+    }
+   ]
+  },
+  "rx_usb_power": {
+   "Cmd": "s rx usbpower {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 2
+    }
+   ]
+  },
+  "usb_mode": {
+   "Cmd": "s UsbSwitchMode {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 3
+    }
+   ]
+  },
+  "usb_host": {
+   "Cmd": "s UsbManual {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 3
+    }
+   ]
+  },
+  "usb_power": {
+   "Cmd": "s UsbPower {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 2
+    }
+   ]
+  },
+  "usbc_net": {
+   "Cmd": "s UsbcAccessNetwork {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "display_power": {
+   "Cmd": "s cec power {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "on",
+     "Off": "off",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "auto_power": {
+   "Cmd": "s auto power feature {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "auto_power_via": {
+   "Cmd": "s auto power control {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 3
+    }
+   ]
+  },
+  "auto_power_timer": {
+   "Cmd": "s auto power off timer {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 6
+    }
+   ]
+  },
+  "serial_enable": {
+   "Cmd": "s serial {port} enable {on}",
+   "Args": [
+    {
+     "Name": "port",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 2
+    },
+    {
+     "Name": "on",
+     "Bool": true,
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "preset": {
+   "Cmd": "s preset recall {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 5
+    }
+   ]
+  },
+  "preset_save": {
+   "Cmd": "s preset save {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 5
+    }
+   ]
+  },
+  "preset_clear": {
+   "Cmd": "s preset clear {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 5
+    }
+   ]
+  },
+  "power": {
+   "Cmd": "s power {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "on",
+     "Off": "off",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "front_lock": {
+   "Cmd": "s front button {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "beep": {
+   "Cmd": "s beep {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "ir": {
+   "Cmd": "s ir {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "poe": {
+   "Cmd": "s poe {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "fan": {
+   "Cmd": "s fan speed {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 4
+    }
+   ]
+  }
+ },
+ "ctls": [
+  {
+   "name": "input",
+   "label": "Show",
+   "kind": "combo",
+   "op": "input",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "USB-C 1",
+    "USB-C 2",
+    "HDMI 3",
+    "HDMI 4",
+    "HDMI 5"
+   ],
+   "lo": 1,
+   "key": "source",
+   "group": "Show"
+  },
+  {
+   "name": "multiview",
+   "label": "Layout",
+   "kind": "combo",
+   "op": "multiview",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Single",
+    "PIP",
+    "PBP",
+    "Triple",
+    "Quad"
+   ],
+   "lo": 1,
+   "key": "layout",
+   "group": "Layout"
+  },
+  {
+   "name": "pip_position",
+   "label": "Picture-in-picture position",
+   "kind": "combo",
+   "op": "pip_position",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Left top",
+    "Left bottom",
+    "Right top",
+    "Right bottom"
+   ],
+   "lo": 1,
+   "key": "pip_position",
+   "group": "Layout"
+  },
+  {
+   "name": "pip_size",
+   "label": "Picture-in-picture size",
+   "kind": "combo",
+   "op": "pip_size",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Small",
+    "Medium",
+    "Large"
+   ],
+   "lo": 1,
+   "key": "pip_size",
+   "group": "Layout"
+  },
+  {
+   "name": "pbp_mode",
+   "label": "Side by side: split",
+   "kind": "combo",
+   "op": "pbp_mode",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Two equal halves",
+    "One big, one small"
+   ],
+   "lo": 1,
+   "key": "pbp_mode",
+   "group": "Layout"
+  },
+  {
+   "name": "pbp_aspect",
+   "label": "Side by side: fit",
+   "kind": "combo",
+   "op": "pbp_aspect",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Fill the screen",
+    "Keep 16:9"
+   ],
+   "lo": 1,
+   "key": "pbp_aspect",
+   "group": "Layout"
+  },
+  {
+   "name": "triple_mode",
+   "label": "Three windows: split",
+   "kind": "combo",
+   "op": "triple_mode",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Half and two quarters",
+    "One big, two small"
+   ],
+   "lo": 1,
+   "key": "triple_mode",
+   "group": "Layout"
+  },
+  {
+   "name": "triple_aspect",
+   "label": "Three windows: fit",
+   "kind": "combo",
+   "op": "triple_aspect",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Fill the screen",
+    "Keep 16:9"
+   ],
+   "lo": 1,
+   "key": "triple_aspect",
+   "group": "Layout"
+  },
+  {
+   "name": "quad_mode",
+   "label": "Four windows: split",
+   "kind": "combo",
+   "op": "quad_mode",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Four equal",
+    "One big, three small"
+   ],
+   "lo": 1,
+   "key": "quad_mode",
+   "group": "Layout"
+  },
+  {
+   "name": "quad_aspect",
+   "label": "Four windows: fit",
+   "kind": "combo",
+   "op": "quad_aspect",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Fill the screen",
+    "Keep 16:9"
+   ],
+   "lo": 1,
+   "key": "quad_aspect",
+   "group": "Layout"
+  },
+  {
+   "name": "border_win1",
+   "label": "Window 1 Border",
+   "kind": "combo",
+   "op": "border",
+   "fixed": {
+    "win": 1
+   },
+   "value": "x",
+   "choices": [
+    "Off",
+    "Black",
+    "Red",
+    "Green",
+    "Blue",
+    "Yellow",
+    "Magenta",
+    "Cyan",
+    "White",
+    "Gray"
+   ],
+   "lo": 0,
+   "key": "border",
+   "idx": 1,
+   "group": "Layout"
+  },
+  {
+   "name": "border_win2",
+   "label": "Window 2 Border",
+   "kind": "combo",
+   "op": "border",
+   "fixed": {
+    "win": 2
+   },
+   "value": "x",
+   "choices": [
+    "Off",
+    "Black",
+    "Red",
+    "Green",
+    "Blue",
+    "Yellow",
+    "Magenta",
+    "Cyan",
+    "White",
+    "Gray"
+   ],
+   "lo": 0,
+   "key": "border",
+   "idx": 2,
+   "group": "Layout"
+  },
+  {
+   "name": "border_win3",
+   "label": "Window 3 Border",
+   "kind": "combo",
+   "op": "border",
+   "fixed": {
+    "win": 3
+   },
+   "value": "x",
+   "choices": [
+    "Off",
+    "Black",
+    "Red",
+    "Green",
+    "Blue",
+    "Yellow",
+    "Magenta",
+    "Cyan",
+    "White",
+    "Gray"
+   ],
+   "lo": 0,
+   "key": "border",
+   "idx": 3,
+   "group": "Layout"
+  },
+  {
+   "name": "border_win4",
+   "label": "Window 4 Border",
+   "kind": "combo",
+   "op": "border",
+   "fixed": {
+    "win": 4
+   },
+   "value": "x",
+   "choices": [
+    "Off",
+    "Black",
+    "Red",
+    "Green",
+    "Blue",
+    "Yellow",
+    "Magenta",
+    "Cyan",
+    "White",
+    "Gray"
+   ],
+   "lo": 0,
+   "key": "border",
+   "idx": 4,
+   "group": "Layout"
+  },
+  {
+   "name": "avmute",
+   "label": "Blank picture and sound (AV mute)",
+   "kind": "toggle",
+   "op": "avmute",
+   "fixed": {},
+   "value": "on",
+   "key": "avmute",
+   "group": "Picture"
+  },
+  {
+   "name": "freeze",
+   "label": "Freeze the picture",
+   "kind": "toggle",
+   "op": "freeze",
+   "fixed": {},
+   "value": "on",
+   "key": "freeze",
+   "group": "Picture"
+  },
+  {
+   "name": "auto_switch",
+   "label": "Switch to a newly plugged-in source by itself",
+   "kind": "toggle",
+   "op": "auto_switch",
+   "fixed": {},
+   "value": "on",
+   "key": "auto_switch",
+   "group": "Picture"
+  },
+  {
+   "name": "fallback",
+   "label": "When the source goes, switch to",
+   "kind": "combo",
+   "op": "fallback",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Auto",
+    "USB-C 1",
+    "USB-C 2",
+    "HDMI 3",
+    "HDMI 4",
+    "HDMI 5"
+   ],
+   "lo": 0,
+   "key": "fallback",
+   "group": "Picture"
+  },
+  {
+   "name": "resolution",
+   "label": "Output resolution",
+   "kind": "combo",
+   "op": "resolution",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Auto",
+    "3840x2160p60",
+    "3840x2160p50",
+    "4096x2160p60",
+    "4096x2160p50",
+    "3840x2160p30",
+    "3840x2160p25",
+    "1920x1200p60RB",
+    "1920x1080p60",
+    "1920x1080p50",
+    "1360x768p60",
+    "1280x800p60",
+    "1280x720p60",
+    "1280x720p50",
+    "1024x768p60"
+   ],
+   "lo": 1,
+   "key": "resolution",
+   "group": "Output"
+  },
+  {
+   "name": "hdcp_out1",
+   "label": "HDMI OUT HDCP",
+   "kind": "combo",
+   "op": "hdcp",
+   "fixed": {
+    "out": 1
+   },
+   "value": "x",
+   "choices": [
+    "Auto",
+    "HDCP 1.4",
+    "HDCP 2.2"
+   ],
+   "lo": 1,
+   "key": "hdcp",
+   "idx": 1,
+   "group": "Output"
+  },
+  {
+   "name": "hdcp_out2",
+   "label": "HDBT OUT HDCP",
+   "kind": "combo",
+   "op": "hdcp",
+   "fixed": {
+    "out": 2
+   },
+   "value": "x",
+   "choices": [
+    "Auto",
+    "HDCP 1.4",
+    "HDCP 2.2"
+   ],
+   "lo": 1,
+   "key": "hdcp",
+   "idx": 2,
+   "group": "Output"
+  },
+  {
+   "name": "itc",
+   "label": "Picture mode",
+   "kind": "combo",
+   "op": "itc",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Video mode",
+    "PC mode"
+   ],
+   "lo": 1,
+   "key": "itc",
+   "group": "Output"
+  },
+  {
+   "name": "volume",
+   "label": "Volume",
+   "kind": "knob",
+   "op": "volume",
+   "fixed": {},
+   "value": "x",
+   "min": 0,
+   "max": 100,
+   "key": "volume",
+   "group": "Sound"
+  },
+  {
+   "name": "volume_step",
+   "label": "Volume a step",
+   "kind": "combo",
+   "op": "volume_step",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Down",
+    "Up"
+   ],
+   "lo": 0,
+   "group": "Sound"
+  },
+  {
+   "name": "mute",
+   "label": "Mute the sound",
+   "kind": "toggle",
+   "op": "mute",
+   "fixed": {},
+   "value": "on",
+   "key": "mute",
+   "group": "Sound"
+  },
+  {
+   "name": "out_volume_out1",
+   "label": "HDMI/HDBT Out Volume",
+   "kind": "knob",
+   "op": "out_volume",
+   "fixed": {
+    "out": 1
+   },
+   "value": "x",
+   "min": 0,
+   "max": 100,
+   "idx": 1,
+   "group": "Sound outputs"
+  },
+  {
+   "name": "out_volume_out2",
+   "label": "Line Out Volume",
+   "kind": "knob",
+   "op": "out_volume",
+   "fixed": {
+    "out": 2
+   },
+   "value": "x",
+   "min": 0,
+   "max": 100,
+   "idx": 2,
+   "group": "Sound outputs"
+  },
+  {
+   "name": "out_volume_out3",
+   "label": "Dante Out Volume",
+   "kind": "knob",
+   "op": "out_volume",
+   "fixed": {
+    "out": 3
+   },
+   "value": "x",
+   "min": 0,
+   "max": 100,
+   "idx": 3,
+   "group": "Sound outputs"
+  },
+  {
+   "name": "out_mute_out1",
+   "label": "HDMI/HDBT Out Mute",
+   "kind": "toggle",
+   "op": "out_mute",
+   "fixed": {
+    "out": 1
+   },
+   "value": "on",
+   "idx": 1,
+   "group": "Sound outputs"
+  },
+  {
+   "name": "out_mute_out2",
+   "label": "Line Out Mute",
+   "kind": "toggle",
+   "op": "out_mute",
+   "fixed": {
+    "out": 2
+   },
+   "value": "on",
+   "idx": 2,
+   "group": "Sound outputs"
+  },
+  {
+   "name": "out_mute_out3",
+   "label": "Dante Out Mute",
+   "kind": "toggle",
+   "op": "out_mute",
+   "fixed": {
+    "out": 3
+   },
+   "value": "on",
+   "idx": 3,
+   "group": "Sound outputs"
+  },
+  {
+   "name": "out_audio_out1",
+   "label": "HDMI/HDBT Out Plays",
+   "kind": "combo",
+   "op": "out_audio",
+   "fixed": {
+    "out": 1
+   },
+   "value": "x",
+   "choices": [
+    "Main In (HDMI/USB-C In)",
+    "Line In",
+    "Dante In"
+   ],
+   "lo": 1,
+   "idx": 1,
+   "group": "Sound outputs"
+  },
+  {
+   "name": "out_audio_out2",
+   "label": "Line Out Plays",
+   "kind": "combo",
+   "op": "out_audio",
+   "fixed": {
+    "out": 2
+   },
+   "value": "x",
+   "choices": [
+    "Main In (HDMI/USB-C In)",
+    "Line In",
+    "Dante In"
+   ],
+   "lo": 1,
+   "idx": 2,
+   "group": "Sound outputs"
+  },
+  {
+   "name": "out_audio_out3",
+   "label": "Dante Out Plays",
+   "kind": "combo",
+   "op": "out_audio",
+   "fixed": {
+    "out": 3
+   },
+   "value": "x",
+   "choices": [
+    "Main In (HDMI/USB-C In)",
+    "Line In",
+    "Dante In"
+   ],
+   "lo": 1,
+   "idx": 3,
+   "group": "Sound outputs"
+  },
+  {
+   "name": "mix_out1",
+   "label": "HDMI/HDBT Out Mix",
+   "kind": "combo",
+   "op": "mix",
+   "fixed": {
+    "out": 1
+   },
+   "value": "x",
+   "choices": [
+    "Stereo",
+    "Left",
+    "Right",
+    "Left and right"
+   ],
+   "lo": 1,
+   "idx": 1,
+   "group": "Sound outputs"
+  },
+  {
+   "name": "mix_out2",
+   "label": "Line Out Mix",
+   "kind": "combo",
+   "op": "mix",
+   "fixed": {
+    "out": 2
+   },
+   "value": "x",
+   "choices": [
+    "Stereo",
+    "Left",
+    "Right",
+    "Left and right"
+   ],
+   "lo": 1,
+   "idx": 2,
+   "group": "Sound outputs"
+  },
+  {
+   "name": "mix_out3",
+   "label": "Dante Out Mix",
+   "kind": "combo",
+   "op": "mix",
+   "fixed": {
+    "out": 3
+   },
+   "value": "x",
+   "choices": [
+    "Stereo",
+    "Left",
+    "Right",
+    "Left and right"
+   ],
+   "lo": 1,
+   "idx": 3,
+   "group": "Sound outputs"
+  },
+  {
+   "name": "delay_out1",
+   "label": "HDMI/HDBT Out Delay (ms)",
+   "kind": "combo",
+   "op": "delay",
+   "fixed": {
+    "out": 1
+   },
+   "value": "x",
+   "choices": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "40",
+    "41",
+    "42",
+    "43",
+    "44",
+    "45",
+    "46",
+    "47",
+    "48",
+    "49",
+    "50"
+   ],
+   "lo": 0,
+   "idx": 1,
+   "group": "Sound outputs"
+  },
+  {
+   "name": "delay_out2",
+   "label": "Line Out Delay (ms)",
+   "kind": "combo",
+   "op": "delay",
+   "fixed": {
+    "out": 2
+   },
+   "value": "x",
+   "choices": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "40",
+    "41",
+    "42",
+    "43",
+    "44",
+    "45",
+    "46",
+    "47",
+    "48",
+    "49",
+    "50"
+   ],
+   "lo": 0,
+   "idx": 2,
+   "group": "Sound outputs"
+  },
+  {
+   "name": "delay_out3",
+   "label": "Dante Out Delay (ms)",
+   "kind": "combo",
+   "op": "delay",
+   "fixed": {
+    "out": 3
+   },
+   "value": "x",
+   "choices": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "40",
+    "41",
+    "42",
+    "43",
+    "44",
+    "45",
+    "46",
+    "47",
+    "48",
+    "49",
+    "50"
+   ],
+   "lo": 0,
+   "idx": 3,
+   "group": "Sound outputs"
+  },
+  {
+   "name": "main_audio",
+   "label": "Main In plays the sound of",
+   "kind": "combo",
+   "op": "main_audio",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Window 1 (follows the picture)",
+    "USB-C 1",
+    "USB-C 2",
+    "HDMI 3",
+    "HDMI 4",
+    "HDMI 5"
+   ],
+   "lo": 1,
+   "key": "main_audio",
+   "group": "Sound inputs"
+  },
+  {
+   "name": "in_volume_in1",
+   "label": "Main In (HDMI/USB-C In) Level",
+   "kind": "knob",
+   "op": "in_volume",
+   "fixed": {
+    "in": 1
+   },
+   "value": "x",
+   "min": 0,
+   "max": 100,
+   "idx": 1,
+   "group": "Sound inputs"
+  },
+  {
+   "name": "in_volume_in2",
+   "label": "Line In Level",
+   "kind": "knob",
+   "op": "in_volume",
+   "fixed": {
+    "in": 2
+   },
+   "value": "x",
+   "min": 0,
+   "max": 100,
+   "idx": 2,
+   "group": "Sound inputs"
+  },
+  {
+   "name": "in_volume_in3",
+   "label": "Dante In Level",
+   "kind": "knob",
+   "op": "in_volume",
+   "fixed": {
+    "in": 3
+   },
+   "value": "x",
+   "min": 0,
+   "max": 100,
+   "idx": 3,
+   "group": "Sound inputs"
+  },
+  {
+   "name": "in_mute_in1",
+   "label": "Main In (HDMI/USB-C In) Mute",
+   "kind": "toggle",
+   "op": "in_mute",
+   "fixed": {
+    "in": 1
+   },
+   "value": "on",
+   "idx": 1,
+   "group": "Sound inputs"
+  },
+  {
+   "name": "in_mute_in2",
+   "label": "Line In Mute",
+   "kind": "toggle",
+   "op": "in_mute",
+   "fixed": {
+    "in": 2
+   },
+   "value": "on",
+   "idx": 2,
+   "group": "Sound inputs"
+  },
+  {
+   "name": "in_mute_in3",
+   "label": "Dante In Mute",
+   "kind": "toggle",
+   "op": "in_mute",
+   "fixed": {
+    "in": 3
+   },
+   "value": "on",
+   "idx": 3,
+   "group": "Sound inputs"
+  },
+  {
+   "name": "eq_preset_out1",
+   "label": "HDMI/HDBT Out EQ",
+   "kind": "combo",
+   "op": "eq_preset",
+   "fixed": {
+    "out": 1
+   },
+   "value": "x",
+   "choices": [
+    "Flat",
+    "Custom 1",
+    "Custom 2",
+    "Custom 3",
+    "Custom 4",
+    "Custom 5"
+   ],
+   "lo": 1,
+   "idx": 1,
+   "group": "Sound EQ"
+  },
+  {
+   "name": "eq_preset_out2",
+   "label": "Line Out EQ",
+   "kind": "combo",
+   "op": "eq_preset",
+   "fixed": {
+    "out": 2
+   },
+   "value": "x",
+   "choices": [
+    "Flat",
+    "Custom 1",
+    "Custom 2",
+    "Custom 3",
+    "Custom 4",
+    "Custom 5"
+   ],
+   "lo": 1,
+   "idx": 2,
+   "group": "Sound EQ"
+  },
+  {
+   "name": "eq_preset_out3",
+   "label": "Dante Out EQ",
+   "kind": "combo",
+   "op": "eq_preset",
+   "fixed": {
+    "out": 3
+   },
+   "value": "x",
+   "choices": [
+    "Flat",
+    "Custom 1",
+    "Custom 2",
+    "Custom 3",
+    "Custom 4",
+    "Custom 5"
+   ],
+   "lo": 1,
+   "idx": 3,
+   "group": "Sound EQ"
+  },
+  {
+   "name": "eq_reset_out1",
+   "label": "HDMI/HDBT Out Reset the EQ",
+   "kind": "trigger",
+   "op": "eq_reset",
+   "fixed": {
+    "out": 1
+   },
+   "idx": 1,
+   "group": "Sound EQ"
+  },
+  {
+   "name": "eq_reset_out2",
+   "label": "Line Out Reset the EQ",
+   "kind": "trigger",
+   "op": "eq_reset",
+   "fixed": {
+    "out": 2
+   },
+   "idx": 2,
+   "group": "Sound EQ"
+  },
+  {
+   "name": "eq_reset_out3",
+   "label": "Dante Out Reset the EQ",
+   "kind": "trigger",
+   "op": "eq_reset",
+   "fixed": {
+    "out": 3
+   },
+   "idx": 3,
+   "group": "Sound EQ"
+  },
+  {
+   "name": "edid_in1",
+   "label": "USB-C 1 EDID",
+   "kind": "combo",
+   "op": "edid",
+   "fixed": {
+    "in": 1
+   },
+   "value": "x",
+   "choices": [
+    "Auto (HDBT or HDMI or HDBT+HDMI)",
+    "Copy HDMI OUT",
+    "Copy HDBT OUT",
+    "4K2K60_444, Stereo Audio 2.0",
+    "4K2K30_444, Stereo Audio 2.0",
+    "1080P, Stereo Audio 2.0",
+    "720p, Stereo Audio 2.0",
+    "1920x1200, Stereo Audio 2.0",
+    "1680x1050, Stereo Audio 2.0",
+    "1600x1200, Stereo Audio 2.0",
+    "1440x900, Stereo Audio 2.0",
+    "1360x768, Stereo Audio 2.0",
+    "1280x1024, Stereo Audio 2.0",
+    "1024x768, Stereo Audio 2.0",
+    "User Defined 1",
+    "User Defined 2"
+   ],
+   "lo": 1,
+   "key": "edid",
+   "idx": 1,
+   "group": "EDID"
+  },
+  {
+   "name": "edid_in2",
+   "label": "USB-C 2 EDID",
+   "kind": "combo",
+   "op": "edid",
+   "fixed": {
+    "in": 2
+   },
+   "value": "x",
+   "choices": [
+    "Auto (HDBT or HDMI or HDBT+HDMI)",
+    "Copy HDMI OUT",
+    "Copy HDBT OUT",
+    "4K2K60_444, Stereo Audio 2.0",
+    "4K2K30_444, Stereo Audio 2.0",
+    "1080P, Stereo Audio 2.0",
+    "720p, Stereo Audio 2.0",
+    "1920x1200, Stereo Audio 2.0",
+    "1680x1050, Stereo Audio 2.0",
+    "1600x1200, Stereo Audio 2.0",
+    "1440x900, Stereo Audio 2.0",
+    "1360x768, Stereo Audio 2.0",
+    "1280x1024, Stereo Audio 2.0",
+    "1024x768, Stereo Audio 2.0",
+    "User Defined 1",
+    "User Defined 2"
+   ],
+   "lo": 1,
+   "key": "edid",
+   "idx": 2,
+   "group": "EDID"
+  },
+  {
+   "name": "edid_in3",
+   "label": "HDMI 3 EDID",
+   "kind": "combo",
+   "op": "edid",
+   "fixed": {
+    "in": 3
+   },
+   "value": "x",
+   "choices": [
+    "Auto (HDBT or HDMI or HDBT+HDMI)",
+    "Copy HDMI OUT",
+    "Copy HDBT OUT",
+    "4K2K60_444, Stereo Audio 2.0",
+    "4K2K30_444, Stereo Audio 2.0",
+    "1080P, Stereo Audio 2.0",
+    "720p, Stereo Audio 2.0",
+    "1920x1200, Stereo Audio 2.0",
+    "1680x1050, Stereo Audio 2.0",
+    "1600x1200, Stereo Audio 2.0",
+    "1440x900, Stereo Audio 2.0",
+    "1360x768, Stereo Audio 2.0",
+    "1280x1024, Stereo Audio 2.0",
+    "1024x768, Stereo Audio 2.0",
+    "User Defined 1",
+    "User Defined 2"
+   ],
+   "lo": 1,
+   "key": "edid",
+   "idx": 3,
+   "group": "EDID"
+  },
+  {
+   "name": "edid_in4",
+   "label": "HDMI 4 EDID",
+   "kind": "combo",
+   "op": "edid",
+   "fixed": {
+    "in": 4
+   },
+   "value": "x",
+   "choices": [
+    "Auto (HDBT or HDMI or HDBT+HDMI)",
+    "Copy HDMI OUT",
+    "Copy HDBT OUT",
+    "4K2K60_444, Stereo Audio 2.0",
+    "4K2K30_444, Stereo Audio 2.0",
+    "1080P, Stereo Audio 2.0",
+    "720p, Stereo Audio 2.0",
+    "1920x1200, Stereo Audio 2.0",
+    "1680x1050, Stereo Audio 2.0",
+    "1600x1200, Stereo Audio 2.0",
+    "1440x900, Stereo Audio 2.0",
+    "1360x768, Stereo Audio 2.0",
+    "1280x1024, Stereo Audio 2.0",
+    "1024x768, Stereo Audio 2.0",
+    "User Defined 1",
+    "User Defined 2"
+   ],
+   "lo": 1,
+   "key": "edid",
+   "idx": 4,
+   "group": "EDID"
+  },
+  {
+   "name": "edid_in5",
+   "label": "HDMI 5 EDID",
+   "kind": "combo",
+   "op": "edid",
+   "fixed": {
+    "in": 5
+   },
+   "value": "x",
+   "choices": [
+    "Auto (HDBT or HDMI or HDBT+HDMI)",
+    "Copy HDMI OUT",
+    "Copy HDBT OUT",
+    "4K2K60_444, Stereo Audio 2.0",
+    "4K2K30_444, Stereo Audio 2.0",
+    "1080P, Stereo Audio 2.0",
+    "720p, Stereo Audio 2.0",
+    "1920x1200, Stereo Audio 2.0",
+    "1680x1050, Stereo Audio 2.0",
+    "1600x1200, Stereo Audio 2.0",
+    "1440x900, Stereo Audio 2.0",
+    "1360x768, Stereo Audio 2.0",
+    "1280x1024, Stereo Audio 2.0",
+    "1024x768, Stereo Audio 2.0",
+    "User Defined 1",
+    "User Defined 2"
+   ],
+   "lo": 1,
+   "key": "edid",
+   "idx": 5,
+   "group": "EDID"
+  },
+  {
+   "name": "rx_input",
+   "label": "Receiver shows",
+   "kind": "combo",
+   "op": "rx_input",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "HDBT in",
+    "HDMI in"
+   ],
+   "lo": 1,
+   "key": "rx_input",
+   "group": "Receiver"
+  },
+  {
+   "name": "rx_auto",
+   "label": "Receiver switches by itself",
+   "kind": "toggle",
+   "op": "rx_auto",
+   "fixed": {},
+   "value": "on",
+   "key": "rx_auto",
+   "group": "Receiver"
+  },
+  {
+   "name": "rx_auto_mode",
+   "label": "Receiver detects a source by",
+   "kind": "combo",
+   "op": "rx_auto_mode",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "TMDS",
+    "5V"
+   ],
+   "lo": 1,
+   "key": "rx_auto_mode",
+   "group": "Receiver"
+  },
+  {
+   "name": "rx_usb_power",
+   "label": "Receiver USB device ports' 5V",
+   "kind": "combo",
+   "op": "rx_usb_power",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Force off",
+    "Force on",
+    "Follow"
+   ],
+   "lo": 0,
+   "key": "rx_usb_power",
+   "group": "Receiver"
+  },
+  {
+   "name": "usb_mode",
+   "label": "USB switching",
+   "kind": "combo",
+   "op": "usb_mode",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Auto (switch on USB 5V)",
+    "Manual",
+    "Follow video (HDMI 3 with USB host 3)"
+   ],
+   "lo": 1,
+   "key": "usb_mode",
+   "group": "USB"
+  },
+  {
+   "name": "usb_host",
+   "label": "USB devices go to",
+   "kind": "combo",
+   "op": "usb_host",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "USB-C 1",
+    "USB-C 2",
+    "USB host 3"
+   ],
+   "lo": 1,
+   "key": "usb_host",
+   "group": "USB"
+  },
+  {
+   "name": "usb_power",
+   "label": "USB device ports' 5V",
+   "kind": "combo",
+   "op": "usb_power",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Force off",
+    "Force on",
+    "Follow"
+   ],
+   "lo": 0,
+   "key": "usb_power",
+   "group": "USB"
+  },
+  {
+   "name": "usbc_net",
+   "label": "Laptops on USB-C reach the network",
+   "kind": "toggle",
+   "op": "usbc_net",
+   "fixed": {},
+   "value": "on",
+   "group": "USB"
+  },
+  {
+   "name": "display_power_screen_on",
+   "label": "Screen Screen on",
+   "kind": "trigger",
+   "op": "display_power",
+   "fixed": {
+    "on": true
+   },
+   "group": "Screen"
+  },
+  {
+   "name": "display_power_screen_off",
+   "label": "Screen Screen off",
+   "kind": "trigger",
+   "op": "display_power",
+   "fixed": {
+    "on": false
+   },
+   "group": "Screen"
+  },
+  {
+   "name": "auto_power",
+   "label": "Turn the screen on and off by itself",
+   "kind": "toggle",
+   "op": "auto_power",
+   "fixed": {},
+   "value": "on",
+   "key": "auto_power",
+   "group": "Screen"
+  },
+  {
+   "name": "auto_power_via",
+   "label": "Turn it on and off with",
+   "kind": "combo",
+   "op": "auto_power_via",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "CEC",
+    "RS-232",
+    "CEC and RS-232"
+   ],
+   "lo": 1,
+   "key": "auto_power_via",
+   "group": "Screen"
+  },
+  {
+   "name": "auto_power_timer",
+   "label": "Turn it off after no source for",
+   "kind": "combo",
+   "op": "auto_power_timer",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "5 sec",
+    "10 sec",
+    "30 sec",
+    "1 min",
+    "5 min",
+    "10 min"
+   ],
+   "lo": 1,
+   "key": "auto_power_timer",
+   "group": "Screen"
+  },
+  {
+   "name": "serial_enable_port1",
+   "label": "Local RS-232 (switch) On",
+   "kind": "toggle",
+   "op": "serial_enable",
+   "fixed": {
+    "port": 1
+   },
+   "value": "on",
+   "key": "serial_enable",
+   "idx": 1,
+   "group": "Screen RS-232"
+  },
+  {
+   "name": "serial_enable_port2",
+   "label": "Remote RS-232 (HDBT receiver) On",
+   "kind": "toggle",
+   "op": "serial_enable",
+   "fixed": {
+    "port": 2
+   },
+   "value": "on",
+   "key": "serial_enable",
+   "idx": 2,
+   "group": "Screen RS-232"
+  },
+  {
+   "name": "preset_1",
+   "label": "Presets 1",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 1
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_2",
+   "label": "Presets 2",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 2
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_3",
+   "label": "Presets 3",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 3
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_4",
+   "label": "Presets 4",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 4
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_5",
+   "label": "Presets 5",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 5
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_1",
+   "label": "Save 1",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 1
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_2",
+   "label": "Save 2",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 2
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_3",
+   "label": "Save 3",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 3
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_4",
+   "label": "Save 4",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 4
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_5",
+   "label": "Save 5",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 5
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_clear_1",
+   "label": "Clear a preset 1",
+   "kind": "trigger",
+   "op": "preset_clear",
+   "fixed": {
+    "x": 1
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_clear_2",
+   "label": "Clear a preset 2",
+   "kind": "trigger",
+   "op": "preset_clear",
+   "fixed": {
+    "x": 2
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_clear_3",
+   "label": "Clear a preset 3",
+   "kind": "trigger",
+   "op": "preset_clear",
+   "fixed": {
+    "x": 3
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_clear_4",
+   "label": "Clear a preset 4",
+   "kind": "trigger",
+   "op": "preset_clear",
+   "fixed": {
+    "x": 4
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_clear_5",
+   "label": "Clear a preset 5",
+   "kind": "trigger",
+   "op": "preset_clear",
+   "fixed": {
+    "x": 5
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "power_on",
+   "label": "Power On",
+   "kind": "trigger",
+   "op": "power",
+   "fixed": {
+    "on": true
+   },
+   "group": "Power"
+  },
+  {
+   "name": "power_standby",
+   "label": "Power Standby",
+   "kind": "trigger",
+   "op": "power",
+   "fixed": {
+    "on": false
+   },
+   "group": "Power"
+  },
+  {
+   "name": "front_lock",
+   "label": "Lock the front buttons (on = locked)",
+   "kind": "toggle",
+   "op": "front_lock",
+   "fixed": {},
+   "value": "on",
+   "key": "front_lock",
+   "group": "System"
+  },
+  {
+   "name": "beep",
+   "label": "Beep",
+   "kind": "toggle",
+   "op": "beep",
+   "fixed": {},
+   "value": "on",
+   "group": "System"
+  },
+  {
+   "name": "ir",
+   "label": "IR remote",
+   "kind": "toggle",
+   "op": "ir",
+   "fixed": {},
+   "value": "on",
+   "group": "System"
+  },
+  {
+   "name": "poe",
+   "label": "Power the receiver over the HDBT cable (PoE)",
+   "kind": "toggle",
+   "op": "poe",
+   "fixed": {},
+   "value": "on",
+   "group": "System"
+  },
+  {
+   "name": "fan",
+   "label": "Fan",
+   "kind": "combo",
+   "op": "fan",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Auto",
+    "25%",
+    "50%",
+    "75%",
+    "100%"
+   ],
+   "lo": 0,
+   "group": "System"
+  },
+  {
+   "name": "power",
+   "label": "Power",
+   "kind": "led",
+   "key": "power",
+   "group": "Readings"
+  },
+  {
+   "name": "windows_in1",
+   "label": "USB-C 1 Windows",
+   "kind": "text",
+   "choices": [
+    "USB-C 1",
+    "USB-C 2",
+    "HDMI 3",
+    "HDMI 4",
+    "HDMI 5"
+   ],
+   "lo": 1,
+   "key": "windows",
+   "idx": 1
+  },
+  {
+   "name": "windows_in2",
+   "label": "USB-C 2 Windows",
+   "kind": "text",
+   "choices": [
+    "USB-C 1",
+    "USB-C 2",
+    "HDMI 3",
+    "HDMI 4",
+    "HDMI 5"
+   ],
+   "lo": 1,
+   "key": "windows",
+   "idx": 2
+  },
+  {
+   "name": "windows_in3",
+   "label": "HDMI 3 Windows",
+   "kind": "text",
+   "choices": [
+    "USB-C 1",
+    "USB-C 2",
+    "HDMI 3",
+    "HDMI 4",
+    "HDMI 5"
+   ],
+   "lo": 1,
+   "key": "windows",
+   "idx": 3
+  },
+  {
+   "name": "windows_in4",
+   "label": "HDMI 4 Windows",
+   "kind": "text",
+   "choices": [
+    "USB-C 1",
+    "USB-C 2",
+    "HDMI 3",
+    "HDMI 4",
+    "HDMI 5"
+   ],
+   "lo": 1,
+   "key": "windows",
+   "idx": 4
+  },
+  {
+   "name": "windows_in5",
+   "label": "HDMI 5 Windows",
+   "kind": "text",
+   "choices": [
+    "USB-C 1",
+    "USB-C 2",
+    "HDMI 3",
+    "HDMI 4",
+    "HDMI 5"
+   ],
+   "lo": 1,
+   "key": "windows",
+   "idx": 5
+  },
+  {
+   "name": "rx_hdmi5v",
+   "label": "Receiver HDMI input 5V",
+   "kind": "text",
+   "key": "rx_hdmi5v",
+   "group": "Readings"
+  },
+  {
+   "name": "rx_host5v",
+   "label": "Receiver USB host 5V",
+   "kind": "text",
+   "key": "rx_host5v",
+   "group": "Readings"
+  },
+  {
+   "name": "firmware",
+   "label": "Firmware",
+   "kind": "text",
+   "key": "firmware",
+   "group": "Readings"
+  }
+ ],
+ "qs": [
+  {
+   "key": "power",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "\\b([oO][nN]|[oO][fF][fF])\\b[^a-zA-Z]*$",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": true
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "source",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "^[^:\\n]*:[ \\t]*(.*?)[ \\t]*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "choices": [
+    "USB-C 1",
+    "USB-C 2",
+    "HDMI 3",
+    "HDMI 4",
+    "HDMI 5"
+   ],
+   "base": 1
+  },
+  {
+   "key": "layout",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "^[^:\\n]*:[ \\t]*(.*?)[ \\t]*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "choices": [
+    "Single",
+    "PIP",
+    "PBP",
+    "Triple",
+    "Quad"
+   ],
+   "base": 1
+  },
+  {
+   "key": "windows",
+   "kind": "iv",
+   "as": "choice",
+   "re": {
+    "re": "[wW][iI][nN][dD][oO][wW]\\s*(\\d)\\s*[iI][nN]:?\\s*([A-Za-z0-9\\- a-zA-Z]+?)\\s*(?:,|$)",
+    "names": [
+     "i",
+     "v"
+    ],
+    "m": true,
+    "a0": false,
+    "a1": false
+   },
+   "first": "i",
+   "choices": [
+    "USB-C 1",
+    "USB-C 2",
+    "HDMI 3",
+    "HDMI 4",
+    "HDMI 5"
+   ],
+   "base": 1
+  },
+  {
+   "key": "volume",
+   "kind": "scalar",
+   "as": "int",
+   "re": {
+    "re": "(-?\\d+)\\D*$",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": true
+   },
+   "first": "#1"
+  },
+  {
+   "key": "mute",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "^[^:\\n]*:[ \\t]*(.*?)[ \\t]*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "avmute",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "^[^:\\n]*:[ \\t]*(.*?)[ \\t]*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "freeze",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "^[^:\\n]*:[ \\t]*(.*?)[ \\t]*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "auto_switch",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "^[^:\\n]*:[ \\t]*(.*?)[ \\t]*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "fallback",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "^[^:\\n]*:[ \\t]*(.*?)[ \\t]*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "choices": [
+    "Auto",
+    "USB-C 1",
+    "USB-C 2",
+    "HDMI 3",
+    "HDMI 4",
+    "HDMI 5"
+   ]
+  },
+  {
+   "key": "main_audio",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "^[^:\\n]*:[ \\t]*(.*?)[ \\t]*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "choices": [
+    "Window 1",
+    "USB-C 1",
+    "USB-C 2",
+    "HDMI 3",
+    "HDMI 4",
+    "HDMI 5"
+   ],
+   "base": 1
+  },
+  {
+   "key": "pip_position",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "^[^:\\n]*:[ \\t]*(.*?)[ \\t]*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "choices": [
+    "Left Top",
+    "Left Bottom",
+    "Right Top",
+    "Right Bottom"
+   ],
+   "base": 1
+  },
+  {
+   "key": "pip_size",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "^[^:\\n]*:[ \\t]*(.*?)[ \\t]*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "choices": [
+    "Small",
+    "Medium",
+    "Large"
+   ],
+   "base": 1
+  },
+  {
+   "key": "pbp_mode",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "^[^:\\n]*:[ \\t]*(.*?)[ \\t]*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "choices": [
+    "Mode 1",
+    "Mode 2"
+   ],
+   "base": 1
+  },
+  {
+   "key": "pbp_aspect",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "^[^:\\n]*:[ \\t]*(.*?)[ \\t]*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "choices": [
+    "Full screen",
+    "16:9"
+   ],
+   "base": 1
+  },
+  {
+   "key": "triple_mode",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "^[^:\\n]*:[ \\t]*(.*?)[ \\t]*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "choices": [
+    "Mode 1",
+    "Mode 2"
+   ],
+   "base": 1
+  },
+  {
+   "key": "triple_aspect",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "^[^:\\n]*:[ \\t]*(.*?)[ \\t]*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "choices": [
+    "Full screen",
+    "16:9"
+   ],
+   "base": 1
+  },
+  {
+   "key": "quad_mode",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "^[^:\\n]*:[ \\t]*(.*?)[ \\t]*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "choices": [
+    "Mode 1",
+    "Mode 2"
+   ],
+   "base": 1
+  },
+  {
+   "key": "quad_aspect",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "^[^:\\n]*:[ \\t]*(.*?)[ \\t]*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "choices": [
+    "Full screen",
+    "16:9"
+   ],
+   "base": 1
+  },
+  {
+   "key": "border",
+   "kind": "each",
+   "as": "choice",
+   "re": {
+    "re": "^[^:\\n]*:[ \\t]*(.*?)[ \\t]*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "choices": [
+    "Off",
+    "Black",
+    "Red",
+    "Green",
+    "Blue",
+    "Yellow",
+    "Magenta",
+    "Cyan",
+    "White",
+    "Gray"
+   ]
+  },
+  {
+   "key": "resolution",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "^[^:\\n]*:[ \\t]*(.*?)[ \\t]*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "choices": [
+    "Auto",
+    "3840x2160p60",
+    "3840x2160p50",
+    "4096x2160p60",
+    "4096x2160p50",
+    "3840x2160p30",
+    "3840x2160p25",
+    "1920x1200p60RB",
+    "1920x1080p60",
+    "1920x1080p50",
+    "1360x768p60",
+    "1280x800p60",
+    "1280x720p60",
+    "1280x720p50",
+    "1024x768p60"
+   ],
+   "base": 1
+  },
+  {
+   "key": "hdcp",
+   "kind": "each",
+   "as": "choice",
+   "re": {
+    "re": "^[^:\\n]*:[ \\t]*(.*?)[ \\t]*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "choices": [
+    "Auto",
+    "HDCP 1.4",
+    "HDCP 2.2"
+   ],
+   "base": 1
+  },
+  {
+   "key": "itc",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "^[^:\\n]*:[ \\t]*(.*?)[ \\t]*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "choices": [
+    "Video mode",
+    "PC mode"
+   ],
+   "base": 1
+  },
+  {
+   "key": "edid",
+   "kind": "each",
+   "as": "choice",
+   "re": {
+    "re": "^[^:\\n]*:[ \\t]*(.*?)[ \\t]*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "choices": [
+    "Auto (HDBT or HDMI or HDBT+HDMI)",
+    "Copy HDMI OUT",
+    "Copy HDBT OUT",
+    "4K2K60_444, Stereo Audio 2.0",
+    "4K2K30_444, Stereo Audio 2.0",
+    "1080P, Stereo Audio 2.0",
+    "720p, Stereo Audio 2.0",
+    "1920x1200, Stereo Audio 2.0",
+    "1680x1050, Stereo Audio 2.0",
+    "1600x1200, Stereo Audio 2.0",
+    "1440x900, Stereo Audio 2.0",
+    "1360x768, Stereo Audio 2.0",
+    "1280x1024, Stereo Audio 2.0",
+    "1024x768, Stereo Audio 2.0",
+    "User Defined 1",
+    "User Defined 2"
+   ],
+   "base": 1
+  },
+  {
+   "key": "rx_input",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "^[^:\\n]*:[ \\t]*(.*?)[ \\t]*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "choices": [
+    "HDBT IN",
+    "HDMI IN"
+   ],
+   "base": 1
+  },
+  {
+   "key": "rx_auto",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "^[^:\\n]*:[ \\t]*(.*?)[ \\t]*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "rx_auto_mode",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "^[^:\\n]*:[ \\t]*(.*?)[ \\t]*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "choices": [
+    "Tmds",
+    "5V"
+   ],
+   "base": 1
+  },
+  {
+   "key": "rx_usb_power",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "^[^:\\n]*:[ \\t]*(.*?)[ \\t]*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "choices": [
+    "Force off",
+    "Force on",
+    "Follow"
+   ]
+  },
+  {
+   "key": "rx_hdmi5v",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "^[^:\\n]*:[ \\t]*(.*?)[ \\t]*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1"
+  },
+  {
+   "key": "rx_host5v",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "^[^:\\n]*:[ \\t]*(.*?)[ \\t]*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1"
+  },
+  {
+   "key": "usb_mode",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "^[^:\\n]*:[ \\t]*(.*?)[ \\t]*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "choices": [
+    "Auto mode (detect USB 5V then switch)",
+    "Manual mode",
+    "Follow video (HDMI 3 bind with USB Host 3)"
+   ],
+   "base": 1
+  },
+  {
+   "key": "usb_host",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "^[^:\\n]*:[ \\t]*(.*?)[ \\t]*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "choices": [
+    "USB-C 1",
+    "USB-C 2",
+    "USB Host 3"
+   ],
+   "base": 1
+  },
+  {
+   "key": "usb_power",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "^[^:\\n]*:[ \\t]*(.*?)[ \\t]*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "choices": [
+    "Force off",
+    "Force on",
+    "Follow"
+   ]
+  },
+  {
+   "key": "auto_power",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "^[^:\\n]*:[ \\t]*(.*?)[ \\t]*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "auto_power_via",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "^[^:\\n]*:[ \\t]*(.*?)[ \\t]*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "choices": [
+    "CEC",
+    "RS-232",
+    "CEC and RS-232"
+   ],
+   "base": 1
+  },
+  {
+   "key": "auto_power_timer",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "^[^:\\n]*:[ \\t]*(.*?)[ \\t]*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "choices": [
+    "5 sec",
+    "10 sec",
+    "30 sec",
+    "1 min",
+    "5 min",
+    "10 min"
+   ],
+   "base": 1
+  },
+  {
+   "key": "serial_enable",
+   "kind": "each",
+   "as": "bool",
+   "re": {
+    "re": "^[^:\\n]*:[ \\t]*(.*?)[ \\t]*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "serial_setting",
+   "kind": "each",
+   "as": "str",
+   "re": {
+    "re": "^[^:\\n]*:[ \\t]*(.*?)[ \\t]*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1"
+  },
+  {
+   "key": "front_lock",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "^[^:\\n]*:[ \\t]*(.*?)[ \\t]*$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1",
+   "on": "^[lL][oO][cC][kK][eE][dD]$"
+  },
+  {
+   "key": "firmware",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "^(\\S.*)$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1"
+  }
+ ],
+ "asks": [
+  {
+   "cmd": "r power",
+   "keys": [
+    "power"
+   ],
+   "qs": [
+    {
+     "q": 1,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r input source",
+   "keys": [
+    "source"
+   ],
+   "qs": [
+    {
+     "q": 2,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r multiview",
+   "keys": [
+    "layout"
+   ],
+   "qs": [
+    {
+     "q": 3,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r window 0 in",
+   "keys": [
+    "windows"
+   ],
+   "qs": [
+    {
+     "q": 4,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r master audio vol",
+   "keys": [
+    "volume"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r master audio mute",
+   "keys": [
+    "mute"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r output avmute",
+   "keys": [
+    "avmute"
+   ],
+   "qs": [
+    {
+     "q": 7,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r output freeze",
+   "keys": [
+    "freeze"
+   ],
+   "qs": [
+    {
+     "q": 8,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r auto switch",
+   "keys": [
+    "auto_switch"
+   ],
+   "qs": [
+    {
+     "q": 9,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r fallback input",
+   "keys": [
+    "fallback"
+   ],
+   "qs": [
+    {
+     "q": 10,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r main in audio",
+   "keys": [
+    "main_audio"
+   ],
+   "qs": [
+    {
+     "q": 11,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r PIP position",
+   "keys": [
+    "pip_position"
+   ],
+   "qs": [
+    {
+     "q": 12,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r PIP size",
+   "keys": [
+    "pip_size"
+   ],
+   "qs": [
+    {
+     "q": 13,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r PBP mode",
+   "keys": [
+    "pbp_mode"
+   ],
+   "qs": [
+    {
+     "q": 14,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r PBP aspect",
+   "keys": [
+    "pbp_aspect"
+   ],
+   "qs": [
+    {
+     "q": 15,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r triple mode",
+   "keys": [
+    "triple_mode"
+   ],
+   "qs": [
+    {
+     "q": 16,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r triple aspect",
+   "keys": [
+    "triple_aspect"
+   ],
+   "qs": [
+    {
+     "q": 17,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r quad mode",
+   "keys": [
+    "quad_mode"
+   ],
+   "qs": [
+    {
+     "q": 18,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r quad aspect",
+   "keys": [
+    "quad_aspect"
+   ],
+   "qs": [
+    {
+     "q": 19,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r window 1 border",
+   "keys": [
+    "border"
+   ],
+   "qs": [
+    {
+     "q": 20,
+     "n": 1
+    }
+   ]
+  },
+  {
+   "cmd": "r window 2 border",
+   "keys": [
+    "border"
+   ],
+   "qs": [
+    {
+     "q": 20,
+     "n": 2
+    }
+   ]
+  },
+  {
+   "cmd": "r window 3 border",
+   "keys": [
+    "border"
+   ],
+   "qs": [
+    {
+     "q": 20,
+     "n": 3
+    }
+   ]
+  },
+  {
+   "cmd": "r window 4 border",
+   "keys": [
+    "border"
+   ],
+   "qs": [
+    {
+     "q": 20,
+     "n": 4
+    }
+   ]
+  },
+  {
+   "cmd": "r output res",
+   "keys": [
+    "resolution"
+   ],
+   "qs": [
+    {
+     "q": 21,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r output 1 hdcp",
+   "keys": [
+    "hdcp"
+   ],
+   "qs": [
+    {
+     "q": 22,
+     "n": 1
+    }
+   ]
+  },
+  {
+   "cmd": "r output 2 hdcp",
+   "keys": [
+    "hdcp"
+   ],
+   "qs": [
+    {
+     "q": 22,
+     "n": 2
+    }
+   ]
+  },
+  {
+   "cmd": "r output itc",
+   "keys": [
+    "itc"
+   ],
+   "qs": [
+    {
+     "q": 23,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r input 1 EDID",
+   "keys": [
+    "edid"
+   ],
+   "qs": [
+    {
+     "q": 24,
+     "n": 1
+    }
+   ]
+  },
+  {
+   "cmd": "r input 2 EDID",
+   "keys": [
+    "edid"
+   ],
+   "qs": [
+    {
+     "q": 24,
+     "n": 2
+    }
+   ]
+  },
+  {
+   "cmd": "r input 3 EDID",
+   "keys": [
+    "edid"
+   ],
+   "qs": [
+    {
+     "q": 24,
+     "n": 3
+    }
+   ]
+  },
+  {
+   "cmd": "r input 4 EDID",
+   "keys": [
+    "edid"
+   ],
+   "qs": [
+    {
+     "q": 24,
+     "n": 4
+    }
+   ]
+  },
+  {
+   "cmd": "r input 5 EDID",
+   "keys": [
+    "edid"
+   ],
+   "qs": [
+    {
+     "q": 24,
+     "n": 5
+    }
+   ]
+  },
+  {
+   "cmd": "r rx input",
+   "keys": [
+    "rx_input"
+   ],
+   "qs": [
+    {
+     "q": 25,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r rx auto switch",
+   "keys": [
+    "rx_auto"
+   ],
+   "qs": [
+    {
+     "q": 26,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r rx auto switch mode",
+   "keys": [
+    "rx_auto_mode"
+   ],
+   "qs": [
+    {
+     "q": 27,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r rx usbpower",
+   "keys": [
+    "rx_usb_power"
+   ],
+   "qs": [
+    {
+     "q": 28,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r rx hdmi5v",
+   "keys": [
+    "rx_hdmi5v"
+   ],
+   "qs": [
+    {
+     "q": 29,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r rx host5v",
+   "keys": [
+    "rx_host5v"
+   ],
+   "qs": [
+    {
+     "q": 30,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r UsbSwitchMode",
+   "keys": [
+    "usb_mode"
+   ],
+   "qs": [
+    {
+     "q": 31,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r UsbSwitchStatus",
+   "keys": [
+    "usb_host"
+   ],
+   "qs": [
+    {
+     "q": 32,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r UsbPower",
+   "keys": [
+    "usb_power"
+   ],
+   "qs": [
+    {
+     "q": 33,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r auto power feature",
+   "keys": [
+    "auto_power"
+   ],
+   "qs": [
+    {
+     "q": 34,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r auto power control",
+   "keys": [
+    "auto_power_via"
+   ],
+   "qs": [
+    {
+     "q": 35,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r auto power off timer",
+   "keys": [
+    "auto_power_timer"
+   ],
+   "qs": [
+    {
+     "q": 36,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r serial 1 enable",
+   "keys": [
+    "serial_enable"
+   ],
+   "qs": [
+    {
+     "q": 37,
+     "n": 1
+    }
+   ]
+  },
+  {
+   "cmd": "r serial 2 enable",
+   "keys": [
+    "serial_enable"
+   ],
+   "qs": [
+    {
+     "q": 37,
+     "n": 2
+    }
+   ]
+  },
+  {
+   "cmd": "r serial 1 setting",
+   "keys": [
+    "serial_setting"
+   ],
+   "qs": [
+    {
+     "q": 38,
+     "n": 1
+    }
+   ]
+  },
+  {
+   "cmd": "r serial 2 setting",
+   "keys": [
+    "serial_setting"
+   ],
+   "qs": [
+    {
+     "q": 38,
+     "n": 2
+    }
+   ]
+  },
+  {
+   "cmd": "r front button",
+   "keys": [
+    "front_lock"
+   ],
+   "qs": [
+    {
+     "q": 39,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r fw version",
+   "keys": [
+    "firmware"
+   ],
+   "qs": [
+    {
+     "q": 40,
+     "n": 0
+    }
+   ]
+  }
+ ],
+ "events": [],
+ "zones": [
+  {
+   "name": "zone",
+   "source": "input",
+   "power": {
+    "on": "power_on",
+    "off": "power_standby"
+   },
+   "volume": "volume",
+   "mute": "mute"
+  }
+ ]
+}

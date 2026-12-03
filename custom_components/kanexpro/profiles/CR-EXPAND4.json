@@ -1,0 +1,235 @@
+{
+ "model": "CR-EXPAND4",
+ "version": "1.0.7",
+ "wire": {
+  "end": "!",
+  "port": 8005,
+  "quiet": 0.15,
+  "timeout": 1.5
+ },
+ "refuse": {
+  "re": "(\\b[eE]0\\d\\b|[eE][rR][rR][oO][rR]|[uU][nN][kK][nN][oO][wW][nN]|[iI][nN][vV][aA][lL][iI][dD])",
+  "names": [
+   null
+  ],
+  "m": false,
+  "a0": false,
+  "a1": false
+ },
+ "inputs": [],
+ "outputs": [],
+ "ops": {
+  "relay": {
+   "Cmd": "cs relay {ch} to {on}",
+   "Args": [
+    {
+     "Name": "ch",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 4
+    },
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "1",
+     "Off": "0",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  }
+ },
+ "ctls": [
+  {
+   "name": "relay_ch1",
+   "label": "Relay 1 On",
+   "kind": "toggle",
+   "op": "relay",
+   "fixed": {
+    "ch": 1
+   },
+   "value": "on",
+   "key": "relay",
+   "idx": 1,
+   "group": "Relays"
+  },
+  {
+   "name": "relay_ch2",
+   "label": "Relay 2 On",
+   "kind": "toggle",
+   "op": "relay",
+   "fixed": {
+    "ch": 2
+   },
+   "value": "on",
+   "key": "relay",
+   "idx": 2,
+   "group": "Relays"
+  },
+  {
+   "name": "relay_ch3",
+   "label": "Relay 3 On",
+   "kind": "toggle",
+   "op": "relay",
+   "fixed": {
+    "ch": 3
+   },
+   "value": "on",
+   "key": "relay",
+   "idx": 3,
+   "group": "Relays"
+  },
+  {
+   "name": "relay_ch4",
+   "label": "Relay 4 On",
+   "kind": "toggle",
+   "op": "relay",
+   "fixed": {
+    "ch": 4
+   },
+   "value": "on",
+   "key": "relay",
+   "idx": 4,
+   "group": "Relays"
+  },
+  {
+   "name": "power",
+   "label": "Power",
+   "kind": "led",
+   "key": "power",
+   "group": "Readings"
+  },
+  {
+   "name": "version",
+   "label": "Firmware",
+   "kind": "text",
+   "key": "version",
+   "group": "Readings"
+  }
+ ],
+ "qs": [
+  {
+   "key": "power",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "[pP][oO][wW][eE][rR]\\s+([oO][nN]|[oO][fF][fF])",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "relay",
+   "kind": "each",
+   "as": "bool",
+   "re": {
+    "re": "[rR][eE][lL][aA][yY]\\s*\\d\\s*:\\s*(\\w+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^[oO][pP][eE][nN]"
+  },
+  {
+   "key": "version",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "[aA][pP][pP] [vV][eE][rR][sS][iI][oO][nN]\\s*:\\s*[vV]?([\\d.]+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  }
+ ],
+ "asks": [
+  {
+   "cmd": "cr power",
+   "keys": [
+    "power"
+   ],
+   "qs": [
+    {
+     "q": 1,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "cr relay 1",
+   "keys": [
+    "relay"
+   ],
+   "qs": [
+    {
+     "q": 2,
+     "n": 1
+    }
+   ]
+  },
+  {
+   "cmd": "cr relay 2",
+   "keys": [
+    "relay"
+   ],
+   "qs": [
+    {
+     "q": 2,
+     "n": 2
+    }
+   ]
+  },
+  {
+   "cmd": "cr relay 3",
+   "keys": [
+    "relay"
+   ],
+   "qs": [
+    {
+     "q": 2,
+     "n": 3
+    }
+   ]
+  },
+  {
+   "cmd": "cr relay 4",
+   "keys": [
+    "relay"
+   ],
+   "qs": [
+    {
+     "q": 2,
+     "n": 4
+    }
+   ]
+  },
+  {
+   "cmd": "cr fw version",
+   "keys": [
+    "version"
+   ],
+   "qs": [
+    {
+     "q": 3,
+     "n": 0
+    }
+   ]
+  }
+ ],
+ "events": [],
+ "zones": []
+}

@@ -1,0 +1,1357 @@
+{
+ "model": "MMX-4X4VW",
+ "version": "1.0.5",
+ "wire": {
+  "end": "!\r",
+  "port": 8001,
+  "quiet": 0.3,
+  "timeout": 1.5,
+  "via": "RS-232 only: through a KanexPro control expander's serial port wired to it: the expander's IP address and that port's TCP port."
+ },
+ "refuse": {
+  "re": "(^\\s*[eE]0\\d\\s*$|[dD][oO][eE][sS] [nN][oO][tT] [sS][uU][pP][pP][oO][rR][tT] [tT][hH][iI][sS] [fF][uU][nN][cC][tT][iI][oO][nN])",
+  "names": [
+   null
+  ],
+  "m": true,
+  "a0": false,
+  "a1": false
+ },
+ "inputs": [
+  "Input 1",
+  "Input 2",
+  "Input 3",
+  "Input 4"
+ ],
+ "outputs": [
+  "Output 1",
+  "Output 2",
+  "Output 3",
+  "Output 4"
+ ],
+ "ops": {
+  "route": {
+   "Cmd": "s in {in} av out {out}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 4
+    },
+    {
+     "Name": "in",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 4
+    }
+   ]
+  },
+  "wall": {
+   "Cmd": "s tw mode {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 10
+    }
+   ]
+  },
+  "wall_group": {
+   "Cmd": "s tw group {out} input {in}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 4
+    },
+    {
+     "Name": "in",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 4
+    }
+   ]
+  },
+  "stream": {
+   "Cmd": "s output {out} stream {on}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 4
+    },
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "1",
+     "Off": "0",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "resolution": {
+   "Cmd": "s output {out} res {x}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 4
+    },
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 13
+    }
+   ]
+  },
+  "color": {
+   "Cmd": "s output {out} csc {x}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 4
+    },
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 3
+    }
+   ]
+  },
+  "edid": {
+   "Cmd": "s edid in {in} from {x}",
+   "Args": [
+    {
+     "Name": "in",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 4
+    },
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 11
+    }
+   ]
+  },
+  "mirror": {
+   "Cmd": "s output {out} mirror {x}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 4
+    },
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 3
+    }
+   ]
+  },
+  "h_bezel": {
+   "Cmd": "s tw h bezel {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 10
+    }
+   ]
+  },
+  "v_bezel": {
+   "Cmd": "s tw v bezel {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 10
+    }
+   ]
+  },
+  "beep": {
+   "Cmd": "s beep {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "1",
+     "Off": "0",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "front_lock": {
+   "Cmd": "s lock {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "1",
+     "Off": "0",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  }
+ },
+ "ctls": [
+  {
+   "name": "route_out_all",
+   "label": "All outputs Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 0
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4"
+   ],
+   "lo": 1,
+   "idx": 0,
+   "group": "Route"
+  },
+  {
+   "name": "route_out1",
+   "label": "Output 1 Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 1
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4"
+   ],
+   "lo": 1,
+   "key": "routes",
+   "idx": 1,
+   "group": "Route"
+  },
+  {
+   "name": "route_out2",
+   "label": "Output 2 Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 2
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4"
+   ],
+   "lo": 1,
+   "key": "routes",
+   "idx": 2,
+   "group": "Route"
+  },
+  {
+   "name": "route_out3",
+   "label": "Output 3 Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 3
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4"
+   ],
+   "lo": 1,
+   "key": "routes",
+   "idx": 3,
+   "group": "Route"
+  },
+  {
+   "name": "route_out4",
+   "label": "Output 4 Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 4
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4"
+   ],
+   "lo": 1,
+   "key": "routes",
+   "idx": 4,
+   "group": "Route"
+  },
+  {
+   "name": "wall",
+   "label": "Wall layout",
+   "kind": "combo",
+   "op": "wall",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "2x2",
+    "2x1",
+    "2x1-2",
+    "1x2",
+    "1x2-2",
+    "3x1",
+    "4x1",
+    "1x3",
+    "1x4",
+    "Matrix (no wall)"
+   ],
+   "lo": 1,
+   "key": "wall",
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_group_out_all",
+   "label": "All outputs Wall group source",
+   "kind": "combo",
+   "op": "wall_group",
+   "fixed": {
+    "out": 0
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4"
+   ],
+   "lo": 1,
+   "idx": 0,
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_group_out1",
+   "label": "Group 1 Wall group source",
+   "kind": "combo",
+   "op": "wall_group",
+   "fixed": {
+    "out": 1
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4"
+   ],
+   "lo": 1,
+   "key": "wall_groups",
+   "idx": 1,
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_group_out2",
+   "label": "Group 2 Wall group source",
+   "kind": "combo",
+   "op": "wall_group",
+   "fixed": {
+    "out": 2
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4"
+   ],
+   "lo": 1,
+   "key": "wall_groups",
+   "idx": 2,
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_group_out3",
+   "label": "Group 3 Wall group source",
+   "kind": "combo",
+   "op": "wall_group",
+   "fixed": {
+    "out": 3
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4"
+   ],
+   "lo": 1,
+   "key": "wall_groups",
+   "idx": 3,
+   "group": "Video wall"
+  },
+  {
+   "name": "wall_group_out4",
+   "label": "Group 4 Wall group source",
+   "kind": "combo",
+   "op": "wall_group",
+   "fixed": {
+    "out": 4
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4"
+   ],
+   "lo": 1,
+   "key": "wall_groups",
+   "idx": 4,
+   "group": "Video wall"
+  },
+  {
+   "name": "stream_out1",
+   "label": "Output 1 Send a picture",
+   "kind": "toggle",
+   "op": "stream",
+   "fixed": {
+    "out": 1
+   },
+   "value": "on",
+   "key": "stream",
+   "idx": 1,
+   "group": "Picture"
+  },
+  {
+   "name": "stream_out2",
+   "label": "Output 2 Send a picture",
+   "kind": "toggle",
+   "op": "stream",
+   "fixed": {
+    "out": 2
+   },
+   "value": "on",
+   "key": "stream",
+   "idx": 2,
+   "group": "Picture"
+  },
+  {
+   "name": "stream_out3",
+   "label": "Output 3 Send a picture",
+   "kind": "toggle",
+   "op": "stream",
+   "fixed": {
+    "out": 3
+   },
+   "value": "on",
+   "key": "stream",
+   "idx": 3,
+   "group": "Picture"
+  },
+  {
+   "name": "stream_out4",
+   "label": "Output 4 Send a picture",
+   "kind": "toggle",
+   "op": "stream",
+   "fixed": {
+    "out": 4
+   },
+   "value": "on",
+   "key": "stream",
+   "idx": 4,
+   "group": "Picture"
+  },
+  {
+   "name": "resolution_out1",
+   "label": "Output 1 Output resolution",
+   "kind": "combo",
+   "op": "resolution",
+   "fixed": {
+    "out": 1
+   },
+   "value": "x",
+   "choices": [
+    "4096x2160p30",
+    "3840x2160p30",
+    "1920x1200p60",
+    "1920x1080p60",
+    "1920x1080p50",
+    "1600x1200p60",
+    "1600x900p60",
+    "1440x900p60",
+    "1360x768p60",
+    "1280x1024p60",
+    "1280x720p60",
+    "1280x720p50",
+    "1024x768p60"
+   ],
+   "lo": 1,
+   "key": "resolution",
+   "idx": 1,
+   "group": "Video"
+  },
+  {
+   "name": "resolution_out2",
+   "label": "Output 2 Output resolution",
+   "kind": "combo",
+   "op": "resolution",
+   "fixed": {
+    "out": 2
+   },
+   "value": "x",
+   "choices": [
+    "4096x2160p30",
+    "3840x2160p30",
+    "1920x1200p60",
+    "1920x1080p60",
+    "1920x1080p50",
+    "1600x1200p60",
+    "1600x900p60",
+    "1440x900p60",
+    "1360x768p60",
+    "1280x1024p60",
+    "1280x720p60",
+    "1280x720p50",
+    "1024x768p60"
+   ],
+   "lo": 1,
+   "key": "resolution",
+   "idx": 2,
+   "group": "Video"
+  },
+  {
+   "name": "resolution_out3",
+   "label": "Output 3 Output resolution",
+   "kind": "combo",
+   "op": "resolution",
+   "fixed": {
+    "out": 3
+   },
+   "value": "x",
+   "choices": [
+    "4096x2160p30",
+    "3840x2160p30",
+    "1920x1200p60",
+    "1920x1080p60",
+    "1920x1080p50",
+    "1600x1200p60",
+    "1600x900p60",
+    "1440x900p60",
+    "1360x768p60",
+    "1280x1024p60",
+    "1280x720p60",
+    "1280x720p50",
+    "1024x768p60"
+   ],
+   "lo": 1,
+   "key": "resolution",
+   "idx": 3,
+   "group": "Video"
+  },
+  {
+   "name": "resolution_out4",
+   "label": "Output 4 Output resolution",
+   "kind": "combo",
+   "op": "resolution",
+   "fixed": {
+    "out": 4
+   },
+   "value": "x",
+   "choices": [
+    "4096x2160p30",
+    "3840x2160p30",
+    "1920x1200p60",
+    "1920x1080p60",
+    "1920x1080p50",
+    "1600x1200p60",
+    "1600x900p60",
+    "1440x900p60",
+    "1360x768p60",
+    "1280x1024p60",
+    "1280x720p60",
+    "1280x720p50",
+    "1024x768p60"
+   ],
+   "lo": 1,
+   "key": "resolution",
+   "idx": 4,
+   "group": "Video"
+  },
+  {
+   "name": "color_out1",
+   "label": "Output 1 Colour space",
+   "kind": "combo",
+   "op": "color",
+   "fixed": {
+    "out": 1
+   },
+   "value": "x",
+   "choices": [
+    "RGB 4:4:4",
+    "YCbCr 4:4:4",
+    "YCbCr 4:2:2"
+   ],
+   "lo": 1,
+   "idx": 1,
+   "group": "Video"
+  },
+  {
+   "name": "color_out2",
+   "label": "Output 2 Colour space",
+   "kind": "combo",
+   "op": "color",
+   "fixed": {
+    "out": 2
+   },
+   "value": "x",
+   "choices": [
+    "RGB 4:4:4",
+    "YCbCr 4:4:4",
+    "YCbCr 4:2:2"
+   ],
+   "lo": 1,
+   "idx": 2,
+   "group": "Video"
+  },
+  {
+   "name": "color_out3",
+   "label": "Output 3 Colour space",
+   "kind": "combo",
+   "op": "color",
+   "fixed": {
+    "out": 3
+   },
+   "value": "x",
+   "choices": [
+    "RGB 4:4:4",
+    "YCbCr 4:4:4",
+    "YCbCr 4:2:2"
+   ],
+   "lo": 1,
+   "idx": 3,
+   "group": "Video"
+  },
+  {
+   "name": "color_out4",
+   "label": "Output 4 Colour space",
+   "kind": "combo",
+   "op": "color",
+   "fixed": {
+    "out": 4
+   },
+   "value": "x",
+   "choices": [
+    "RGB 4:4:4",
+    "YCbCr 4:4:4",
+    "YCbCr 4:2:2"
+   ],
+   "lo": 1,
+   "idx": 4,
+   "group": "Video"
+  },
+  {
+   "name": "edid_in1",
+   "label": "Input 1 EDID",
+   "kind": "combo",
+   "op": "edid",
+   "fixed": {
+    "in": 1
+   },
+   "value": "x",
+   "choices": [
+    "4K30 4:4:4, stereo",
+    "4K30 4:4:4, Dolby/DTS 5.1",
+    "1080p, stereo",
+    "1080p, Dolby/DTS 5.1",
+    "1920x1200, stereo",
+    "1360x768, stereo",
+    "1024x768, stereo",
+    "Copy from output 1",
+    "Copy from output 2",
+    "Copy from output 3",
+    "Copy from output 4"
+   ],
+   "lo": 1,
+   "key": "edid",
+   "idx": 1,
+   "group": "Video"
+  },
+  {
+   "name": "edid_in2",
+   "label": "Input 2 EDID",
+   "kind": "combo",
+   "op": "edid",
+   "fixed": {
+    "in": 2
+   },
+   "value": "x",
+   "choices": [
+    "4K30 4:4:4, stereo",
+    "4K30 4:4:4, Dolby/DTS 5.1",
+    "1080p, stereo",
+    "1080p, Dolby/DTS 5.1",
+    "1920x1200, stereo",
+    "1360x768, stereo",
+    "1024x768, stereo",
+    "Copy from output 1",
+    "Copy from output 2",
+    "Copy from output 3",
+    "Copy from output 4"
+   ],
+   "lo": 1,
+   "key": "edid",
+   "idx": 2,
+   "group": "Video"
+  },
+  {
+   "name": "edid_in3",
+   "label": "Input 3 EDID",
+   "kind": "combo",
+   "op": "edid",
+   "fixed": {
+    "in": 3
+   },
+   "value": "x",
+   "choices": [
+    "4K30 4:4:4, stereo",
+    "4K30 4:4:4, Dolby/DTS 5.1",
+    "1080p, stereo",
+    "1080p, Dolby/DTS 5.1",
+    "1920x1200, stereo",
+    "1360x768, stereo",
+    "1024x768, stereo",
+    "Copy from output 1",
+    "Copy from output 2",
+    "Copy from output 3",
+    "Copy from output 4"
+   ],
+   "lo": 1,
+   "key": "edid",
+   "idx": 3,
+   "group": "Video"
+  },
+  {
+   "name": "edid_in4",
+   "label": "Input 4 EDID",
+   "kind": "combo",
+   "op": "edid",
+   "fixed": {
+    "in": 4
+   },
+   "value": "x",
+   "choices": [
+    "4K30 4:4:4, stereo",
+    "4K30 4:4:4, Dolby/DTS 5.1",
+    "1080p, stereo",
+    "1080p, Dolby/DTS 5.1",
+    "1920x1200, stereo",
+    "1360x768, stereo",
+    "1024x768, stereo",
+    "Copy from output 1",
+    "Copy from output 2",
+    "Copy from output 3",
+    "Copy from output 4"
+   ],
+   "lo": 1,
+   "key": "edid",
+   "idx": 4,
+   "group": "Video"
+  },
+  {
+   "name": "mirror_out1",
+   "label": "Output 1 Mirror",
+   "kind": "combo",
+   "op": "mirror",
+   "fixed": {
+    "out": 1
+   },
+   "value": "x",
+   "choices": [
+    "Off",
+    "Flip left-right",
+    "Flip upside down",
+    "Both"
+   ],
+   "lo": 0,
+   "idx": 1,
+   "group": "Video wall"
+  },
+  {
+   "name": "mirror_out2",
+   "label": "Output 2 Mirror",
+   "kind": "combo",
+   "op": "mirror",
+   "fixed": {
+    "out": 2
+   },
+   "value": "x",
+   "choices": [
+    "Off",
+    "Flip left-right",
+    "Flip upside down",
+    "Both"
+   ],
+   "lo": 0,
+   "idx": 2,
+   "group": "Video wall"
+  },
+  {
+   "name": "mirror_out3",
+   "label": "Output 3 Mirror",
+   "kind": "combo",
+   "op": "mirror",
+   "fixed": {
+    "out": 3
+   },
+   "value": "x",
+   "choices": [
+    "Off",
+    "Flip left-right",
+    "Flip upside down",
+    "Both"
+   ],
+   "lo": 0,
+   "idx": 3,
+   "group": "Video wall"
+  },
+  {
+   "name": "mirror_out4",
+   "label": "Output 4 Mirror",
+   "kind": "combo",
+   "op": "mirror",
+   "fixed": {
+    "out": 4
+   },
+   "value": "x",
+   "choices": [
+    "Off",
+    "Flip left-right",
+    "Flip upside down",
+    "Both"
+   ],
+   "lo": 0,
+   "idx": 4,
+   "group": "Video wall"
+  },
+  {
+   "name": "h_bezel",
+   "label": "Bezel, left-right",
+   "kind": "combo",
+   "op": "h_bezel",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10"
+   ],
+   "lo": 0,
+   "key": "h_bezel",
+   "group": "Video wall"
+  },
+  {
+   "name": "v_bezel",
+   "label": "Bezel, top-bottom",
+   "kind": "combo",
+   "op": "v_bezel",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10"
+   ],
+   "lo": 0,
+   "key": "v_bezel",
+   "group": "Video wall"
+  },
+  {
+   "name": "beep",
+   "label": "Beep",
+   "kind": "toggle",
+   "op": "beep",
+   "fixed": {},
+   "value": "on",
+   "key": "beep",
+   "group": "System"
+  },
+  {
+   "name": "front_lock",
+   "label": "Lock the front panel",
+   "kind": "toggle",
+   "op": "front_lock",
+   "fixed": {},
+   "value": "on",
+   "key": "front_lock",
+   "group": "System"
+  },
+  {
+   "name": "power",
+   "label": "Power",
+   "kind": "led",
+   "key": "power",
+   "group": "Readings"
+  },
+  {
+   "name": "signal",
+   "label": "Signal",
+   "kind": "text",
+   "key": "signal",
+   "all": true,
+   "group": "Readings"
+  },
+  {
+   "name": "version",
+   "label": "Firmware",
+   "kind": "text",
+   "key": "version",
+   "group": "Readings"
+  }
+ ],
+ "qs": [
+  {
+   "key": "power",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "^\\s*[pP][oO][wW][eE][rR]\\s+([oO][nN]|[oO][fF][fF])",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "routes",
+   "kind": "inout",
+   "as": "str",
+   "re": {
+    "re": "[iI][nN][pP][uU][tT]\\s*(\\d)\\s*->\\s*[oO][uU][tT][pP][uU][tT]\\s*(\\d)",
+    "names": [
+     "in",
+     "out"
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "in"
+  },
+  {
+   "key": "signal",
+   "kind": "iv",
+   "as": "bool",
+   "re": {
+    "re": "[iI][nN][pP][uU][tT]\\s*(\\d)\\s*[tT][iI][mM][iI][nN][gG]:\\s*([^\\r\\n]+)",
+    "names": [
+     "i",
+     "v"
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "i",
+   "on": "^\\d"
+  },
+  {
+   "key": "stream",
+   "kind": "iv",
+   "as": "bool",
+   "re": {
+    "re": "[oO][uU][tT][pP][uU][tT]\\s*(\\d)\\s*[sS][tT][rR][eE][aA][mM]:\\s*([eE][nN][aA][bB][lL][eE]|[dD][iI][sS][aA][bB][lL][eE])",
+    "names": [
+     "i",
+     "v"
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "i",
+   "on": "^[eE][nN][aA][bB][lL][eE]"
+  },
+  {
+   "key": "resolution",
+   "kind": "iv",
+   "as": "str",
+   "re": {
+    "re": "[oO][uU][tT][pP][uU][tT]\\s*(\\d)\\s*[rR][eE][sS][oO][lL][uU][tT][iI][oO][nN]:\\s*(\\S+)",
+    "names": [
+     "i",
+     "v"
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "i"
+  },
+  {
+   "key": "edid",
+   "kind": "iv",
+   "as": "str",
+   "re": {
+    "re": "[iI][nN][pP][uU][tT]\\s*(\\d)\\s*[eE][dD][iI][dD]:\\s*([^\\r\\n]+)",
+    "names": [
+     "i",
+     "v"
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "i"
+  },
+  {
+   "key": "wall",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "[tT][vV] [wW][aA][lL][lL] [mM][oO][dD][eE]:\\s*(\\S+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "choices": [
+    "2x2",
+    "2x1",
+    "2x1-2",
+    "1x2",
+    "1x2-2",
+    "3x1",
+    "4x1",
+    "1x3",
+    "1x4",
+    "Matrix (no wall)"
+   ],
+   "base": 1
+  },
+  {
+   "key": "h_bezel",
+   "kind": "scalar",
+   "as": "int",
+   "re": {
+    "re": "[hH][oO][rR][iI][zZ][oO][nN][tT][aA][lL] [bB][eE][zZ][eE][lL]:\\s*(\\d+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "v_bezel",
+   "kind": "scalar",
+   "as": "int",
+   "re": {
+    "re": "[vV][eE][rR][tT][iI][cC][aA][lL] [bB][eE][zZ][eE][lL]:\\s*(\\d+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "beep",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "^\\s*[bB][eE][eE][pP]\\s+([oO][nN]|[oO][fF][fF])",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "front_lock",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "[pP][aA][nN][eE][lL] [bB][uU][tT][tT][oO][nN] [lL][oO][cC][kK]\\s+([oO][nN]|[oO][fF][fF])",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "wall_groups",
+   "kind": "inout",
+   "as": "str",
+   "re": {
+    "re": "[gG][rR][oO][uU][pP]\\s*(\\d)\\s*[iI][nN][pP][uU][tT]:\\s*[hH][dD][mM][iI]\\s*[iI][nN][pP][uU][tT]\\s*(\\d)",
+    "names": [
+     "out",
+     "in"
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "out"
+  },
+  {
+   "key": "version",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "[mM][cC][uU] [fF][wW] [vV][eE][rR][sS][iI][oO][nN]\\s*:\\s*[vV]?([\\d.]+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  }
+ ],
+ "asks": [
+  {
+   "cmd": "r power",
+   "keys": [
+    "power"
+   ],
+   "qs": [
+    {
+     "q": 1,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r av out 0",
+   "keys": [
+    "routes"
+   ],
+   "qs": [
+    {
+     "q": 2,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r status",
+   "keys": [
+    "signal"
+   ],
+   "qs": [
+    {
+     "q": 3,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r output 0 stream",
+   "keys": [
+    "stream"
+   ],
+   "qs": [
+    {
+     "q": 4,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r output 0 res",
+   "keys": [
+    "resolution"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r edid in 0",
+   "keys": [
+    "edid"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r tw mode",
+   "keys": [
+    "wall"
+   ],
+   "qs": [
+    {
+     "q": 7,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r tw h bezel",
+   "keys": [
+    "h_bezel"
+   ],
+   "qs": [
+    {
+     "q": 8,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r tw v bezel",
+   "keys": [
+    "v_bezel"
+   ],
+   "qs": [
+    {
+     "q": 9,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r beep",
+   "keys": [
+    "beep"
+   ],
+   "qs": [
+    {
+     "q": 10,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r lock",
+   "keys": [
+    "front_lock"
+   ],
+   "qs": [
+    {
+     "q": 11,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r tw group 0 source",
+   "keys": [
+    "wall_groups"
+   ],
+   "qs": [
+    {
+     "q": 12,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r fw version",
+   "keys": [
+    "version"
+   ],
+   "qs": [
+    {
+     "q": 13,
+     "n": 0
+    }
+   ]
+  }
+ ],
+ "events": [],
+ "zones": [
+  {
+   "name": "zone_out1",
+   "label": "Output 1",
+   "source": "route_out1",
+   "power": "stream_out1"
+  },
+  {
+   "name": "zone_out2",
+   "label": "Output 2",
+   "source": "route_out2",
+   "power": "stream_out2"
+  },
+  {
+   "name": "zone_out3",
+   "label": "Output 3",
+   "source": "route_out3",
+   "power": "stream_out3"
+  },
+  {
+   "name": "zone_out4",
+   "label": "Output 4",
+   "source": "route_out4",
+   "power": "stream_out4"
+  }
+ ]
+}

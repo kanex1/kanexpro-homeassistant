@@ -1,0 +1,2283 @@
+{
+ "model": "AUD-DTE-2CHAMP",
+ "version": "1.0.7",
+ "wire": {
+  "end": "\r\n",
+  "port": 8000,
+  "quiet": 0.3,
+  "timeout": 1.5
+ },
+ "refuse": {
+  "re": "^\\s*[eE]\\d{2}\\b|[pP][oO][wW][eE][rR] [iI][sS] [oO][fF][fF]",
+  "names": [],
+  "m": false,
+  "a0": false,
+  "a1": false
+ },
+ "inputs": [
+  "Nothing",
+  "Dante in 1",
+  "Dante in 2",
+  "Line in left",
+  "Line in right",
+  "Mixer 1",
+  "Mixer 2"
+ ],
+ "outputs": [
+  "Dante out 1",
+  "Dante out 2",
+  "Line out left",
+  "Line out right",
+  "Speaker left",
+  "Speaker right"
+ ],
+ "ops": {
+  "route": {
+   "Cmd": "s output {out} from {in}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 6
+    },
+    {
+     "Name": "in",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 6
+    }
+   ]
+  },
+  "volume": {
+   "Cmd": "s master vol {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 100
+    }
+   ]
+  },
+  "volume_step": {
+   "Cmd": "s master vol{x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 1,
+     "Words": [
+      "-",
+      "+"
+     ]
+    }
+   ]
+  },
+  "mute": {
+   "Cmd": "s master mute {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "on",
+     "Off": "off",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "out_volume": {
+   "Cmd": "s output {out} vol {x}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 6
+    },
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 100
+    }
+   ]
+  },
+  "out_mute": {
+   "Cmd": "s output {out} mute {on}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 6
+    },
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "on",
+     "Off": "off",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "delay": {
+   "Cmd": "s output {out} delay {x}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 6
+    },
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 50
+    }
+   ]
+  },
+  "out_stereo": {
+   "Cmd": "s output {pair} stereo {on}",
+   "Args": [
+    {
+     "Name": "pair",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 3
+    },
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "on",
+     "Off": "off",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "in_gain": {
+   "Cmd": "s input {in} gain {x}",
+   "Args": [
+    {
+     "Name": "in",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 4
+    },
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": -12,
+     "Hi": 12
+    }
+   ]
+  },
+  "in_mute": {
+   "Cmd": "s input {in} mute {on}",
+   "Args": [
+    {
+     "Name": "in",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 4
+    },
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "on",
+     "Off": "off",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "in_stereo": {
+   "Cmd": "s input {pair} stereo {on}",
+   "Args": [
+    {
+     "Name": "pair",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 2
+    },
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "on",
+     "Off": "off",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "eq_preset": {
+   "Cmd": "s output {out} eq preset {x}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 6
+    },
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 3
+    }
+   ]
+  },
+  "eq_stereo": {
+   "Cmd": "s output {pair} eq stereo {on}",
+   "Args": [
+    {
+     "Name": "pair",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 3
+    },
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "on",
+     "Off": "off",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "eq_clear": {
+   "Cmd": "s output {out} eq clear",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 6
+    }
+   ]
+  },
+  "power": {
+   "Cmd": "s power {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "on",
+     "Off": "off",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "auto_standby": {
+   "Cmd": "s auto stb {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 120
+    }
+   ]
+  },
+  "lcd": {
+   "Cmd": "s lcd {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 1,
+     "Words": [
+      "on",
+      "off"
+     ]
+    }
+   ]
+  },
+  "id_led": {
+   "Cmd": "s idled {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 1,
+     "Words": [
+      "on",
+      "off"
+     ]
+    }
+   ]
+  },
+  "find": {
+   "Cmd": "s idled {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 1,
+     "Words": [
+      "off",
+      "on"
+     ]
+    }
+   ]
+  },
+  "fan": {
+   "Cmd": "s fan {n} {x}",
+   "Args": [
+    {
+     "Name": "n",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 2
+    },
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 2,
+     "Words": [
+      "auto",
+      "on",
+      "off"
+     ]
+    }
+   ]
+  },
+  "trigger_off": {
+   "Cmd": "s trigger off",
+   "Args": []
+  },
+  "preset": {
+   "Cmd": "s preset recall {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 5
+    }
+   ]
+  },
+  "preset_save": {
+   "Cmd": "s preset save {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 5
+    }
+   ]
+  },
+  "preset_clear": {
+   "Cmd": "s preset clear {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 5
+    }
+   ]
+  }
+ },
+ "ctls": [
+  {
+   "name": "route_out_all",
+   "label": "All outputs Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 0
+   },
+   "value": "in",
+   "choices": [
+    "Nothing",
+    "Dante in 1",
+    "Dante in 2",
+    "Line in left",
+    "Line in right",
+    "Mixer 1",
+    "Mixer 2"
+   ],
+   "lo": 0,
+   "idx": 0,
+   "group": "Route"
+  },
+  {
+   "name": "route_out1",
+   "label": "Dante out 1 Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 1
+   },
+   "value": "in",
+   "choices": [
+    "Nothing",
+    "Dante in 1",
+    "Dante in 2",
+    "Line in left",
+    "Line in right",
+    "Mixer 1",
+    "Mixer 2"
+   ],
+   "lo": 0,
+   "idx": 1,
+   "group": "Route"
+  },
+  {
+   "name": "route_out2",
+   "label": "Dante out 2 Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 2
+   },
+   "value": "in",
+   "choices": [
+    "Nothing",
+    "Dante in 1",
+    "Dante in 2",
+    "Line in left",
+    "Line in right",
+    "Mixer 1",
+    "Mixer 2"
+   ],
+   "lo": 0,
+   "idx": 2,
+   "group": "Route"
+  },
+  {
+   "name": "route_out3",
+   "label": "Line out left Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 3
+   },
+   "value": "in",
+   "choices": [
+    "Nothing",
+    "Dante in 1",
+    "Dante in 2",
+    "Line in left",
+    "Line in right",
+    "Mixer 1",
+    "Mixer 2"
+   ],
+   "lo": 0,
+   "idx": 3,
+   "group": "Route"
+  },
+  {
+   "name": "route_out4",
+   "label": "Line out right Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 4
+   },
+   "value": "in",
+   "choices": [
+    "Nothing",
+    "Dante in 1",
+    "Dante in 2",
+    "Line in left",
+    "Line in right",
+    "Mixer 1",
+    "Mixer 2"
+   ],
+   "lo": 0,
+   "idx": 4,
+   "group": "Route"
+  },
+  {
+   "name": "route_out5",
+   "label": "Speaker left Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 5
+   },
+   "value": "in",
+   "choices": [
+    "Nothing",
+    "Dante in 1",
+    "Dante in 2",
+    "Line in left",
+    "Line in right",
+    "Mixer 1",
+    "Mixer 2"
+   ],
+   "lo": 0,
+   "idx": 5,
+   "group": "Route"
+  },
+  {
+   "name": "route_out6",
+   "label": "Speaker right Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 6
+   },
+   "value": "in",
+   "choices": [
+    "Nothing",
+    "Dante in 1",
+    "Dante in 2",
+    "Line in left",
+    "Line in right",
+    "Mixer 1",
+    "Mixer 2"
+   ],
+   "lo": 0,
+   "idx": 6,
+   "group": "Route"
+  },
+  {
+   "name": "volume",
+   "label": "Volume",
+   "kind": "knob",
+   "op": "volume",
+   "fixed": {},
+   "value": "x",
+   "min": 0,
+   "max": 100,
+   "key": "volume",
+   "group": "Sound"
+  },
+  {
+   "name": "volume_step",
+   "label": "Volume a step",
+   "kind": "combo",
+   "op": "volume_step",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Down",
+    "Up"
+   ],
+   "lo": 0,
+   "group": "Sound"
+  },
+  {
+   "name": "mute",
+   "label": "Mute everything",
+   "kind": "toggle",
+   "op": "mute",
+   "fixed": {},
+   "value": "on",
+   "key": "mute",
+   "group": "Sound"
+  },
+  {
+   "name": "out_volume_out1",
+   "label": "Dante out 1 Volume",
+   "kind": "knob",
+   "op": "out_volume",
+   "fixed": {
+    "out": 1
+   },
+   "value": "x",
+   "min": 0,
+   "max": 100,
+   "idx": 1,
+   "group": "Outputs"
+  },
+  {
+   "name": "out_volume_out2",
+   "label": "Dante out 2 Volume",
+   "kind": "knob",
+   "op": "out_volume",
+   "fixed": {
+    "out": 2
+   },
+   "value": "x",
+   "min": 0,
+   "max": 100,
+   "idx": 2,
+   "group": "Outputs"
+  },
+  {
+   "name": "out_volume_out3",
+   "label": "Line out left Volume",
+   "kind": "knob",
+   "op": "out_volume",
+   "fixed": {
+    "out": 3
+   },
+   "value": "x",
+   "min": 0,
+   "max": 100,
+   "idx": 3,
+   "group": "Outputs"
+  },
+  {
+   "name": "out_volume_out4",
+   "label": "Line out right Volume",
+   "kind": "knob",
+   "op": "out_volume",
+   "fixed": {
+    "out": 4
+   },
+   "value": "x",
+   "min": 0,
+   "max": 100,
+   "idx": 4,
+   "group": "Outputs"
+  },
+  {
+   "name": "out_volume_out5",
+   "label": "Speaker left Volume",
+   "kind": "knob",
+   "op": "out_volume",
+   "fixed": {
+    "out": 5
+   },
+   "value": "x",
+   "min": 0,
+   "max": 100,
+   "idx": 5,
+   "group": "Outputs"
+  },
+  {
+   "name": "out_volume_out6",
+   "label": "Speaker right Volume",
+   "kind": "knob",
+   "op": "out_volume",
+   "fixed": {
+    "out": 6
+   },
+   "value": "x",
+   "min": 0,
+   "max": 100,
+   "idx": 6,
+   "group": "Outputs"
+  },
+  {
+   "name": "out_mute_out1",
+   "label": "Dante out 1 Mute",
+   "kind": "toggle",
+   "op": "out_mute",
+   "fixed": {
+    "out": 1
+   },
+   "value": "on",
+   "idx": 1,
+   "group": "Outputs"
+  },
+  {
+   "name": "out_mute_out2",
+   "label": "Dante out 2 Mute",
+   "kind": "toggle",
+   "op": "out_mute",
+   "fixed": {
+    "out": 2
+   },
+   "value": "on",
+   "idx": 2,
+   "group": "Outputs"
+  },
+  {
+   "name": "out_mute_out3",
+   "label": "Line out left Mute",
+   "kind": "toggle",
+   "op": "out_mute",
+   "fixed": {
+    "out": 3
+   },
+   "value": "on",
+   "idx": 3,
+   "group": "Outputs"
+  },
+  {
+   "name": "out_mute_out4",
+   "label": "Line out right Mute",
+   "kind": "toggle",
+   "op": "out_mute",
+   "fixed": {
+    "out": 4
+   },
+   "value": "on",
+   "idx": 4,
+   "group": "Outputs"
+  },
+  {
+   "name": "out_mute_out5",
+   "label": "Speaker left Mute",
+   "kind": "toggle",
+   "op": "out_mute",
+   "fixed": {
+    "out": 5
+   },
+   "value": "on",
+   "idx": 5,
+   "group": "Outputs"
+  },
+  {
+   "name": "out_mute_out6",
+   "label": "Speaker right Mute",
+   "kind": "toggle",
+   "op": "out_mute",
+   "fixed": {
+    "out": 6
+   },
+   "value": "on",
+   "idx": 6,
+   "group": "Outputs"
+  },
+  {
+   "name": "delay_out1",
+   "label": "Dante out 1 Delay (ms)",
+   "kind": "combo",
+   "op": "delay",
+   "fixed": {
+    "out": 1
+   },
+   "value": "x",
+   "choices": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "40",
+    "41",
+    "42",
+    "43",
+    "44",
+    "45",
+    "46",
+    "47",
+    "48",
+    "49",
+    "50"
+   ],
+   "lo": 0,
+   "idx": 1,
+   "group": "Outputs"
+  },
+  {
+   "name": "delay_out2",
+   "label": "Dante out 2 Delay (ms)",
+   "kind": "combo",
+   "op": "delay",
+   "fixed": {
+    "out": 2
+   },
+   "value": "x",
+   "choices": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "40",
+    "41",
+    "42",
+    "43",
+    "44",
+    "45",
+    "46",
+    "47",
+    "48",
+    "49",
+    "50"
+   ],
+   "lo": 0,
+   "idx": 2,
+   "group": "Outputs"
+  },
+  {
+   "name": "delay_out3",
+   "label": "Line out left Delay (ms)",
+   "kind": "combo",
+   "op": "delay",
+   "fixed": {
+    "out": 3
+   },
+   "value": "x",
+   "choices": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "40",
+    "41",
+    "42",
+    "43",
+    "44",
+    "45",
+    "46",
+    "47",
+    "48",
+    "49",
+    "50"
+   ],
+   "lo": 0,
+   "idx": 3,
+   "group": "Outputs"
+  },
+  {
+   "name": "delay_out4",
+   "label": "Line out right Delay (ms)",
+   "kind": "combo",
+   "op": "delay",
+   "fixed": {
+    "out": 4
+   },
+   "value": "x",
+   "choices": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "40",
+    "41",
+    "42",
+    "43",
+    "44",
+    "45",
+    "46",
+    "47",
+    "48",
+    "49",
+    "50"
+   ],
+   "lo": 0,
+   "idx": 4,
+   "group": "Outputs"
+  },
+  {
+   "name": "delay_out5",
+   "label": "Speaker left Delay (ms)",
+   "kind": "combo",
+   "op": "delay",
+   "fixed": {
+    "out": 5
+   },
+   "value": "x",
+   "choices": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "40",
+    "41",
+    "42",
+    "43",
+    "44",
+    "45",
+    "46",
+    "47",
+    "48",
+    "49",
+    "50"
+   ],
+   "lo": 0,
+   "idx": 5,
+   "group": "Outputs"
+  },
+  {
+   "name": "delay_out6",
+   "label": "Speaker right Delay (ms)",
+   "kind": "combo",
+   "op": "delay",
+   "fixed": {
+    "out": 6
+   },
+   "value": "x",
+   "choices": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "40",
+    "41",
+    "42",
+    "43",
+    "44",
+    "45",
+    "46",
+    "47",
+    "48",
+    "49",
+    "50"
+   ],
+   "lo": 0,
+   "idx": 6,
+   "group": "Outputs"
+  },
+  {
+   "name": "out_stereo_pair1",
+   "label": "Dante out Stereo",
+   "kind": "toggle",
+   "op": "out_stereo",
+   "fixed": {
+    "pair": 1
+   },
+   "value": "on",
+   "idx": 1,
+   "group": "Outputs"
+  },
+  {
+   "name": "out_stereo_pair2",
+   "label": "Line out Stereo",
+   "kind": "toggle",
+   "op": "out_stereo",
+   "fixed": {
+    "pair": 2
+   },
+   "value": "on",
+   "idx": 2,
+   "group": "Outputs"
+  },
+  {
+   "name": "out_stereo_pair3",
+   "label": "Speaker out Stereo",
+   "kind": "toggle",
+   "op": "out_stereo",
+   "fixed": {
+    "pair": 3
+   },
+   "value": "on",
+   "idx": 3,
+   "group": "Outputs"
+  },
+  {
+   "name": "in_gain_in1",
+   "label": "Dante in 1 Gain (dB)",
+   "kind": "combo",
+   "op": "in_gain",
+   "fixed": {
+    "in": 1
+   },
+   "value": "x",
+   "choices": [
+    "-12",
+    "-11",
+    "-10",
+    "-9",
+    "-8",
+    "-7",
+    "-6",
+    "-5",
+    "-4",
+    "-3",
+    "-2",
+    "-1",
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12"
+   ],
+   "lo": -12,
+   "idx": 1,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_gain_in2",
+   "label": "Dante in 2 Gain (dB)",
+   "kind": "combo",
+   "op": "in_gain",
+   "fixed": {
+    "in": 2
+   },
+   "value": "x",
+   "choices": [
+    "-12",
+    "-11",
+    "-10",
+    "-9",
+    "-8",
+    "-7",
+    "-6",
+    "-5",
+    "-4",
+    "-3",
+    "-2",
+    "-1",
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12"
+   ],
+   "lo": -12,
+   "idx": 2,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_gain_in3",
+   "label": "Line in left Gain (dB)",
+   "kind": "combo",
+   "op": "in_gain",
+   "fixed": {
+    "in": 3
+   },
+   "value": "x",
+   "choices": [
+    "-12",
+    "-11",
+    "-10",
+    "-9",
+    "-8",
+    "-7",
+    "-6",
+    "-5",
+    "-4",
+    "-3",
+    "-2",
+    "-1",
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12"
+   ],
+   "lo": -12,
+   "idx": 3,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_gain_in4",
+   "label": "Line in right Gain (dB)",
+   "kind": "combo",
+   "op": "in_gain",
+   "fixed": {
+    "in": 4
+   },
+   "value": "x",
+   "choices": [
+    "-12",
+    "-11",
+    "-10",
+    "-9",
+    "-8",
+    "-7",
+    "-6",
+    "-5",
+    "-4",
+    "-3",
+    "-2",
+    "-1",
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12"
+   ],
+   "lo": -12,
+   "idx": 4,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_mute_in1",
+   "label": "Dante in 1 Mute",
+   "kind": "toggle",
+   "op": "in_mute",
+   "fixed": {
+    "in": 1
+   },
+   "value": "on",
+   "idx": 1,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_mute_in2",
+   "label": "Dante in 2 Mute",
+   "kind": "toggle",
+   "op": "in_mute",
+   "fixed": {
+    "in": 2
+   },
+   "value": "on",
+   "idx": 2,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_mute_in3",
+   "label": "Line in left Mute",
+   "kind": "toggle",
+   "op": "in_mute",
+   "fixed": {
+    "in": 3
+   },
+   "value": "on",
+   "idx": 3,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_mute_in4",
+   "label": "Line in right Mute",
+   "kind": "toggle",
+   "op": "in_mute",
+   "fixed": {
+    "in": 4
+   },
+   "value": "on",
+   "idx": 4,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_stereo_pair1",
+   "label": "Dante in Stereo",
+   "kind": "toggle",
+   "op": "in_stereo",
+   "fixed": {
+    "pair": 1
+   },
+   "value": "on",
+   "idx": 1,
+   "group": "Inputs"
+  },
+  {
+   "name": "in_stereo_pair2",
+   "label": "Line in Stereo",
+   "kind": "toggle",
+   "op": "in_stereo",
+   "fixed": {
+    "pair": 2
+   },
+   "value": "on",
+   "idx": 2,
+   "group": "Inputs"
+  },
+  {
+   "name": "eq_preset_out1",
+   "label": "Dante out 1 EQ",
+   "kind": "combo",
+   "op": "eq_preset",
+   "fixed": {
+    "out": 1
+   },
+   "value": "x",
+   "choices": [
+    "Flat",
+    "Custom 1",
+    "Custom 2"
+   ],
+   "lo": 1,
+   "idx": 1,
+   "group": "EQ"
+  },
+  {
+   "name": "eq_preset_out2",
+   "label": "Dante out 2 EQ",
+   "kind": "combo",
+   "op": "eq_preset",
+   "fixed": {
+    "out": 2
+   },
+   "value": "x",
+   "choices": [
+    "Flat",
+    "Custom 1",
+    "Custom 2"
+   ],
+   "lo": 1,
+   "idx": 2,
+   "group": "EQ"
+  },
+  {
+   "name": "eq_preset_out3",
+   "label": "Line out left EQ",
+   "kind": "combo",
+   "op": "eq_preset",
+   "fixed": {
+    "out": 3
+   },
+   "value": "x",
+   "choices": [
+    "Flat",
+    "Custom 1",
+    "Custom 2"
+   ],
+   "lo": 1,
+   "idx": 3,
+   "group": "EQ"
+  },
+  {
+   "name": "eq_preset_out4",
+   "label": "Line out right EQ",
+   "kind": "combo",
+   "op": "eq_preset",
+   "fixed": {
+    "out": 4
+   },
+   "value": "x",
+   "choices": [
+    "Flat",
+    "Custom 1",
+    "Custom 2"
+   ],
+   "lo": 1,
+   "idx": 4,
+   "group": "EQ"
+  },
+  {
+   "name": "eq_preset_out5",
+   "label": "Speaker left EQ",
+   "kind": "combo",
+   "op": "eq_preset",
+   "fixed": {
+    "out": 5
+   },
+   "value": "x",
+   "choices": [
+    "Flat",
+    "Custom 1",
+    "Custom 2"
+   ],
+   "lo": 1,
+   "idx": 5,
+   "group": "EQ"
+  },
+  {
+   "name": "eq_preset_out6",
+   "label": "Speaker right EQ",
+   "kind": "combo",
+   "op": "eq_preset",
+   "fixed": {
+    "out": 6
+   },
+   "value": "x",
+   "choices": [
+    "Flat",
+    "Custom 1",
+    "Custom 2"
+   ],
+   "lo": 1,
+   "idx": 6,
+   "group": "EQ"
+  },
+  {
+   "name": "eq_stereo_pair1",
+   "label": "Dante out Same EQ left and right",
+   "kind": "toggle",
+   "op": "eq_stereo",
+   "fixed": {
+    "pair": 1
+   },
+   "value": "on",
+   "idx": 1,
+   "group": "EQ"
+  },
+  {
+   "name": "eq_stereo_pair2",
+   "label": "Line out Same EQ left and right",
+   "kind": "toggle",
+   "op": "eq_stereo",
+   "fixed": {
+    "pair": 2
+   },
+   "value": "on",
+   "idx": 2,
+   "group": "EQ"
+  },
+  {
+   "name": "eq_stereo_pair3",
+   "label": "Speaker out Same EQ left and right",
+   "kind": "toggle",
+   "op": "eq_stereo",
+   "fixed": {
+    "pair": 3
+   },
+   "value": "on",
+   "idx": 3,
+   "group": "EQ"
+  },
+  {
+   "name": "eq_clear_out1",
+   "label": "Dante out 1 Clear the EQ",
+   "kind": "trigger",
+   "op": "eq_clear",
+   "fixed": {
+    "out": 1
+   },
+   "idx": 1,
+   "group": "EQ"
+  },
+  {
+   "name": "eq_clear_out2",
+   "label": "Dante out 2 Clear the EQ",
+   "kind": "trigger",
+   "op": "eq_clear",
+   "fixed": {
+    "out": 2
+   },
+   "idx": 2,
+   "group": "EQ"
+  },
+  {
+   "name": "eq_clear_out3",
+   "label": "Line out left Clear the EQ",
+   "kind": "trigger",
+   "op": "eq_clear",
+   "fixed": {
+    "out": 3
+   },
+   "idx": 3,
+   "group": "EQ"
+  },
+  {
+   "name": "eq_clear_out4",
+   "label": "Line out right Clear the EQ",
+   "kind": "trigger",
+   "op": "eq_clear",
+   "fixed": {
+    "out": 4
+   },
+   "idx": 4,
+   "group": "EQ"
+  },
+  {
+   "name": "eq_clear_out5",
+   "label": "Speaker left Clear the EQ",
+   "kind": "trigger",
+   "op": "eq_clear",
+   "fixed": {
+    "out": 5
+   },
+   "idx": 5,
+   "group": "EQ"
+  },
+  {
+   "name": "eq_clear_out6",
+   "label": "Speaker right Clear the EQ",
+   "kind": "trigger",
+   "op": "eq_clear",
+   "fixed": {
+    "out": 6
+   },
+   "idx": 6,
+   "group": "EQ"
+  },
+  {
+   "name": "power_on",
+   "label": "Power On",
+   "kind": "trigger",
+   "op": "power",
+   "fixed": {
+    "on": true
+   },
+   "group": "Power"
+  },
+  {
+   "name": "power_standby",
+   "label": "Power Standby",
+   "kind": "trigger",
+   "op": "power",
+   "fixed": {
+    "on": false
+   },
+   "group": "Power"
+  },
+  {
+   "name": "auto_standby",
+   "label": "Standby after no sound (min, 0 = never)",
+   "kind": "knob",
+   "op": "auto_standby",
+   "fixed": {},
+   "value": "x",
+   "min": 0,
+   "max": 120,
+   "key": "auto_standby",
+   "group": "System"
+  },
+  {
+   "name": "lcd",
+   "label": "Volume display",
+   "kind": "combo",
+   "op": "lcd",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Always on",
+    "Always off"
+   ],
+   "lo": 0,
+   "group": "System"
+  },
+  {
+   "name": "id_led",
+   "label": "ID light",
+   "kind": "combo",
+   "op": "id_led",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Always on",
+    "Always off"
+   ],
+   "lo": 0,
+   "group": "System"
+  },
+  {
+   "name": "find",
+   "label": "Find it",
+   "kind": "combo",
+   "op": "find",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "off",
+    "on"
+   ],
+   "lo": 0,
+   "group": "Find it"
+  },
+  {
+   "name": "fan_n1",
+   "label": "Fan 1 Fan",
+   "kind": "combo",
+   "op": "fan",
+   "fixed": {
+    "n": 1
+   },
+   "value": "x",
+   "choices": [
+    "Auto",
+    "Always on",
+    "Always off"
+   ],
+   "lo": 0,
+   "idx": 1,
+   "group": "System"
+  },
+  {
+   "name": "fan_n2",
+   "label": "Fan 2 Fan",
+   "kind": "combo",
+   "op": "fan",
+   "fixed": {
+    "n": 2
+   },
+   "value": "x",
+   "choices": [
+    "Auto",
+    "Always on",
+    "Always off"
+   ],
+   "lo": 0,
+   "idx": 2,
+   "group": "System"
+  },
+  {
+   "name": "trigger_off",
+   "label": "Trigger input",
+   "kind": "trigger",
+   "op": "trigger_off",
+   "fixed": {},
+   "group": "System"
+  },
+  {
+   "name": "preset_1",
+   "label": "Presets 1",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 1
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_2",
+   "label": "Presets 2",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 2
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_3",
+   "label": "Presets 3",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 3
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_4",
+   "label": "Presets 4",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 4
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_5",
+   "label": "Presets 5",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 5
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_1",
+   "label": "Save 1",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 1
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_2",
+   "label": "Save 2",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 2
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_3",
+   "label": "Save 3",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 3
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_4",
+   "label": "Save 4",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 4
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_5",
+   "label": "Save 5",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 5
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_clear_1",
+   "label": "Clear a preset 1",
+   "kind": "trigger",
+   "op": "preset_clear",
+   "fixed": {
+    "x": 1
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_clear_2",
+   "label": "Clear a preset 2",
+   "kind": "trigger",
+   "op": "preset_clear",
+   "fixed": {
+    "x": 2
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_clear_3",
+   "label": "Clear a preset 3",
+   "kind": "trigger",
+   "op": "preset_clear",
+   "fixed": {
+    "x": 3
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_clear_4",
+   "label": "Clear a preset 4",
+   "kind": "trigger",
+   "op": "preset_clear",
+   "fixed": {
+    "x": 4
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_clear_5",
+   "label": "Clear a preset 5",
+   "kind": "trigger",
+   "op": "preset_clear",
+   "fixed": {
+    "x": 5
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "power",
+   "label": "Power",
+   "kind": "led",
+   "key": "power",
+   "group": "Readings"
+  },
+  {
+   "name": "firmware",
+   "label": "Firmware",
+   "kind": "text",
+   "key": "firmware",
+   "group": "Readings"
+  },
+  {
+   "name": "ip_mode",
+   "label": "IP mode",
+   "kind": "text",
+   "key": "ip_mode",
+   "group": "Readings"
+  },
+  {
+   "name": "ip",
+   "label": "Address",
+   "kind": "text",
+   "key": "ip",
+   "group": "Readings"
+  },
+  {
+   "name": "subnet",
+   "label": "Subnet mask",
+   "kind": "text",
+   "key": "subnet",
+   "group": "Readings"
+  },
+  {
+   "name": "gateway",
+   "label": "Gateway",
+   "kind": "text",
+   "key": "gateway",
+   "group": "Readings"
+  },
+  {
+   "name": "tcp_port",
+   "label": "Control port",
+   "kind": "text",
+   "key": "tcp_port",
+   "group": "Readings"
+  },
+  {
+   "name": "telnet_port",
+   "label": "Telnet port",
+   "kind": "text",
+   "key": "telnet_port",
+   "group": "Readings"
+  }
+ ],
+ "qs": [
+  {
+   "key": "volume",
+   "kind": "scalar",
+   "as": "int",
+   "re": {
+    "re": "(\\d+)\\D*$",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": true
+   },
+   "first": "#1"
+  },
+  {
+   "key": "mute",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "(\\S+)\\s*$",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": true
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "power",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "(\\S+)\\s*$",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": true
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "auto_standby",
+   "kind": "scalar",
+   "as": "int",
+   "re": {
+    "re": "(\\d+)\\s*min",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "firmware",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "^(MCU .*)$",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "#1"
+  },
+  {
+   "key": "ip_mode",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "^[iI][pP] [mM][oO][dD][eE]:\\s*(\\S+)",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "ip",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "^[iI][pP]:\\s*(\\S+)",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "subnet",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "^[sS][uU][bB][nN][eE][tT] [mM][aA][sS][kK]:\\s*(\\S+)",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "gateway",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "^[gG][aA][tT][eE][wW][aA][yY]:\\s*(\\S+)",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "tcp_port",
+   "kind": "scalar",
+   "as": "int",
+   "re": {
+    "re": "^[tT][cC][pP]/[iI][pP] [pP][oO][rR][tT]:\\s*(\\d+)",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "telnet_port",
+   "kind": "scalar",
+   "as": "int",
+   "re": {
+    "re": "^[tT][eE][lL][nN][eE][tT] [pP][oO][rR][tT]:\\s*(\\d+)",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": false
+   },
+   "first": "#1"
+  }
+ ],
+ "asks": [
+  {
+   "cmd": "r master vol",
+   "keys": [
+    "volume"
+   ],
+   "qs": [
+    {
+     "q": 1,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r master mute",
+   "keys": [
+    "mute"
+   ],
+   "qs": [
+    {
+     "q": 2,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r power",
+   "keys": [
+    "power"
+   ],
+   "qs": [
+    {
+     "q": 3,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r auto stb",
+   "keys": [
+    "auto_standby"
+   ],
+   "qs": [
+    {
+     "q": 4,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r fw version",
+   "keys": [
+    "firmware"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r ipconfig",
+   "keys": [
+    "ip_mode",
+    "ip",
+    "subnet",
+    "gateway",
+    "tcp_port",
+    "telnet_port"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 0
+    },
+    {
+     "q": 7,
+     "n": 0
+    },
+    {
+     "q": 8,
+     "n": 0
+    },
+    {
+     "q": 9,
+     "n": 0
+    },
+    {
+     "q": 10,
+     "n": 0
+    },
+    {
+     "q": 11,
+     "n": 0
+    }
+   ]
+  }
+ ],
+ "events": [],
+ "zones": [
+  {
+   "name": "zone_out1",
+   "label": "Dante out 1",
+   "source": "route_out1",
+   "power": {
+    "on": "power_on",
+    "off": "power_standby",
+    "key": "power"
+   },
+   "volume": "out_volume_out1",
+   "mute": "out_mute_out1"
+  },
+  {
+   "name": "zone_out2",
+   "label": "Dante out 2",
+   "source": "route_out2",
+   "power": {
+    "on": "power_on",
+    "off": "power_standby",
+    "key": "power"
+   },
+   "volume": "out_volume_out2",
+   "mute": "out_mute_out2"
+  },
+  {
+   "name": "zone_out3",
+   "label": "Line out left",
+   "source": "route_out3",
+   "power": {
+    "on": "power_on",
+    "off": "power_standby",
+    "key": "power"
+   },
+   "volume": "out_volume_out3",
+   "mute": "out_mute_out3"
+  },
+  {
+   "name": "zone_out4",
+   "label": "Line out right",
+   "source": "route_out4",
+   "power": {
+    "on": "power_on",
+    "off": "power_standby",
+    "key": "power"
+   },
+   "volume": "out_volume_out4",
+   "mute": "out_mute_out4"
+  },
+  {
+   "name": "zone_out5",
+   "label": "Speaker left",
+   "source": "route_out5",
+   "power": {
+    "on": "power_on",
+    "off": "power_standby",
+    "key": "power"
+   },
+   "volume": "out_volume_out5",
+   "mute": "out_mute_out5"
+  },
+  {
+   "name": "zone_out6",
+   "label": "Speaker right",
+   "source": "route_out6",
+   "power": {
+    "on": "power_on",
+    "off": "power_standby",
+    "key": "power"
+   },
+   "volume": "out_volume_out6",
+   "mute": "out_mute_out6"
+  }
+ ]
+}

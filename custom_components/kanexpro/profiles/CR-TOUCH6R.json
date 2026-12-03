@@ -1,0 +1,2013 @@
+{
+ "model": "CR-TOUCH6R",
+ "version": "1.0.7",
+ "wire": {
+  "end": "\r\n",
+  "port": 6971,
+  "quiet": 0.3,
+  "timeout": 1.5,
+  "events": true
+ },
+ "refuse": {
+  "re": "(\\b[eE][rR][rR][oO][rR]\\b|\\b[eE][rR][rR]\\b|[uU][nN][kK][nN][oO][wW][nN]|[iI][nN][vV][aA][lL][iI][dD]|[iI][lL][lL][eE][gG][aA][lL]|\\b[fF][aA][iI][lL]([eE][dD]|[uU][rR][eE])?\\b|[nN][oO][tT] [sS][uU][pP][pP][oO][rR][tT]|[uU][nN][sS][uU][pP][pP][oO][rR][tT][eE][dD]|[wW][rR][oO][nN][gG]|[oO][uU][tT] [oO][fF] [rR][aA][nN][gG][eE]|[cC][oO][mM][mM][aA][nN][dD] [nN][oO][tT] [fF][oO][uU][nN][dD])",
+  "names": [
+   null,
+   null
+  ],
+  "m": false,
+  "a0": true,
+  "a1": true
+ },
+ "inputs": [],
+ "outputs": [],
+ "ops": {
+  "title": {
+   "Cmd": "T TT={text}",
+   "Args": [
+    {
+     "Name": "text",
+     "Text": true,
+     "Max": 20
+    }
+   ]
+  },
+  "subtitle": {
+   "Cmd": "T T2={text}",
+   "Args": [
+    {
+     "Name": "text",
+     "Text": true,
+     "Max": 40
+    }
+   ]
+  },
+  "page": {
+   "Cmd": "T PG={x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Lo": 0,
+     "Hi": 2,
+     "Words": [
+      "Home",
+      "Audio",
+      "Settings"
+     ]
+    }
+   ]
+  },
+  "theme": {
+   "Cmd": "T TH={x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Lo": 0,
+     "Hi": 1
+    }
+   ]
+  },
+  "label": {
+   "Cmd": "T L{ch}={text}",
+   "Args": [
+    {
+     "Name": "ch",
+     "Lo": 1,
+     "Hi": 6
+    },
+    {
+     "Name": "text",
+     "Text": true,
+     "Max": 20
+    }
+   ]
+  },
+  "look": {
+   "Cmd": "T S{ch}={x}",
+   "Args": [
+    {
+     "Name": "ch",
+     "Lo": 1,
+     "Hi": 6
+    },
+    {
+     "Name": "x",
+     "Lo": 0,
+     "Hi": 2
+    }
+   ]
+  },
+  "hidden": {
+   "Cmd": "T H{ch}={on}",
+   "Args": [
+    {
+     "Name": "ch",
+     "Lo": 1,
+     "Hi": 6
+    },
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "1",
+     "Off": "0"
+    }
+   ]
+  },
+  "icon": {
+   "Cmd": "T I{ch}={x}",
+   "Args": [
+    {
+     "Name": "ch",
+     "Lo": 1,
+     "Hi": 6
+    },
+    {
+     "Name": "x",
+     "Lo": 0,
+     "Hi": 23,
+     "Words": [
+      "projector",
+      "laptop",
+      "pc",
+      "camera",
+      "doc-cam",
+      "display",
+      "wall-2x2",
+      "play",
+      "globe",
+      "disc",
+      "music",
+      "wireless",
+      "mic",
+      "speaker",
+      "people",
+      "light-on",
+      "light-dim",
+      "light-off",
+      "curtains",
+      "screen-down",
+      "screen-up",
+      "power",
+      "star",
+      "x"
+     ]
+    }
+   ]
+  },
+  "volume": {
+   "Cmd": "T SV={v}",
+   "Args": [
+    {
+     "Name": "v",
+     "Lo": 0,
+     "Hi": 100
+    }
+   ]
+  },
+  "mute": {
+   "Cmd": "T MU={on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "1",
+     "Off": "0"
+    }
+   ]
+  },
+  "power": {
+   "Cmd": "T PW={on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "1",
+     "Off": "0"
+    }
+   ]
+  },
+  "mics": {
+   "Cmd": "T A2V={v}",
+   "Args": [
+    {
+     "Name": "v",
+     "Lo": 0,
+     "Hi": 100
+    }
+   ]
+  },
+  "room_mute": {
+   "Cmd": "T A1M={on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "1",
+     "Off": "0"
+    }
+   ]
+  },
+  "mics_mute": {
+   "Cmd": "T A2M={on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "1",
+     "Off": "0"
+    }
+   ]
+  },
+  "sound_from": {
+   "Cmd": "T AS={x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Lo": 1,
+     "Hi": 4
+    }
+   ]
+  },
+  "sound_name": {
+   "Cmd": "T AL{ch}={text}",
+   "Args": [
+    {
+     "Name": "ch",
+     "Lo": 1,
+     "Hi": 4
+    },
+    {
+     "Name": "text",
+     "Text": true,
+     "Max": 20
+    }
+   ]
+  },
+  "clock": {
+   "Cmd": "T TZ={v}",
+   "Args": [
+    {
+     "Name": "v",
+     "Lo": -720,
+     "Hi": 840,
+     "Add": -480
+    }
+   ]
+  }
+ },
+ "ctls": [
+  {
+   "name": "title",
+   "label": "Screen Title",
+   "kind": "words",
+   "op": "title",
+   "fixed": {},
+   "value": "text",
+   "max": 20,
+   "key": "title",
+   "group": "Screen"
+  },
+  {
+   "name": "subtitle",
+   "label": "Screen Subtitle",
+   "kind": "words",
+   "op": "subtitle",
+   "fixed": {},
+   "value": "text",
+   "max": 40,
+   "key": "subtitle",
+   "group": "Screen"
+  },
+  {
+   "name": "page",
+   "label": "Screen Page shown",
+   "kind": "combo",
+   "op": "page",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Home",
+    "Audio",
+    "Settings"
+   ],
+   "lo": 0,
+   "key": "page",
+   "group": "Screen"
+  },
+  {
+   "name": "theme",
+   "label": "Screen Light or dark look",
+   "kind": "combo",
+   "op": "theme",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Dark",
+    "Light"
+   ],
+   "lo": 0,
+   "key": "theme",
+   "group": "Screen"
+  },
+  {
+   "name": "label_tile1",
+   "label": "Tile 1 Words",
+   "kind": "words",
+   "op": "label",
+   "fixed": {
+    "ch": 1
+   },
+   "value": "text",
+   "max": 20,
+   "key": "label",
+   "idx": 1,
+   "group": "Tiles"
+  },
+  {
+   "name": "look_tile1",
+   "label": "Tile 1 Look",
+   "kind": "combo",
+   "op": "look",
+   "fixed": {
+    "ch": 1
+   },
+   "value": "x",
+   "choices": [
+    "Off",
+    "On",
+    "Disabled"
+   ],
+   "lo": 0,
+   "key": "look",
+   "idx": 1,
+   "group": "Tiles"
+  },
+  {
+   "name": "hidden_tile1",
+   "label": "Tile 1 Hidden",
+   "kind": "toggle",
+   "op": "hidden",
+   "fixed": {
+    "ch": 1
+   },
+   "value": "on",
+   "key": "hidden",
+   "idx": 1,
+   "group": "Tiles"
+  },
+  {
+   "name": "icon_tile1",
+   "label": "Tile 1 Picture",
+   "kind": "combo",
+   "op": "icon",
+   "fixed": {
+    "ch": 1
+   },
+   "value": "x",
+   "choices": [
+    "projector",
+    "laptop",
+    "pc",
+    "camera",
+    "doc-cam",
+    "display",
+    "wall-2x2",
+    "play",
+    "globe",
+    "disc",
+    "music",
+    "wireless",
+    "mic",
+    "speaker",
+    "people",
+    "light-on",
+    "light-dim",
+    "light-off",
+    "curtains",
+    "screen-down",
+    "screen-up",
+    "power",
+    "star",
+    "x"
+   ],
+   "lo": 0,
+   "key": "icon",
+   "idx": 1,
+   "group": "Tiles"
+  },
+  {
+   "name": "pressed_tile1",
+   "label": "Tile 1 Pressed",
+   "kind": "led",
+   "idx": 1,
+   "group": "Tiles",
+   "event": true
+  },
+  {
+   "name": "label_tile2",
+   "label": "Tile 2 Words",
+   "kind": "words",
+   "op": "label",
+   "fixed": {
+    "ch": 2
+   },
+   "value": "text",
+   "max": 20,
+   "key": "label",
+   "idx": 2,
+   "group": "Tiles"
+  },
+  {
+   "name": "look_tile2",
+   "label": "Tile 2 Look",
+   "kind": "combo",
+   "op": "look",
+   "fixed": {
+    "ch": 2
+   },
+   "value": "x",
+   "choices": [
+    "Off",
+    "On",
+    "Disabled"
+   ],
+   "lo": 0,
+   "key": "look",
+   "idx": 2,
+   "group": "Tiles"
+  },
+  {
+   "name": "hidden_tile2",
+   "label": "Tile 2 Hidden",
+   "kind": "toggle",
+   "op": "hidden",
+   "fixed": {
+    "ch": 2
+   },
+   "value": "on",
+   "key": "hidden",
+   "idx": 2,
+   "group": "Tiles"
+  },
+  {
+   "name": "icon_tile2",
+   "label": "Tile 2 Picture",
+   "kind": "combo",
+   "op": "icon",
+   "fixed": {
+    "ch": 2
+   },
+   "value": "x",
+   "choices": [
+    "projector",
+    "laptop",
+    "pc",
+    "camera",
+    "doc-cam",
+    "display",
+    "wall-2x2",
+    "play",
+    "globe",
+    "disc",
+    "music",
+    "wireless",
+    "mic",
+    "speaker",
+    "people",
+    "light-on",
+    "light-dim",
+    "light-off",
+    "curtains",
+    "screen-down",
+    "screen-up",
+    "power",
+    "star",
+    "x"
+   ],
+   "lo": 0,
+   "key": "icon",
+   "idx": 2,
+   "group": "Tiles"
+  },
+  {
+   "name": "pressed_tile2",
+   "label": "Tile 2 Pressed",
+   "kind": "led",
+   "idx": 2,
+   "group": "Tiles",
+   "event": true
+  },
+  {
+   "name": "label_tile3",
+   "label": "Tile 3 Words",
+   "kind": "words",
+   "op": "label",
+   "fixed": {
+    "ch": 3
+   },
+   "value": "text",
+   "max": 20,
+   "key": "label",
+   "idx": 3,
+   "group": "Tiles"
+  },
+  {
+   "name": "look_tile3",
+   "label": "Tile 3 Look",
+   "kind": "combo",
+   "op": "look",
+   "fixed": {
+    "ch": 3
+   },
+   "value": "x",
+   "choices": [
+    "Off",
+    "On",
+    "Disabled"
+   ],
+   "lo": 0,
+   "key": "look",
+   "idx": 3,
+   "group": "Tiles"
+  },
+  {
+   "name": "hidden_tile3",
+   "label": "Tile 3 Hidden",
+   "kind": "toggle",
+   "op": "hidden",
+   "fixed": {
+    "ch": 3
+   },
+   "value": "on",
+   "key": "hidden",
+   "idx": 3,
+   "group": "Tiles"
+  },
+  {
+   "name": "icon_tile3",
+   "label": "Tile 3 Picture",
+   "kind": "combo",
+   "op": "icon",
+   "fixed": {
+    "ch": 3
+   },
+   "value": "x",
+   "choices": [
+    "projector",
+    "laptop",
+    "pc",
+    "camera",
+    "doc-cam",
+    "display",
+    "wall-2x2",
+    "play",
+    "globe",
+    "disc",
+    "music",
+    "wireless",
+    "mic",
+    "speaker",
+    "people",
+    "light-on",
+    "light-dim",
+    "light-off",
+    "curtains",
+    "screen-down",
+    "screen-up",
+    "power",
+    "star",
+    "x"
+   ],
+   "lo": 0,
+   "key": "icon",
+   "idx": 3,
+   "group": "Tiles"
+  },
+  {
+   "name": "pressed_tile3",
+   "label": "Tile 3 Pressed",
+   "kind": "led",
+   "idx": 3,
+   "group": "Tiles",
+   "event": true
+  },
+  {
+   "name": "label_tile4",
+   "label": "Tile 4 Words",
+   "kind": "words",
+   "op": "label",
+   "fixed": {
+    "ch": 4
+   },
+   "value": "text",
+   "max": 20,
+   "key": "label",
+   "idx": 4,
+   "group": "Tiles"
+  },
+  {
+   "name": "look_tile4",
+   "label": "Tile 4 Look",
+   "kind": "combo",
+   "op": "look",
+   "fixed": {
+    "ch": 4
+   },
+   "value": "x",
+   "choices": [
+    "Off",
+    "On",
+    "Disabled"
+   ],
+   "lo": 0,
+   "key": "look",
+   "idx": 4,
+   "group": "Tiles"
+  },
+  {
+   "name": "hidden_tile4",
+   "label": "Tile 4 Hidden",
+   "kind": "toggle",
+   "op": "hidden",
+   "fixed": {
+    "ch": 4
+   },
+   "value": "on",
+   "key": "hidden",
+   "idx": 4,
+   "group": "Tiles"
+  },
+  {
+   "name": "icon_tile4",
+   "label": "Tile 4 Picture",
+   "kind": "combo",
+   "op": "icon",
+   "fixed": {
+    "ch": 4
+   },
+   "value": "x",
+   "choices": [
+    "projector",
+    "laptop",
+    "pc",
+    "camera",
+    "doc-cam",
+    "display",
+    "wall-2x2",
+    "play",
+    "globe",
+    "disc",
+    "music",
+    "wireless",
+    "mic",
+    "speaker",
+    "people",
+    "light-on",
+    "light-dim",
+    "light-off",
+    "curtains",
+    "screen-down",
+    "screen-up",
+    "power",
+    "star",
+    "x"
+   ],
+   "lo": 0,
+   "key": "icon",
+   "idx": 4,
+   "group": "Tiles"
+  },
+  {
+   "name": "pressed_tile4",
+   "label": "Tile 4 Pressed",
+   "kind": "led",
+   "idx": 4,
+   "group": "Tiles",
+   "event": true
+  },
+  {
+   "name": "label_tile5",
+   "label": "Tile 5 Words",
+   "kind": "words",
+   "op": "label",
+   "fixed": {
+    "ch": 5
+   },
+   "value": "text",
+   "max": 20,
+   "key": "label",
+   "idx": 5,
+   "group": "Tiles"
+  },
+  {
+   "name": "look_tile5",
+   "label": "Tile 5 Look",
+   "kind": "combo",
+   "op": "look",
+   "fixed": {
+    "ch": 5
+   },
+   "value": "x",
+   "choices": [
+    "Off",
+    "On",
+    "Disabled"
+   ],
+   "lo": 0,
+   "key": "look",
+   "idx": 5,
+   "group": "Tiles"
+  },
+  {
+   "name": "hidden_tile5",
+   "label": "Tile 5 Hidden",
+   "kind": "toggle",
+   "op": "hidden",
+   "fixed": {
+    "ch": 5
+   },
+   "value": "on",
+   "key": "hidden",
+   "idx": 5,
+   "group": "Tiles"
+  },
+  {
+   "name": "icon_tile5",
+   "label": "Tile 5 Picture",
+   "kind": "combo",
+   "op": "icon",
+   "fixed": {
+    "ch": 5
+   },
+   "value": "x",
+   "choices": [
+    "projector",
+    "laptop",
+    "pc",
+    "camera",
+    "doc-cam",
+    "display",
+    "wall-2x2",
+    "play",
+    "globe",
+    "disc",
+    "music",
+    "wireless",
+    "mic",
+    "speaker",
+    "people",
+    "light-on",
+    "light-dim",
+    "light-off",
+    "curtains",
+    "screen-down",
+    "screen-up",
+    "power",
+    "star",
+    "x"
+   ],
+   "lo": 0,
+   "key": "icon",
+   "idx": 5,
+   "group": "Tiles"
+  },
+  {
+   "name": "pressed_tile5",
+   "label": "Tile 5 Pressed",
+   "kind": "led",
+   "idx": 5,
+   "group": "Tiles",
+   "event": true
+  },
+  {
+   "name": "label_tile6",
+   "label": "Tile 6 Words",
+   "kind": "words",
+   "op": "label",
+   "fixed": {
+    "ch": 6
+   },
+   "value": "text",
+   "max": 20,
+   "key": "label",
+   "idx": 6,
+   "group": "Tiles"
+  },
+  {
+   "name": "look_tile6",
+   "label": "Tile 6 Look",
+   "kind": "combo",
+   "op": "look",
+   "fixed": {
+    "ch": 6
+   },
+   "value": "x",
+   "choices": [
+    "Off",
+    "On",
+    "Disabled"
+   ],
+   "lo": 0,
+   "key": "look",
+   "idx": 6,
+   "group": "Tiles"
+  },
+  {
+   "name": "hidden_tile6",
+   "label": "Tile 6 Hidden",
+   "kind": "toggle",
+   "op": "hidden",
+   "fixed": {
+    "ch": 6
+   },
+   "value": "on",
+   "key": "hidden",
+   "idx": 6,
+   "group": "Tiles"
+  },
+  {
+   "name": "icon_tile6",
+   "label": "Tile 6 Picture",
+   "kind": "combo",
+   "op": "icon",
+   "fixed": {
+    "ch": 6
+   },
+   "value": "x",
+   "choices": [
+    "projector",
+    "laptop",
+    "pc",
+    "camera",
+    "doc-cam",
+    "display",
+    "wall-2x2",
+    "play",
+    "globe",
+    "disc",
+    "music",
+    "wireless",
+    "mic",
+    "speaker",
+    "people",
+    "light-on",
+    "light-dim",
+    "light-off",
+    "curtains",
+    "screen-down",
+    "screen-up",
+    "power",
+    "star",
+    "x"
+   ],
+   "lo": 0,
+   "key": "icon",
+   "idx": 6,
+   "group": "Tiles"
+  },
+  {
+   "name": "pressed_tile6",
+   "label": "Tile 6 Pressed",
+   "kind": "led",
+   "idx": 6,
+   "group": "Tiles",
+   "event": true
+  },
+  {
+   "name": "volume",
+   "label": "Sound Room volume",
+   "kind": "knob",
+   "op": "volume",
+   "fixed": {},
+   "value": "v",
+   "min": 0,
+   "max": 100,
+   "key": "volume",
+   "group": "Sound"
+  },
+  {
+   "name": "mute",
+   "label": "Sound Mute look",
+   "kind": "toggle",
+   "op": "mute",
+   "fixed": {},
+   "value": "on",
+   "key": "mute",
+   "group": "Sound"
+  },
+  {
+   "name": "power",
+   "label": "Sound Power look",
+   "kind": "toggle",
+   "op": "power",
+   "fixed": {},
+   "value": "on",
+   "key": "power",
+   "group": "Sound"
+  },
+  {
+   "name": "mics",
+   "label": "Sound Mics level",
+   "kind": "knob",
+   "op": "mics",
+   "fixed": {},
+   "value": "v",
+   "min": 0,
+   "max": 100,
+   "key": "mics",
+   "group": "Sound"
+  },
+  {
+   "name": "room_mute",
+   "label": "Sound Room mute switch",
+   "kind": "toggle",
+   "op": "room_mute",
+   "fixed": {},
+   "value": "on",
+   "key": "room_mute",
+   "group": "Sound"
+  },
+  {
+   "name": "mics_mute",
+   "label": "Sound Mics mute switch",
+   "kind": "toggle",
+   "op": "mics_mute",
+   "fixed": {},
+   "value": "on",
+   "key": "mics_mute",
+   "group": "Sound"
+  },
+  {
+   "name": "sound_from",
+   "label": "Sound Sound from (lit)",
+   "kind": "combo",
+   "op": "sound_from",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Sound button 1",
+    "Sound button 2",
+    "Sound button 3",
+    "Sound button 4"
+   ],
+   "lo": 1,
+   "key": "sound_from",
+   "group": "Sound"
+  },
+  {
+   "name": "sound_name_button1",
+   "label": "Sound button 1 Words",
+   "kind": "words",
+   "op": "sound_name",
+   "fixed": {
+    "ch": 1
+   },
+   "value": "text",
+   "max": 20,
+   "key": "sound_name",
+   "idx": 1,
+   "group": "Sound"
+  },
+  {
+   "name": "sound_name_button2",
+   "label": "Sound button 2 Words",
+   "kind": "words",
+   "op": "sound_name",
+   "fixed": {
+    "ch": 2
+   },
+   "value": "text",
+   "max": 20,
+   "key": "sound_name",
+   "idx": 2,
+   "group": "Sound"
+  },
+  {
+   "name": "sound_name_button3",
+   "label": "Sound button 3 Words",
+   "kind": "words",
+   "op": "sound_name",
+   "fixed": {
+    "ch": 3
+   },
+   "value": "text",
+   "max": 20,
+   "key": "sound_name",
+   "idx": 3,
+   "group": "Sound"
+  },
+  {
+   "name": "sound_name_button4",
+   "label": "Sound button 4 Words",
+   "kind": "words",
+   "op": "sound_name",
+   "fixed": {
+    "ch": 4
+   },
+   "value": "text",
+   "max": 20,
+   "key": "sound_name",
+   "idx": 4,
+   "group": "Sound"
+  },
+  {
+   "name": "clock",
+   "label": "Screen Clock: minutes from UTC",
+   "kind": "knob",
+   "op": "clock",
+   "fixed": {},
+   "value": "v",
+   "min": -720,
+   "max": 840,
+   "key": "clock",
+   "group": "Screen"
+  },
+  {
+   "name": "mute_pressed",
+   "label": "Touched Mute pressed",
+   "kind": "led",
+   "group": "Touched",
+   "event": true
+  },
+  {
+   "name": "power_pressed",
+   "label": "Touched Power pressed",
+   "kind": "led",
+   "group": "Touched",
+   "event": true
+  },
+  {
+   "name": "room_mute_flipped",
+   "label": "Touched Room mute switch touched",
+   "kind": "led",
+   "group": "Touched",
+   "event": true
+  },
+  {
+   "name": "mics_mute_flipped",
+   "label": "Touched Mics mute switch touched",
+   "kind": "led",
+   "group": "Touched",
+   "event": true
+  },
+  {
+   "name": "sound_from_touched",
+   "label": "Touched Sound from touched",
+   "kind": "text",
+   "group": "Touched",
+   "event": true
+  },
+  {
+   "name": "sound_from_pressed",
+   "label": "Touched Sound from pressed",
+   "kind": "led",
+   "group": "Touched",
+   "event": true
+  },
+  {
+   "name": "last_touch",
+   "label": "Touched Last line from the panel",
+   "kind": "text",
+   "group": "Touched",
+   "event": true
+  }
+ ],
+ "qs": [
+  {
+   "key": "title",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "^TT=(.*)$",
+    "names": [
+     "v"
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "v"
+  },
+  {
+   "key": "subtitle",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "^T2=(.*)$",
+    "names": [
+     "v"
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "v"
+  },
+  {
+   "key": "page",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "^PG=(.*)$",
+    "names": [
+     "v"
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "v",
+   "choices": [
+    "Home",
+    "Audio",
+    "Settings"
+   ]
+  },
+  {
+   "key": "theme",
+   "kind": "scalar",
+   "as": "int",
+   "re": {
+    "re": "^TH=(.*)$",
+    "names": [
+     "v"
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "v"
+  },
+  {
+   "key": "label",
+   "kind": "each",
+   "as": "str",
+   "re": {
+    "re": "^L[0-9]+=(.*)$",
+    "names": [
+     "v"
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "v"
+  },
+  {
+   "key": "look",
+   "kind": "each",
+   "as": "int",
+   "re": {
+    "re": "^S[0-9]+=(.*)$",
+    "names": [
+     "v"
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "v"
+  },
+  {
+   "key": "hidden",
+   "kind": "each",
+   "as": "bool",
+   "re": {
+    "re": "^H[0-9]+=(.*)$",
+    "names": [
+     "v"
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "v",
+   "on": "^1$"
+  },
+  {
+   "key": "icon",
+   "kind": "each",
+   "as": "choice",
+   "re": {
+    "re": "^I[0-9]+=(.*)$",
+    "names": [
+     "v"
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "v",
+   "choices": [
+    "projector",
+    "laptop",
+    "pc",
+    "camera",
+    "doc-cam",
+    "display",
+    "wall-2x2",
+    "play",
+    "globe",
+    "disc",
+    "music",
+    "wireless",
+    "mic",
+    "speaker",
+    "people",
+    "light-on",
+    "light-dim",
+    "light-off",
+    "curtains",
+    "screen-down",
+    "screen-up",
+    "power",
+    "star",
+    "x"
+   ]
+  },
+  {
+   "key": "volume",
+   "kind": "scalar",
+   "as": "int",
+   "re": {
+    "re": "^SV=(.*)$",
+    "names": [
+     "v"
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "v"
+  },
+  {
+   "key": "mute",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "^MU=(.*)$",
+    "names": [
+     "v"
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "v",
+   "on": "^1$"
+  },
+  {
+   "key": "power",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "^PW=(.*)$",
+    "names": [
+     "v"
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "v",
+   "on": "^1$"
+  },
+  {
+   "key": "mics",
+   "kind": "scalar",
+   "as": "int",
+   "re": {
+    "re": "^A2V=(.*)$",
+    "names": [
+     "v"
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "v"
+  },
+  {
+   "key": "room_mute",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "^A1M=(.*)$",
+    "names": [
+     "v"
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "v",
+   "on": "^1$"
+  },
+  {
+   "key": "mics_mute",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "^A2M=(.*)$",
+    "names": [
+     "v"
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "v",
+   "on": "^1$"
+  },
+  {
+   "key": "sound_from",
+   "kind": "scalar",
+   "as": "int",
+   "re": {
+    "re": "^AS=(.*)$",
+    "names": [
+     "v"
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "v"
+  },
+  {
+   "key": "sound_name",
+   "kind": "each",
+   "as": "str",
+   "re": {
+    "re": "^AL[0-9]+=(.*)$",
+    "names": [
+     "v"
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "v"
+  },
+  {
+   "key": "clock",
+   "kind": "scalar",
+   "as": "int",
+   "re": {
+    "re": "^TZ=(.*)$",
+    "names": [
+     "v"
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "v",
+   "add": 480
+  }
+ ],
+ "asks": [
+  {
+   "cmd": "T TT?",
+   "keys": [
+    "title"
+   ],
+   "qs": [
+    {
+     "q": 1,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "T T2?",
+   "keys": [
+    "subtitle"
+   ],
+   "qs": [
+    {
+     "q": 2,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "T PG?",
+   "keys": [
+    "page"
+   ],
+   "qs": [
+    {
+     "q": 3,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "T TH?",
+   "keys": [
+    "theme"
+   ],
+   "qs": [
+    {
+     "q": 4,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "T L1?",
+   "keys": [
+    "label"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 1
+    }
+   ]
+  },
+  {
+   "cmd": "T L2?",
+   "keys": [
+    "label"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 2
+    }
+   ]
+  },
+  {
+   "cmd": "T L3?",
+   "keys": [
+    "label"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 3
+    }
+   ]
+  },
+  {
+   "cmd": "T L4?",
+   "keys": [
+    "label"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 4
+    }
+   ]
+  },
+  {
+   "cmd": "T L5?",
+   "keys": [
+    "label"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 5
+    }
+   ]
+  },
+  {
+   "cmd": "T L6?",
+   "keys": [
+    "label"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 6
+    }
+   ]
+  },
+  {
+   "cmd": "T S1?",
+   "keys": [
+    "look"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 1
+    }
+   ]
+  },
+  {
+   "cmd": "T S2?",
+   "keys": [
+    "look"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 2
+    }
+   ]
+  },
+  {
+   "cmd": "T S3?",
+   "keys": [
+    "look"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 3
+    }
+   ]
+  },
+  {
+   "cmd": "T S4?",
+   "keys": [
+    "look"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 4
+    }
+   ]
+  },
+  {
+   "cmd": "T S5?",
+   "keys": [
+    "look"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 5
+    }
+   ]
+  },
+  {
+   "cmd": "T S6?",
+   "keys": [
+    "look"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 6
+    }
+   ]
+  },
+  {
+   "cmd": "T H1?",
+   "keys": [
+    "hidden"
+   ],
+   "qs": [
+    {
+     "q": 7,
+     "n": 1
+    }
+   ]
+  },
+  {
+   "cmd": "T H2?",
+   "keys": [
+    "hidden"
+   ],
+   "qs": [
+    {
+     "q": 7,
+     "n": 2
+    }
+   ]
+  },
+  {
+   "cmd": "T H3?",
+   "keys": [
+    "hidden"
+   ],
+   "qs": [
+    {
+     "q": 7,
+     "n": 3
+    }
+   ]
+  },
+  {
+   "cmd": "T H4?",
+   "keys": [
+    "hidden"
+   ],
+   "qs": [
+    {
+     "q": 7,
+     "n": 4
+    }
+   ]
+  },
+  {
+   "cmd": "T H5?",
+   "keys": [
+    "hidden"
+   ],
+   "qs": [
+    {
+     "q": 7,
+     "n": 5
+    }
+   ]
+  },
+  {
+   "cmd": "T H6?",
+   "keys": [
+    "hidden"
+   ],
+   "qs": [
+    {
+     "q": 7,
+     "n": 6
+    }
+   ]
+  },
+  {
+   "cmd": "T I1?",
+   "keys": [
+    "icon"
+   ],
+   "qs": [
+    {
+     "q": 8,
+     "n": 1
+    }
+   ]
+  },
+  {
+   "cmd": "T I2?",
+   "keys": [
+    "icon"
+   ],
+   "qs": [
+    {
+     "q": 8,
+     "n": 2
+    }
+   ]
+  },
+  {
+   "cmd": "T I3?",
+   "keys": [
+    "icon"
+   ],
+   "qs": [
+    {
+     "q": 8,
+     "n": 3
+    }
+   ]
+  },
+  {
+   "cmd": "T I4?",
+   "keys": [
+    "icon"
+   ],
+   "qs": [
+    {
+     "q": 8,
+     "n": 4
+    }
+   ]
+  },
+  {
+   "cmd": "T I5?",
+   "keys": [
+    "icon"
+   ],
+   "qs": [
+    {
+     "q": 8,
+     "n": 5
+    }
+   ]
+  },
+  {
+   "cmd": "T I6?",
+   "keys": [
+    "icon"
+   ],
+   "qs": [
+    {
+     "q": 8,
+     "n": 6
+    }
+   ]
+  },
+  {
+   "cmd": "T SV?",
+   "keys": [
+    "volume"
+   ],
+   "qs": [
+    {
+     "q": 9,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "T MU?",
+   "keys": [
+    "mute"
+   ],
+   "qs": [
+    {
+     "q": 10,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "T PW?",
+   "keys": [
+    "power"
+   ],
+   "qs": [
+    {
+     "q": 11,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "T A2V?",
+   "keys": [
+    "mics"
+   ],
+   "qs": [
+    {
+     "q": 12,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "T A1M?",
+   "keys": [
+    "room_mute"
+   ],
+   "qs": [
+    {
+     "q": 13,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "T A2M?",
+   "keys": [
+    "mics_mute"
+   ],
+   "qs": [
+    {
+     "q": 14,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "T AS?",
+   "keys": [
+    "sound_from"
+   ],
+   "qs": [
+    {
+     "q": 15,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "T AL1?",
+   "keys": [
+    "sound_name"
+   ],
+   "qs": [
+    {
+     "q": 16,
+     "n": 1
+    }
+   ]
+  },
+  {
+   "cmd": "T AL2?",
+   "keys": [
+    "sound_name"
+   ],
+   "qs": [
+    {
+     "q": 16,
+     "n": 2
+    }
+   ]
+  },
+  {
+   "cmd": "T AL3?",
+   "keys": [
+    "sound_name"
+   ],
+   "qs": [
+    {
+     "q": 16,
+     "n": 3
+    }
+   ]
+  },
+  {
+   "cmd": "T AL4?",
+   "keys": [
+    "sound_name"
+   ],
+   "qs": [
+    {
+     "q": 16,
+     "n": 4
+    }
+   ]
+  },
+  {
+   "cmd": "T TZ?",
+   "keys": [
+    "clock"
+   ],
+   "qs": [
+    {
+     "q": 17,
+     "n": 0
+    }
+   ]
+  }
+ ],
+ "events": [
+  {
+   "what": "Tile pressed / let go",
+   "re": {
+    "re": "^KEY ([1-6]) (PRESS|RELEASE)$",
+    "names": [
+     "i",
+     "v"
+    ],
+    "m": false,
+    "a0": true,
+    "a1": true
+   },
+   "do": "led",
+   "ctl": "pressed_tile{i}",
+   "on_word": "PRESS"
+  },
+  {
+   "what": "Mute pressed",
+   "re": {
+    "re": "^MUTE$",
+    "names": [],
+    "m": false,
+    "a0": true,
+    "a1": true
+   },
+   "do": "pulse",
+   "ctl": "mute_pressed"
+  },
+  {
+   "what": "Power pressed",
+   "re": {
+    "re": "^POWER$",
+    "names": [],
+    "m": false,
+    "a0": true,
+    "a1": true
+   },
+   "do": "pulse",
+   "ctl": "power_pressed"
+  },
+  {
+   "what": "Room mute switch touched",
+   "re": {
+    "re": "^A1M$",
+    "names": [],
+    "m": false,
+    "a0": true,
+    "a1": true
+   },
+   "do": "pulse",
+   "ctl": "room_mute_flipped"
+  },
+  {
+   "what": "Mics mute switch touched",
+   "re": {
+    "re": "^A2M$",
+    "names": [],
+    "m": false,
+    "a0": true,
+    "a1": true
+   },
+   "do": "pulse",
+   "ctl": "mics_mute_flipped"
+  },
+  {
+   "what": "Sound from pressed",
+   "re": {
+    "re": "^AS ([1-4])$",
+    "names": [
+     "v"
+    ],
+    "m": false,
+    "a0": true,
+    "a1": true
+   },
+   "do": "text",
+   "ctl": "sound_from_touched",
+   "pulse": "sound_from_pressed"
+  },
+  {
+   "what": "Room volume let go",
+   "re": {
+    "re": "^SLIDER ([0-9]+)$",
+    "names": [
+     "v"
+    ],
+    "m": false,
+    "a0": true,
+    "a1": true
+   },
+   "do": "put",
+   "key": "volume",
+   "as": "int"
+  },
+  {
+   "what": "Mics level let go",
+   "re": {
+    "re": "^A2V ([0-9]+)$",
+    "names": [
+     "v"
+    ],
+    "m": false,
+    "a0": true,
+    "a1": true
+   },
+   "do": "put",
+   "key": "mics",
+   "as": "int"
+  },
+  {
+   "what": "Knob turned",
+   "re": {
+    "re": "^KNOB ([0-9]+)$",
+    "names": [
+     "v"
+    ],
+    "m": false,
+    "a0": true,
+    "a1": true
+   },
+   "do": "put",
+   "key": "volume",
+   "as": "int"
+  },
+  {
+   "what": "Look switched",
+   "re": {
+    "re": "^THEME ([01])$",
+    "names": [
+     "v"
+    ],
+    "m": false,
+    "a0": true,
+    "a1": true
+   },
+   "do": "put",
+   "key": "theme",
+   "as": "int"
+  },
+  {
+   "what": "Page shown",
+   "re": {
+    "re": "^PAGE (Home|Audio|Settings)$",
+    "names": [
+     "v"
+    ],
+    "m": false,
+    "a0": true,
+    "a1": true
+   },
+   "do": "put",
+   "key": "page",
+   "as": "choice",
+   "choices": [
+    "Home",
+    "Audio",
+    "Settings"
+   ]
+  }
+ ],
+ "event_last": "last_touch",
+ "zones": []
+}
