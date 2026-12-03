@@ -28,4 +28,4 @@ Each model's guide, with every entity and what it does, is on [kanexpro.com/cont
 
 ## Licence
 
-For use with genuine KanexPro hardware only. See [LICENSE](LICENSE).
+Apache License 2.0 for the code in this repository; see [LICENSE](LICENSE) and [NOTICE](NOTICE). The KanexPro name and logo are trademarks of KanexPro and are not covered by the licence.
