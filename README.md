@@ -10,10 +10,15 @@ Control KanexPro matrix switchers, presentation switchers, video walls, KVMs, ex
 
 ## Install
 
-**With HACS:** HACS > Integrations > search for **KanexPro** > Download, then restart Home Assistant.
-(Before it is listed in HACS, add `https://github.com/kanex1/kanexpro-homeassistant` under HACS > Custom repositories, category Integration.)
+[![Add to Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=kanex1&repository=kanexpro-homeassistant&category=integration)
 
-**By hand:** copy `custom_components/kanexpro` into your Home Assistant `config/custom_components/` folder and restart Home Assistant.
+**From the Marketplace (Home Assistant 2026.11 or newer):** Settings > **Marketplace** > **Add from link**. GitHub link: `https://github.com/kanex1/kanexpro-homeassistant`, Type: **Integration**, Add. Open KanexPro, **Install**, then **Restart Home Assistant**.
+The first time, Home Assistant asks you to connect a GitHub account (once per home).
+
+### More options
+
+- **By hand:** copy `custom_components/kanexpro` into your Home Assistant `config/custom_components/` folder and restart Home Assistant.
+- On Home Assistant 2026.10 or older? Use HACS: add `https://github.com/kanex1/kanexpro-homeassistant` as a custom repository (type Integration).
 
 ## Add a box
 
