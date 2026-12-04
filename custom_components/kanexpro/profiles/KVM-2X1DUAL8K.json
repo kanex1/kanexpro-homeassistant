@@ -1,6 +1,6 @@
 {
  "model": "KVM-2X1DUAL8K",
- "version": "1.0.15",
+ "version": "1.0.18",
  "wire": {
   "end": "!",
   "port": 8001,

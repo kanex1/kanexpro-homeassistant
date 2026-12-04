@@ -6,12 +6,17 @@
   KanexPro box is set up;
 - the websocket command kanexpro/boxes: each loaded box's Sources, Displays, Walls and Presets with their entity ids,
   which is all the card reads besides the entities' own states; and for the dashboard's filters  each
-  box's group and room, and the encoders and decoders added through a controller, listed on it.
+  box's group and room, and the encoders and decoders added through a controller, listed on it;
+- the sidebar dashboard is laid out like the KanexPro app's Route page: one page, by room. So each
+  display and source carries the name a person gave it in Home Assistant (the entity's or its box's own name; else
+  "Display N" / "Source N" for a controller's Decoder N / Encoder N), a display its Home Assistant area, and a source the
+  remote and picture entities linked to it in the box's options (Configure).
 """
 from __future__ import annotations
 
 import logging
 import os
+import re
 from typing import Any, Dict, List, Optional
 
 import voluptuous as vol
@@ -31,6 +36,8 @@ _LOGGER = logging.getLogger(__name__)
 URL_BASE = "/kanexpro_files"
 URL_BRAND = "/kanexpro_brand"
 CARD = "kanexpro-card.js"
+REMOTE_KIND = {"apple_tv": "appletv", "roku": "roku", "androidtv_remote": "firetv", "androidtv": "firetv", "firetv": "firetv"}
+LINK_REMOTE, LINK_PICTURE = "remote_%d", "picture_%d"
 PANEL_URL = "kanexpro"
 WS_BOXES = "kanexpro/boxes"
 _DONE = DOMAIN + "_frontend"
@@ -128,6 +135,8 @@ def boxes(hass: HomeAssistant) -> List[Dict[str, Any]]:
         lay = _fill(layout(coord.box, zones_for(entry)), _entity_ids(hass, uid))
         b = dict(lay, entry_id=entry.entry_id, title=(dev.name_by_user if dev and dev.name_by_user else entry.title),
                  area=area.name if area else None, online=bool(coord.last_update_success))
+        b["_named"] = dev.name_by_user if dev and dev.name_by_user else None
+        b["_links"] = dict(entry.options)
         par = _parent_of(entry, ctls)
         if par is not None:
             b.update(parent=par.entry_id, role=entry.data.get(CONF_ROLE) or ("enc" if "-enc" in (entry.unique_id or "") else "dec"),
@@ -150,8 +159,60 @@ def boxes(hass: HomeAssistant) -> List[Dict[str, Any]]:
     for b in out:
         if "endpoints" in b:
             b["endpoints"].sort(key=lambda x: (x["role"] != "dec", x["number"]))
+    _names_rooms_links(hass, out)
     out.sort(key=lambda b: ((b["area"] or "~").lower(), b["title"].lower()))
     return out
+
+
+def _num(name: str, word: str) -> Optional[int]:
+    m = re.match(r"^%s (\d+)$" % word, name or "")
+    return int(m.group(1)) if m else None
+
+
+def _names_rooms_links(hass: HomeAssistant, out: List[Dict[str, Any]]) -> None:
+    """Each display's and source's name as a person gave it in Home Assistant, a display's room from its own entity's
+    area, and a source's linked remote and picture. A source keeps its name (the choice its
+    decoders' Picture from lists send) and gets a label to show."""
+    ents = er.async_get(hass)
+    areas = ar.async_get(hass)
+    by = {b["entry_id"]: b for b in out}
+
+    def user(eid: Optional[str]) -> Optional[str]:
+        ent = ents.async_get(eid) if eid else None
+        return ent.name if ent is not None and ent.name else None
+
+    for b in out:
+        kids = {}
+        for e in b.get("endpoints") or []:
+            k = by.get(e["entry_id"])
+            if k is not None:
+                kids[(e["role"], e["number"])] = k
+        for d in b["displays"]:
+            ent = ents.async_get(d["zone"]) if d.get("zone") else None
+            kid = kids.get(("dec", d.get("n")))
+            n = _num(d["name"], "Decoder")
+            d["name"] = user(d.get("zone")) or (kid or {}).get("_named") or ("Display %d" % n if n else d["name"])
+            if ent is not None and ent.area_id:
+                a = areas.async_get_area(ent.area_id)
+                if a:
+                    d["area"] = a.name
+        links = b.get("_links") or {}
+        for i, s in enumerate(b["sources"]):
+            n = _num(s["name"], "Encoder")
+            kid = kids.get(("enc", n)) if n else None
+            label = user(s.get("state")) or (kid or {}).get("_named") or ("Source %d" % n if n else None)
+            if label and label != s["name"]:
+                s["label"] = label
+            k = n or (i + 1)
+            rem, pic = links.get(LINK_REMOTE % k), links.get(LINK_PICTURE % k)
+            if rem and hass.states.get(rem) is not None:
+                rent = ents.async_get(rem)
+                s["remote"] = {"entity": rem, "kind": REMOTE_KIND.get(rent.platform if rent else "", "remote")}
+            if pic and hass.states.get(pic) is not None:
+                s["preview"] = pic
+    for b in out:
+        b.pop("_named", None)
+        b.pop("_links", None)
 
 
 @websocket_api.websocket_command({vol.Required("type"): WS_BOXES})

@@ -18,11 +18,13 @@ import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import callback
+from homeassistant.helpers import selector
 
 from .const import CONF_BOX, CONF_CONNECT, CONF_MODEL, CONF_POLL, CONF_ROLE, DEFAULT_POLL, DOMAIN
 from .core import CONNECT_BOX, CONNECT_CONTROLLER, load_profile, make_box, models
 from .discovery import candidates, data as disc_data, identify, mac_of, norm_mac
 from .link import LinkError, link_for
+from .view import listed
 
 _LOGGER = logging.getLogger(__name__)
 ROLE_WORD = {"enc": "encoder", "dec": "decoder"}
@@ -242,9 +244,23 @@ class KanexProFlow(config_entries.ConfigFlow, domain=DOMAIN):
         return KanexProOptions()
 
 
+LINKS_MAX = 32
+
+
+def _encoders(entry: Any) -> List[int]:
+    """The encoders a controller lists now (its sources), for the links; none for any other box."""
+    coord = getattr(entry, "runtime_data", None)
+    now = listed(coord.box) if coord is not None else None
+    return sorted(n for r, n in (now or ()) if r == "enc" and n <= LINKS_MAX)
+
+
 class KanexProOptions(config_entries.OptionsFlow):
     async def async_step_init(self, user_input: Optional[Dict[str, Any]] = None):
         if user_input is not None:
             return self.async_create_entry(title="", data=user_input)
-        now = self.config_entry.options.get(CONF_POLL, DEFAULT_POLL)
-        return self.async_show_form(step_id="init", data_schema=vol.Schema({vol.Required(CONF_POLL, default=now): vol.All(int, vol.Range(min=2, max=3600))}))
+        opts = self.config_entry.options
+        schema: Dict[Any, Any] = {vol.Required(CONF_POLL, default=opts.get(CONF_POLL, DEFAULT_POLL)): vol.All(int, vol.Range(min=2, max=3600))}
+        for n in _encoders(self.config_entry):
+            for key, dom in (("remote_%d" % n, ["remote"]), ("picture_%d" % n, ["camera", "image"])):
+                schema[vol.Optional(key, description={"suggested_value": opts.get(key)})] = selector.EntitySelector(selector.EntitySelectorConfig(domain=dom))
+        return self.async_show_form(step_id="init", data_schema=vol.Schema(schema))
