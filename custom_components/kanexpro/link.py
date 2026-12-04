@@ -41,6 +41,7 @@ class Link:
         self.got = asyncio.Event()
         self.pending = False
         self.health = Health()
+        self.listens = not box.asks() and not box.wall_asks()
 
     @property
     def connected(self) -> bool:
@@ -53,6 +54,8 @@ class Link:
             self.reader, self.writer = await asyncio.wait_for(asyncio.open_connection(self.host, self.port), 5)
         except (OSError, asyncio.TimeoutError) as err:
             raise LinkError("cannot reach %s:%s (%s)" % (self.host, self.port, err)) from err
+        if self.listens:
+            self.health.link_up()
         self.task = asyncio.get_running_loop().create_task(self._read_loop())
         await asyncio.sleep(self.wire.get("quiet", 0.25))
         self.buf = ""
@@ -76,6 +79,8 @@ class Link:
                 if self.wire.get("telnet"):
                     data = untelnet(data)
                 chunk = data.decode("utf-8", "replace")
+                if not self.pending and chunk:
+                    self.health.heard(chunk)
                 for ev in self.box.event_data(chunk):
                     if self.on_event:
                         self.on_event(ev)
@@ -85,6 +90,8 @@ class Link:
         except (OSError, asyncio.IncompleteReadError):
             pass
         finally:
+            if self.listens:
+                self.health.link_down("the link closed")
             if self.writer:
                 self.writer.close()
             self.writer = None
@@ -156,7 +163,16 @@ class Link:
         return [a for a in self.box.asks() if keys is None or any(k in a["keys"] for k in keys)]
 
     async def poll(self, keys: Optional[List[str]] = None) -> None:
-        """Ask every read (or only those that report one of keys) and keep the readings."""
+        """Ask every read (or only those that report one of keys) and keep the readings. A box with nothing to read is
+        kept connected instead, so its events reach on_event and its link says whether it is there."""
+        if self.listens:
+            async with self.lock:
+                try:
+                    await self.connect()
+                except LinkError as err:
+                    self.health.silent("connect", str(err))
+                    raise
+            return
         for ask in self._asks_for(keys):
             raw = await self.send(ask["cmd"], ask)
             self.box.read(ask, raw)

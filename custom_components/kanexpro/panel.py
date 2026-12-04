@@ -5,7 +5,8 @@
 - a "KanexPro" dashboard in the sidebar (one tab per area, every KanexPro box on it as its card), added when the first
   KanexPro box is set up;
 - the websocket command kanexpro/boxes: each loaded box's Sources, Displays, Walls and Presets with their entity ids,
-  which is all the card reads besides the entities' own states.
+  which is all the card reads besides the entities' own states; and for the dashboard's filters  each
+  box's group and room, and the encoders and decoders added through a controller, listed on it.
 """
 from __future__ import annotations
 
@@ -20,9 +21,11 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import area_registry as ar, device_registry as dr, entity_registry as er
 
-from .const import DOMAIN, PLATFORMS
+from homeassistant.const import CONF_HOST
+
+from .const import CONF_BOX, CONF_ROLE, DOMAIN, PLATFORMS
 from .media_player import zones_for
-from .view import layout
+from .view import is_controller, layout
 
 _LOGGER = logging.getLogger(__name__)
 URL_BASE = "/kanexpro_files"
@@ -95,20 +98,58 @@ def _fill(lay: Any, ids: Dict[str, str]) -> Any:
     return out
 
 
+def _parent_of(entry: Any, ctls: Dict[str, Any]) -> Optional[Any]:
+    """The controller entry an encoder or decoder was added through (its card offered it): same address, a box
+    number, and its id starting with the controller's."""
+    if not entry.data.get(CONF_BOX):
+        return None
+    for c in ctls.values():
+        cu = c.unique_id or c.entry_id
+        if c.entry_id != entry.entry_id and (c.data.get(CONF_HOST) == entry.data.get(CONF_HOST) or (entry.unique_id or "").startswith(cu + "-")):
+            return c
+    return None
+
+
 def boxes(hass: HomeAssistant) -> List[Dict[str, Any]]:
+    """Every loaded box as the card draws it. For the dashboard's filters each also has its group (video, switchers,
+    audio, control) and room; an encoder or decoder added through its controller names that controller (parent) and is
+    listed on it (endpoints) instead of being a card of its own; a controller's display is in its decoder's room when
+    the decoder's own box is put in one."""
     devs = dr.async_get(hass)
     areas = ar.async_get(hass)
+    loaded = [e for e in hass.config_entries.async_entries(DOMAIN) if e.state is ConfigEntryState.LOADED]
+    ctls = {e.entry_id: e for e in loaded if is_controller(e.runtime_data.box.p)}
     out = []
-    for entry in hass.config_entries.async_entries(DOMAIN):
-        if entry.state is not ConfigEntryState.LOADED:
-            continue
+    for entry in loaded:
         coord = entry.runtime_data
         uid = entry.unique_id or entry.entry_id
         dev = devs.async_get_device(identifiers={(DOMAIN, uid)})
         area = areas.async_get_area(dev.area_id) if dev and dev.area_id else None
         lay = _fill(layout(coord.box, zones_for(entry)), _entity_ids(hass, uid))
-        out.append(dict(lay, entry_id=entry.entry_id, title=(dev.name_by_user if dev and dev.name_by_user else entry.title),
-                        area=area.name if area else None, online=bool(coord.last_update_success)))
+        b = dict(lay, entry_id=entry.entry_id, title=(dev.name_by_user if dev and dev.name_by_user else entry.title),
+                 area=area.name if area else None, online=bool(coord.last_update_success))
+        par = _parent_of(entry, ctls)
+        if par is not None:
+            b.update(parent=par.entry_id, role=entry.data.get(CONF_ROLE) or ("enc" if "-enc" in (entry.unique_id or "") else "dec"),
+                     number=int(entry.data[CONF_BOX]))
+        if b["kind"] == "controller":
+            b["endpoints"] = []
+        out.append(b)
+    by = {b["entry_id"]: b for b in out}
+    for b in out:
+        top = by.get(b.get("parent") or "")
+        if not top:
+            continue
+        b["group"] = top["group"]
+        top.setdefault("endpoints", []).append({"title": b["title"], "model": b["model"], "role": b["role"], "number": b["number"],
+                                                "area": b["area"], "online": b["online"], "entry_id": b["entry_id"]})
+        if b["role"] == "dec" and b["area"]:
+            for d in top["displays"]:
+                if d.get("n") == b["number"]:
+                    d["area"] = b["area"]
+    for b in out:
+        if "endpoints" in b:
+            b["endpoints"].sort(key=lambda x: (x["role"] != "dec", x["number"]))
     out.sort(key=lambda b: ((b["area"] or "~").lower(), b["title"].lower()))
     return out
 

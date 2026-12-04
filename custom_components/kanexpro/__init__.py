@@ -12,6 +12,7 @@ from .const import CONF_BOX, CONF_CONNECT, CONF_MODEL, CONF_POLL, CONF_ROLE, DEF
 from .coordinator import KanexProCoordinator
 from .core import CONNECT_BOX, load_profile, make_box
 from .discovery import data as disc_data
+from .orphans import drop_orphans
 from .panel import async_setup_frontend
 from .view import listed
 
@@ -23,6 +24,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     coord = KanexProCoordinator(hass, entry, box, entry.data[CONF_HOST], entry.data[CONF_PORT], poll)
     await coord.async_config_entry_first_refresh()
     entry.runtime_data = coord
+    drop_orphans(hass, entry)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_reload))
     _watch_listed(hass, entry, coord)

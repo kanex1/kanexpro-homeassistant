@@ -1,6 +1,6 @@
 {
  "model": "CR-3XCONTROL",
- "version": "1.0.14",
+ "version": "1.0.19",
  "wire": {
   "end": "\r",
   "port": 23,
@@ -55,9 +55,9 @@
    },
    "value": "x",
    "choices": [
-    "1",
-    "2",
-    "3"
+    "Close",
+    "Open",
+    "Toggle"
    ],
    "lo": 1,
    "idx": 1,
@@ -73,9 +73,9 @@
    },
    "value": "x",
    "choices": [
-    "1",
-    "2",
-    "3"
+    "Close",
+    "Open",
+    "Toggle"
    ],
    "lo": 1,
    "idx": 2,
@@ -91,9 +91,9 @@
    },
    "value": "x",
    "choices": [
-    "1",
-    "2",
-    "3"
+    "Close",
+    "Open",
+    "Toggle"
    ],
    "lo": 1,
    "idx": 3,
@@ -109,9 +109,9 @@
    },
    "value": "x",
    "choices": [
-    "1",
-    "2",
-    "3"
+    "Close",
+    "Open",
+    "Toggle"
    ],
    "lo": 1,
    "idx": 4,

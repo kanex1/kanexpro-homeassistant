@@ -111,6 +111,10 @@ def _num(s: str) -> int:
     return int(m.group(1)) if m else 0
 
 
+GROUP_OF = {"controller": "video", "avoip": "video", "matrix": "switchers", "switcher": "switchers", "audio": "audio",
+            "panel": "control", "box": "control"}
+
+
 def kind_of(profile: Dict[str, Any]) -> str:
     m = profile["model"].upper()
     if is_controller(profile):
@@ -134,7 +138,7 @@ def layout(box: Any, zones: List[Tuple[Dict[str, Any], Dict[str, Any]]]) -> Dict
     by = {c["name"]: c for c in box.ctls()}
     now = listed(box)
     ok = lambda c: c is not None and shown(box, c, now)
-    out: Dict[str, Any] = {"kind": kind_of(p), "model": p["model"], "displays": [], "sources": [], "presets": [], "walls": [], "box": {}}
+    out: Dict[str, Any] = {"kind": kind_of(p), "group": GROUP_OF[kind_of(p)], "model": p["model"], "displays": [], "sources": [], "presets": [], "walls": [], "box": {}}
     names = lambda ref: ref if isinstance(ref, str) else None
 
     for z, parts in zones:
@@ -152,6 +156,7 @@ def layout(box: Any, zones: List[Tuple[Dict[str, Any], Dict[str, Any]]]) -> Dict
             scr = "screen_out%d" % ((src.get("fixed") or {}).get("out") or 0)
             if now is not None and ("dec", _num(scr)) in now:
                 d["screen"] = scr
+                d["n"] = _num(scr)
         out["displays"].append(d)
 
     if now is not None:

@@ -1,6 +1,6 @@
 {
  "model": "WP-IPKEYPAD8",
- "version": "1.0.10",
+ "version": "1.0.13",
  "wire": {
   "end": "\r",
   "port": 23,
@@ -129,9 +129,9 @@
    "fixed": {},
    "value": "x",
    "choices": [
-    "1",
-    "2",
-    "3"
+    "Close",
+    "Open",
+    "Toggle"
    ],
    "lo": 1,
    "group": "Relay"

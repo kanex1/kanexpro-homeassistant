@@ -1,6 +1,6 @@
 {
  "model": "MMX-8X8CAT-70M",
- "version": "1.0.10",
+ "version": "1.0.12",
  "wire": {
   "end": "!",
   "port": 8000,

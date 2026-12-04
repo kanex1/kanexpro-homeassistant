@@ -54,6 +54,26 @@ class Health:
         self.no_answer += 1
         self._keep(cmd, "error", why)
 
+    def link_up(self) -> None:
+        """The box took the connection: online, and that moment is its last reply until it says something."""
+        self.online = True
+        self.last_reply = time.time()
+        self.lines.append({"at": self.last_reply, "link": "up"})
+        del self.lines[:-KEEP]
+
+    def heard(self, text: str) -> None:
+        """The box sent something nobody asked for (an event, a keepalive, a banner): online, and it is the last reply."""
+        self.online = True
+        self.last_reply = time.time()
+        self.lines.append({"at": self.last_reply, "event": (text.strip() or "(a blank line)")[:CUT]})
+        del self.lines[:-KEEP]
+
+    def link_down(self, why: str) -> None:
+        """The link went down (the box closed it, or it was closed here): offline until it is back."""
+        self.online = False
+        self.lines.append({"at": time.time(), "link": "down", "why": why[:CUT]})
+        del self.lines[:-KEEP]
+
     def age(self, now: Optional[float] = None) -> Optional[float]:
         """Seconds since the last reply (None before the first)."""
         if self.last_reply is None:
