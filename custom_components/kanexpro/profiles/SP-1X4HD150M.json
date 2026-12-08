@@ -1,6 +1,6 @@
 {
  "model": "SP-1X4HD150M",
- "version": "1.0.27",
+ "version": "1.0.28",
  "wire": {
   "end": "!",
   "port": 8001,

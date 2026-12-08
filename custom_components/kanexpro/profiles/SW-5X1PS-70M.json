@@ -1,6 +1,6 @@
 {
  "model": "SW-5X1PS-70M",
- "version": "1.0.35",
+ "version": "1.0.36",
  "wire": {
   "end": "\r\n",
   "port": 8000,

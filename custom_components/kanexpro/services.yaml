@@ -3,8 +3,6 @@ route:
     entity:
       integration: kanexpro
       domain: media_player
-    device:
-      integration: kanexpro
   fields:
     source:
       required: true
@@ -28,8 +26,6 @@ save_preset:
     entity:
       integration: kanexpro
       domain: media_player
-    device:
-      integration: kanexpro
   fields:
     name:
       required: true
@@ -39,8 +35,6 @@ save_preset:
 recall_preset:
   target:
     entity:
-      integration: kanexpro
-    device:
       integration: kanexpro
   fields:
     name:
@@ -60,8 +54,6 @@ screen_power:
     entity:
       integration: kanexpro
       domain: media_player
-    device:
-      integration: kanexpro
   fields:
     state:
       required: true
@@ -74,8 +66,6 @@ screen_power:
 rename:
   target:
     entity:
-      integration: kanexpro
-    device:
       integration: kanexpro
   fields:
     name:
