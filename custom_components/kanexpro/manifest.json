@@ -3,7 +3,8 @@
   "name": "KanexPro",
   "after_dependencies": [
     "frontend",
-    "http"
+    "http",
+    "network"
   ],
   "categories": [
     "media_entertainment",
@@ -27,7 +28,7 @@
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/kanex1/kanexpro-homeassistant/issues",
   "requirements": [],
-  "version": "1.2.2",
+  "version": "1.4.8",
   "zeroconf": [
     {
       "type": "_http._tcp.local.",
@@ -39,7 +40,15 @@
     },
     {
       "type": "_http._tcp.local.",
+      "name": "http on kanexpro-*"
+    },
+    {
+      "type": "_http._tcp.local.",
       "name": "ip-module-*"
+    },
+    {
+      "type": "_http._tcp.local.",
+      "name": "kanexpro-*"
     },
     {
       "type": "_http._tcp.local.",
@@ -47,6 +56,26 @@
     },
     {
       "type": "_netaudio-arc._udp.local."
+    },
+    {
+      "type": "_workstation._tcp.local.",
+      "name": "avp-*"
+    },
+    {
+      "type": "_workstation._tcp.local.",
+      "name": "controller-*"
+    },
+    {
+      "type": "_workstation._tcp.local.",
+      "name": "ip-module-*"
+    },
+    {
+      "type": "_workstation._tcp.local.",
+      "name": "kanexpro-*"
+    },
+    {
+      "type": "_workstation._tcp.local.",
+      "name": "streamer-*"
     }
   ]
 }

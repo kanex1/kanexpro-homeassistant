@@ -1,6 +1,6 @@
 {
  "model": "AUD-DTE-70AMP",
- "version": "1.0.19",
+ "version": "1.0.37",
  "wire": {
   "end": "\r\n",
   "port": 8000,

@@ -140,6 +140,21 @@ function sourceState(hass, s) {
   return ["READY", "idle", "Ready", "m"];
 }
 
+// the screen's own power (CEC on / standby), apart from the picture: a switch, or its two
+// buttons; the box reads no state back for it, so a switch says what was last sent
+function tvButtons(h, d, na) {
+  if (na) return [];
+  if (d.tv && h.states[d.tv]) {
+    const on = h.states[d.tv].state === "on";
+    return [`<button class="btn${on ? " on" : ""}" data-act="toggle" data-e="${esc(d.tv)}" data-n="${esc(d.name)} screen ${on ? "off" : "on"}">${on ? "Screen on" : "Screen off"}</button>`];
+  }
+  if (d.tv_on && d.tv_off && h.states[d.tv_on] && h.states[d.tv_off]) {
+    return [`<button class="btn" data-act="press" data-e="${esc(d.tv_on)}" data-n="${esc(d.name)} screen on">Screen on</button>`,
+      `<button class="btn" data-act="press" data-e="${esc(d.tv_off)}" data-n="${esc(d.name)} screen off">Screen off</button>`];
+  }
+  return [];
+}
+
 class KanexProCard extends HTMLElement {
   setConfig(config) { this._config = config || {}; this._sig = null; if (this._hass) this._load(); }
   static getStubConfig() { return {}; }
@@ -345,6 +360,7 @@ class KanexProCard extends HTMLElement {
       const on = h.states[d.power].state === "on";
       row.push(`<button class="btn${on ? " on" : ""}" data-act="toggle" data-e="${esc(d.power)}">${on ? "On" : "Turn on"}</button>`);
     }
+    row.push(...tvButtons(h, d, na));
     if (d.mute && h.states[d.mute] && !na) {
       const m = h.states[d.mute].state === "on";
       row.push(`<button class="btn${m ? " on" : ""}" data-act="toggle" data-e="${esc(d.mute)}">${m ? "Muted" : "Mute"}</button>`);
@@ -502,7 +518,8 @@ class KanexProPanel extends HTMLElement {
     // the KanexPro app-style page is the panel; panel config design: "cards" keeps a card per box with filters
     if (!(this._panel && this._panel.config && this._panel.config.design === "cards")) {
       this.shadowRoot.innerHTML = "<style>:host{display:block;min-height:100vh}</style>";
-      const r = document.createElement("kanexpro-route");
+      // the home page; panel config design: "route" keeps the 1.2.2 page of one list by room
+      const r = document.createElement(this._panel.config && this._panel.config.design === "route" ? "kanexpro-route" : "kanexpro-home-card");
       r.setConfig(this._panel.config);
       r._menu = !!this._narrow;
       r.boxes = this._all || [];
@@ -624,6 +641,8 @@ const RCSS = `
 .pic{position:relative;aspect-ratio:16/9;background:var(--thumb);overflow:hidden;display:flex;align-items:center;justify-content:center;color:#8fa9b7;font-size:12px;font-weight:600}
 .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .pic .pn{padding:0 8px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.pic .np{position:absolute;left:0;right:0;bottom:4px;padding:0 6px;font-size:11px;font-weight:600;text-align:center;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bign .np{position:static;font-size:12px;opacity:.8}
 .pic .lv{position:absolute;top:6px;left:6px;z-index:1;border-radius:6px;padding:2px 7px;font-size:10.5px;font-weight:750;letter-spacing:.04em;background:rgba(0,0,0,.6);color:#fff;
   max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pic .lv.red::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff4d4d;margin-right:5px;vertical-align:0}
@@ -785,14 +804,19 @@ class KanexProRoute extends HTMLElement {
     const st = this._s(s && s.preview);
     return st && !dead(st) && st.attributes.entity_picture ? st.attributes.entity_picture : "";
   }
+  // the <img> of a source's picture: an encoder's own (s.live) is asked again every ~2 s (_liveTick)
+  _img(url, s) {
+    return `<img src="${esc(this._fresh(url, s))}" alt=""${s && s.live ? ` data-live="${esc(url)}"` : ""} data-np="No picture right now">`;
+  }
   _pic(s, cls, badge, empty) {
     const url = s ? this._picUrl(s) : "";
     const [b, bc] = s ? this._srcState(s) : ["", ""];
     const live = b === "LIVE";
     const lab = badge != null ? badge : b;
     const shown = url && (live || !s.state);
-    // no picture linked: the source's name, never a made-up picture
-    return `<div class="pic ${cls || ""}">${shown ? `<img src="${esc(this._fresh(url, s))}" alt="">` : `<span class="pn">${esc(empty || (s ? (live ? s.show : this._srcState(s)[2]) : ""))}</span>`}${lab ? `<span class="lv ${badge != null && live ? "red" : bc}">${esc(lab)}</span>` : ""}</div>`;
+    // no picture: the source's name, or why there is none (s.nopic), never a made-up picture
+    const why = !url && s && s.nopic ? `<span class="np">${esc(s.nopic)}</span>` : "";
+    return `<div class="pic ${cls || ""}">${shown ? this._img(url, s) : `<span class="pn">${esc(empty || (s ? (live ? s.show : this._srcState(s)[2]) : ""))}</span>${why}`}${lab ? `<span class="lv ${badge != null && live ? "red" : bc}">${esc(lab)}</span>` : ""}</div>`;
   }
   _dec(d) {
     const sel = this._s(d.source), zone = this._s(d.zone), pw = this._s(d.power);
@@ -816,8 +840,32 @@ class KanexProRoute extends HTMLElement {
   connectedCallback() {
     // a camera picture is a still: drawn again every 10 s while the page is open
     this._tick = setInterval(() => { if (this._cams) { this._sig = null; this._render(); } }, 10000);
+    // an encoder's own picture: a new frame about every 2 s while the page is in view, one at a time
+    this._live = setInterval(() => this._liveTick(), 2000);
   }
-  disconnectedCallback() { clearInterval(this._tick); }
+  disconnectedCallback() { clearInterval(this._tick); clearInterval(this._live); }
+  _liveTick() {
+    if (!this.shadowRoot || (typeof document !== "undefined" && document.hidden)) return;
+    if (this._htab === "network" && this._patLoad) this._patLoad();
+    for (const img of this.shadowRoot.querySelectorAll("img[data-live]")) {
+      if (!img.complete || img.dataset.busy) continue;
+      const u = img.dataset.live;
+      img.dataset.busy = "1";
+      img.src = u + (u.includes("?") ? "&" : "?") + "kx=" + Date.now();
+    }
+  }
+  // after each draw: a picture that does not come says so in words, never a broken image
+  _wireImgs() {
+    for (const img of this.shadowRoot.querySelectorAll(".pic img")) {
+      img.addEventListener("load", () => { delete img.dataset.busy; });
+      img.addEventListener("error", () => {
+        const sp = document.createElement("span");
+        sp.className = "pn np";
+        sp.textContent = img.dataset.np || "No picture right now";
+        img.replaceWith(sp);
+      });
+    }
+  }
 
   // Home Assistant sets hass on every state change in the house: draw again only when something this page shows changed
   _sigOf(h) {
@@ -939,6 +987,7 @@ class KanexProRoute extends HTMLElement {
     const keep = this.shadowRoot.querySelector(".sheet .in");
     const top = keep ? keep.scrollTop : 0;
     this.shadowRoot.innerHTML = o;
+    if (this._wireImgs) this._wireImgs();
     const nin = this.shadowRoot.querySelector(".sheet .in");
     if (nin && top) nin.scrollTop = top;
     this.shadowRoot.querySelectorAll("[data-act]").forEach((el) => {
@@ -990,6 +1039,7 @@ class KanexProRoute extends HTMLElement {
         const zone = this._s(d.zone), pw = this._s(d.power);
         if (zone && !st.na && (d.power || (zone.attributes.supported_features & 128))) row.push(`<button class="btn${st.off ? "" : " on"}" data-act="power" data-e="${esc(d.zone)}" data-on="${st.off ? 1 : 0}" data-n="${esc(d.name)} ${st.off ? "on" : "off"}">${st.off ? "Turn on" : "On"}</button>`);
         else if (pw && !st.na) row.push(`<button class="btn${pw.state === "on" ? " on" : ""}" data-act="toggle" data-e="${esc(d.power)}">${pw.state === "on" ? "On" : "Turn on"}</button>`);
+        row.push(...tvButtons(this._hass, d, st.na));
         if (d.mute && this._s(d.mute) && !st.na) row.push(this._mute(d.mute));
         if (d.volume && this._s(d.volume) && !st.na) row.push(this._slider(d.volume, d.name + " volume"));
         if (row.length) o += `<div class="row">${row.join("")}</div>`;
@@ -1064,11 +1114,1055 @@ class KanexProRoute extends HTMLElement {
   }
 }
 
+// ---- the routing card: tap a source, then a display, a room or every display.
+//   type: custom:kanexpro-routing-card      (optional entry_id / area, theme: light|dark)
+// Source tiles, then display tiles that each say what they show now; a room with two or more displays is a group, and
+// "Every display" is one more. A tap routes through the kanexpro.route service (the same path an automation or a voice
+// assistant uses) and asks for its answer: the source each display reads back after the switch. A display that reads
+// back something else says so. Presets: the box's own, and the ones saved here (kanexpro.save_preset / recall_preset,
+// listed by the websocket kanexpro/presets). Video walls: the layouts of each wall the controller has.
+const GCSS = `
+.armed{position:sticky;bottom:0;z-index:4;display:flex;align-items:center;gap:10px;margin:12px -16px -28px;padding:10px 16px;background:var(--navy);color:#fff}
+.armed .grow{flex:1;min-width:0;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.armed .btn{background:#fff;color:var(--navy);border-color:#fff}
+.stp{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--or);color:#fff;font-size:11.5px;letter-spacing:0;flex:none}
+.stp.dim{background:var(--line2)}
+.sg{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.sg::-webkit-scrollbar{display:none}
+.sg .so{flex:none;width:140px}
+.dg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dt{position:relative;border:1.5px solid var(--line);background:var(--card);border-radius:14px;overflow:hidden;padding:0;cursor:pointer;text-align:left;min-width:0}
+.dt .nm{display:block;font-weight:700;padding:7px 10px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dt .sl{display:block;font-size:12.5px;color:var(--mut);padding:0 10px 9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dt .fr{display:block;font-size:13px;font-weight:650;color:var(--ink2);padding:1px 10px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dt .fr.w{color:var(--warn)}.dt .fr.b{color:var(--bad)}.dt .fr.m{color:var(--mut)}
+.dt.can{border-color:var(--or);border-style:dashed}
+.dt.on{border-color:var(--or);border-style:solid;box-shadow:0 0 0 2px rgba(235,99,19,.18)}
+.dt.no{opacity:.45;cursor:default}
+.dt .go{position:absolute;right:8px;top:8px;z-index:2;background:var(--or);color:#fff;border-radius:8px;padding:2px 8px;font-size:11px;font-weight:750}
+.gc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px}
+.gc .chip .n{color:var(--mut);font-weight:600;margin-left:4px}
+.gc .chip.can{border-color:var(--or);border-style:dashed}
+.sv{display:flex;gap:8px;margin:10px 0 0}
+.sv input{flex:1;min-width:0;font:inherit;border:1px solid var(--line2);border-radius:10px;padding:8px 10px;background:var(--card);color:var(--ink);min-height:40px}
+.chip .x{margin-left:8px;color:var(--mut);font-weight:700}
+@container (min-width:900px){
+  .rlay{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,380px);gap:20px;align-items:start}
+  .sg{flex-wrap:wrap;overflow:visible}
+  .sg .so{width:150px}
+  .dg{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+  .armed{margin:12px 0 0;border-radius:14px}
+}
+@container (max-width:420px){.sg .so{width:128px}.dg{gap:8px}}
+`;
+
+class KanexProRouting extends KanexProRoute {
+  setConfig(c) { this._config = c || {}; this._sig = null; }
+  static getStubConfig() { return {}; }
+  getCardSize() { return 10; }
+  set hass(h) {
+    const first = !this._hass;
+    this._hass = h;
+    if (first) this._loadAll();
+    this._render();
+  }
+  set presets(p) { this._saved = p || []; this._sig = null; this._render(); }
+  _loadAll() {
+    if (!this._all) kxBoxes(this._hass).then((all) => { this._all = this._pickBoxes(all); this._sig = null; this._render(); }, () => {});
+    this._loadSaved();
+  }
+  _loadSaved() {
+    if (!this._hass || !this._hass.callWS) return;
+    this._hass.callWS({ type: "kanexpro/presets" }).then((r) => { this._saved = (r && r.presets) || []; this._sig = null; this._render(); }, () => {});
+  }
+  _pickBoxes(all) {
+    const c = this._config || {};
+    let b = all || [];
+    if (c.entry_id) b = b.filter((x) => x.entry_id === c.entry_id || x.parent === c.entry_id);
+    if (c.area) b = b.filter((x) => (x.area || "") === c.area);
+    return b;
+  }
+  set boxes(b) { this._all = this._pickBoxes(b); this._sig = null; this._render(); }
+
+  _sigOf(h) {
+    return [super._sigOf(h), this._arm || "", JSON.stringify(this._saved || []), JSON.stringify(this._busy || {}), JSON.stringify(this._said || {}), this._saving ? 1 : 0].join("#");
+  }
+  _srcKey(s) { return (s.box.entry_id || s.box.title) + "|" + s.name; }
+  _armed() { return this._arm ? this._site.srcs.find((s) => this._srcKey(s) === this._arm) || null : null; }
+  // can display d take source s: same controller, and s is one of its choices
+  _can(d, s) { return !!s && d.box === s.box && !!d.source && this._choices(d).includes(s.name); }
+
+  _render() {
+    const h = this._hass;
+    if (!h || !this._all) return;
+    if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+    const sig = this._sigOf(h);
+    if (sig === this._sig) return;
+    this._sig = sig;
+    const site = this._site = kxSite(this._all, h, this._config);
+    // every source that a display can take (a source with no state reading is still a choice)
+    for (const b of site.tops) if (b.kind !== "audio") for (const s of b.sources || []) {
+      if (!site.srcs.some((x) => x.box === b && x.name === s.name)) site.srcs.push({ ...s, show: s.label || s.name, box: b, where: "" });
+    }
+    const arm = this._armed();
+    if (this._arm && !arm) this._arm = null;
+    const online = site.tops.filter((b) => b.online).length;
+    site.video.forEach((d, i) => { d.i = i; });
+    let o = `<style>${RCSS}${GCSS}</style><div class="rv${this._dark() ? " dark" : ""}">`;
+    o += `<div class="top"><img src="${MARK}" alt="KanexPro"><div class="grow"><div class="t">${esc((this._config || {}).title || "Route")}</div><div class="m"><span class="dot${online === site.tops.length ? "" : " w"}"></span>${site.tops.length} box${site.tops.length === 1 ? "" : "es"} · ${online === site.tops.length ? "all online" : `${online} online`}</div></div></div>`;
+    o += `<div class="lay rlay"><div>`;
+    if (!site.video.length) o += `<div class="st m" style="margin:18px 2px;white-space:normal">${site.tops.length ? "No display on these boxes." : "No KanexPro box here yet: add one under Devices &amp; services."}</div>`;
+    // 1. sources
+    o += `<div class="lab"><span class="stp">1</span>Pick a source</div><div class="sg">`;
+    for (const s of site.srcs) {
+      const [, , w] = this._srcState(s), n = this._watching(s), k = this._srcKey(s);
+      o += `<button class="so${k === this._arm ? " on" : ""}" data-act="arm" data-v="${esc(k)}">${this._pic(s, "", k === this._arm ? "PICKED" : null)}<span class="nm">${esc(s.show)}</span><span class="sl">${s.where ? esc(s.where) + " · " : ""}${n ? `On ${n} display${n > 1 ? "s" : ""}` : esc(w)}</span></button>`;
+    }
+    o += `</div>`;
+    // 2. groups and displays
+    o += `<div class="lab"><span class="stp${arm ? "" : " dim"}">2</span>${arm ? `Tap where ${esc(arm.show)} goes` : "Then a display or a room"}</div>`;
+    const groups = [];
+    const every = site.video.filter((d) => d.source);
+    if (every.length > 1) groups.push({ key: "*", name: "Every display", ds: every });
+    for (const r of site.rooms) { const ds = r.displays.filter((d) => d.source); if (ds.length > 1) groups.push({ key: "r:" + r.name, name: r.name, ds }); }
+    if (groups.length) {
+      o += `<div class="gc">`;
+      for (const g of groups) {
+        const can = arm ? g.ds.filter((d) => this._can(d, arm)).length : 0;
+        o += `<button class="chip${arm && can ? " can" : ""}" data-act="group" data-v="${esc(g.key)}"${arm && !can ? " disabled" : ""}>${esc(g.name)}<span class="n">${arm ? `${can}/${g.ds.length}` : g.ds.length}</span></button>`;
+      }
+      o += `</div>`;
+    }
+    for (const r of site.rooms) {
+      o += `<div class="rh"><b>${esc(r.name)}</b><span>${r.displays.length} display${r.displays.length > 1 ? "s" : ""}</span></div><div class="dg">`;
+      for (const d of r.displays) {
+        const st = this._dec(d), busy = (this._busy || {})[d.zone], said = (this._said || {})[d.zone];
+        const can = arm && this._can(d, arm), on = arm && st.cur === arm.name && !st.off;
+        const pic = st.off ? `<div class="pic">Off</div>` : st.none ? `<div class="pic"><span class="pn">Nothing on</span></div>` : this._pic(st.src, "", "");
+        let fr, fc = "";
+        if (busy) { fr = `Switching to ${this._lab(d, busy)}…`; }
+        else if (said) { fr = said; fc = "b"; }
+        else if (st.na) { fr = "Not answering"; fc = "b"; }
+        else if (st.off) { fr = "Off"; fc = "m"; }
+        else if (st.none) { fr = "Nothing on"; fc = "m"; }
+        else { fr = `From ${this._lab(d, st.cur)}`; fc = st.lc === "w" ? "w" : st.lc === "b" ? "b" : ""; }
+        const cls = arm ? (on ? " on" : can ? " can" : " no") : "";
+        o += `<button class="dt${cls}" data-act="disp" data-d="${d.i}"${arm && !can && !on ? " disabled" : ""}>${on ? `<span class="go">✓</span>` : can ? `<span class="go">Show here</span>` : ""}${pic}<span class="nm">${esc(d.name)}</span><span class="fr ${fc}">${esc(fr)}</span><span class="sl">${esc(d.box.title)}</span></button>`;
+      }
+      o += `</div>`;
+    }
+    o += `</div><div>`;
+    // presets: the box's own, then the saved ones
+    const own = [];
+    for (const b of site.groups) for (const p of b.presets || []) own.push({ b, p });
+    o += `<div class="lab">Presets</div>`;
+    const saved = (this._saved || []).slice().sort((a, b) => kxSort(a.name, b.name));
+    if (saved.length || own.length) {
+      o += `<div class="chips">${saved.map((p) => `<button class="chip" data-act="recall" data-v="${esc(p.name)}">${esc(p.name)}<span class="x" data-act="forget" data-v="${esc(p.name)}" aria-label="Delete ${esc(p.name)}">×</span></button>`).join("")}`;
+      const many = site.groups.length > 1;
+      o += own.slice(0, this._allOwn ? own.length : 8).map(({ b, p }) => `<button class="chip" data-act="press" data-e="${esc(p.button)}" data-n="${esc(p.name)}"${dead(this._s(p.button)) ? " disabled" : ""}>${esc(many ? b.title + " · " + p.name : p.name)}</button>`).join("");
+      if (own.length > 8) o += `<button class="chip more" data-act="allown">${this._allOwn ? "Fewer" : `All ${own.length}`}</button>`;
+      o += `</div>`;
+    } else o += `<div class="st m" style="white-space:normal">No presets yet.</div>`;
+    o += this._saving
+      ? `<div class="sv"><input data-act="noop" id="pname" maxlength="40" placeholder="Name, e.g. Game night" aria-label="Preset name"><button class="btn p" data-act="save">Save</button><button class="btn" data-act="unsave">Cancel</button></div>`
+      : (every.length ? `<div class="sv"><button class="btn" data-act="saving">Save what every display shows…</button></div>` : "");
+    // video walls
+    const walls = [];
+    for (const b of site.groups) for (const w of b.walls || []) walls.push({ b, w });
+    if (walls.length) {
+      o += `<div class="lab">Video walls</div>`;
+      for (const { w } of walls) {
+        const st = this._s(w.control);
+        const now = dead(st) ? "" : st.entity_id.startsWith("number.") ? `Preset ${st.state}` : st.state;
+        const opts = st && st.entity_id.startsWith("select.") ? st.attributes.options || [] : [];
+        o += `<div class="wall"><div class="wgrid"><i></i><i></i><i></i><i></i></div><div style="min-width:0"><div class="nm">${esc(w.name)}</div><div class="sub">${now && !/unknown/.test(now) ? `Layout now: ${esc(now)}` : "Pick a layout"}</div>`;
+        o += `<div class="chips">${opts.map((x) => `<button class="chip${x === now ? " on" : ""}" data-act="option" data-e="${esc(w.control)}" data-v="${esc(x)}" data-n="${esc(w.name + ": " + x)}">${esc(x)}</button>`).join("")}</div></div></div>`;
+      }
+    }
+    o += `</div>`;
+    if (arm) o += `<div class="armed"><span class="grow">${esc(arm.show)}: tap displays or a room</span><button class="btn" data-act="disarm">Done</button></div>`;
+    o += `</div>`;
+    o += this._sheetHTML();
+    if (this._toast) o += `<div class="toast">${esc(this._toast)}</div>`;
+    o += `</div>`;
+    const name = this.shadowRoot.querySelector("#pname");
+    const typed = name ? name.value : "";
+    this.shadowRoot.innerHTML = o;
+    if (this._wireImgs) this._wireImgs();
+    const n2 = this.shadowRoot.querySelector("#pname");
+    if (n2) { n2.value = typed; if (this._saving === 1) { this._saving = 2; n2.focus(); } }
+    this.shadowRoot.querySelectorAll("[data-act]").forEach((el) => {
+      if (el.tagName === "INPUT" && el.type !== "range") { el.addEventListener("keydown", (e) => { if (e.key === "Enter") this._act({ act: "save" }, e, el); }); return; }
+      el.addEventListener(el.tagName === "INPUT" ? "change" : "click", (e) => this._act(el.dataset, e, el));
+    });
+  }
+
+  // route one or more displays to the picked source; the answer is what each reads back
+  _route(ds, s) {
+    const h = this._hass;
+    const zones = ds.filter((d) => this._can(d, s)).map((d) => d.zone).filter(Boolean);
+    if (!zones.length) return;
+    this._busy = { ...(this._busy || {}) };
+    this._said = { ...(this._said || {}) };
+    for (const z of zones) { this._busy[z] = s.name; delete this._said[z]; }
+    const done = (r) => {
+      const res = (r && r.response && r.response.displays) || {};
+      for (const z of zones) {
+        delete this._busy[z];
+        const x = res[z];
+        if (x && x.ok === false) this._said[z] = x.now ? `Still on ${x.now}` : "Did not switch";
+      }
+      const bad = zones.filter((z) => this._said[z]).length;
+      this._say(bad ? `${bad} of ${zones.length} did not switch` : zones.length > 1 ? `${s.show} on ${zones.length} displays` : `${s.show} on ${ds.find((d) => d.zone === zones[0]).name}`);
+      this._sig = null; this._render();
+    };
+    const fail = (err) => { for (const z of zones) { delete this._busy[z]; this._said[z] = "Did not switch"; } this._say((err && err.message) || "Did not switch"); this._sig = null; this._render(); };
+    Promise.resolve(h.callService("kanexpro", "route", { entity_id: zones, source: s.name }, undefined, false, true)).then(done, fail);
+    this._sig = null; this._render();
+  }
+
+  _act(ds, e, el) {
+    const a = ds.act, h = this._hass;
+    if (a === "noop") return;
+    if (a === "forget") {
+      e.stopPropagation();
+      if (!confirm(`Delete the preset "${ds.v}"?`)) return;
+      Promise.resolve(h.callService("kanexpro", "delete_preset", { name: ds.v })).then(() => this._loadSaved(), () => {});
+      this._say(`Deleted ${ds.v}`); return;
+    }
+    if (["arm", "disarm", "group", "disp", "recall", "saving", "unsave", "save", "allown"].includes(a)) {
+      e && e.stopPropagation && e.stopPropagation();
+      const site = this._site;
+      if (a === "arm") this._arm = this._arm === ds.v ? null : ds.v;
+      else if (a === "disarm") this._arm = null;
+      else if (a === "allown") this._allOwn = !this._allOwn;
+      else if (a === "group") {
+        const s = this._armed();
+        if (!s) { this._say("Pick a source first"); }
+        else {
+          const r = ds.v === "*" ? site.video : (site.rooms.find((x) => "r:" + x.name === ds.v) || { displays: [] }).displays;
+          this._route(r, s);
+          return;
+        }
+      } else if (a === "disp") {
+        const d = site.video[+ds.d], s = this._armed();
+        if (!d) return;
+        if (!s) { this._sheet = { kind: "open", d: d.i }; }
+        else { this._route([d], s); return; }
+      } else if (a === "recall") {
+        Promise.resolve(h.callService("kanexpro", "recall_preset", { name: ds.v }, undefined, false, true)).then((r) => {
+          const res = (r && r.response && r.response.displays) || {};
+          const bad = Object.values(res).filter((x) => x.ok === false).length;
+          this._say(bad ? `${ds.v}: ${bad} display${bad > 1 ? "s" : ""} did not switch` : `${ds.v}`);
+        }, (err) => this._say((err && err.message) || "Did not recall"));
+        this._say(ds.v);
+      } else if (a === "saving") this._saving = 1;
+      else if (a === "unsave") this._saving = 0;
+      else if (a === "save") {
+        const inp = this.shadowRoot.querySelector("#pname");
+        const name = ((inp && inp.value) || "").trim();
+        if (!name) { this._say("Give the preset a name"); return; }
+        this._saving = 0;
+        Promise.resolve(h.callService("kanexpro", "save_preset", { name })).then(() => { this._say(`Saved ${name}`); this._loadSaved(); }, (err) => this._say((err && err.message) || "Did not save"));
+      }
+      this._sig = null; this._render(); return;
+    }
+    super._act(ds, e, el);
+  }
+}
+
+// ---- the KanexPro home page: the sidebar's KanexPro page, for the person who lives with it.
+//   type: custom:kanexpro-home-card        (optional entry_id / area / title, theme: light|dark)
+// Five tabs, room first: Rooms (tap a source, then a display, a room or every display; presets), Sources (each with
+// what feeds it, the displays set to it, the ones not answering greyed apart), Displays (what each shows, big; its
+// picture on/off apart; the screen and what the box reads back), Audio (an amplifier's outputs), Boxes (every box,
+// grouped by its controller, each encoder and decoder with its own state; a controller with nothing paired says so).
+// A source or display takes the name a person gave it; until then a source is named by the encoder that feeds it.
+const HCSS = `
+.hm .top{padding:14px 18px 10px}
+.hm .top .t{font-size:20px}
+.hm .top .m{font-size:14px;color:var(--ink2)}
+.htabs{display:flex;gap:4px;margin:0 18px 6px;padding:4px;border-radius:14px;background:var(--card);border:1px solid var(--line);position:sticky;top:62px;z-index:3}
+.htab{flex:1;border:1.5px solid transparent;background:none;border-radius:10px;padding:9px 4px;font-weight:650;font-size:14.5px;cursor:pointer;color:var(--ink2);white-space:nowrap;min-height:42px}
+.htab.on{border-color:var(--or);color:var(--ink);background:var(--sel)}
+.hl{padding:8px 18px 32px;max-width:1400px}
+.hm .lab{font-size:13px;color:var(--ink2);margin:18px 0 10px}
+.hm .lab:first-child{margin-top:8px}
+.hm .rh{margin:20px 2px 10px}
+.hm .rh b{font-size:17px}
+.hm .rh span,.hint{font-size:14px;color:var(--mut)}
+.hint{margin:-4px 2px 10px;line-height:1.4}
+.hm .src,.hm .so{width:auto}
+.hm .so .nm,.hm .dt .nm{font-size:15px}
+.hm .so .sl{font-size:13.5px;color:var(--ink2)}
+.hm .sg .so{width:168px}
+.hm .so.dim{opacity:.5;cursor:default;filter:grayscale(.6)}
+.hm .pic{color:#d4e2ea}
+.hm .pic .pn{font-size:15px;font-weight:700}
+.bign{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:absolute;inset:0;padding:8px 10px;text-align:center}
+.bign b{font-size:20px;font-weight:750;color:#fff;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bign i{font-style:normal;font-size:13px;color:#a9c3d0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bign.none b{color:#a9c3d0;font-size:17px}
+.hm .pic.dimp::after{content:"";position:absolute;inset:0;background:rgba(6,26,36,.45)}
+.hm .pic .lv{font-size:12px;padding:3px 8px;top:8px;left:8px}
+.hm .pic .lv.w{background:#a96f00}
+.dg2{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.dc{position:relative;border:1.5px solid var(--line);background:var(--card);border-radius:16px;overflow:hidden;min-width:0;display:flex;flex-direction:column}
+.dc.can{border-color:var(--or);border-style:dashed}
+.dc.on{border-color:var(--or);box-shadow:0 0 0 2px rgba(235,99,19,.18)}
+.dc.no{opacity:.45}
+.dc .pic{aspect-ratio:21/9}
+.hm .so .pic.nop{aspect-ratio:auto;height:38px}
+.hm .so .pic.nop.npw{height:auto;min-height:38px;flex-direction:column;align-items:stretch;justify-content:flex-end;padding-top:50px}
+.hm .so .pic.nop.npw .pn{display:none}
+.hm .so .pic.nop.npw .np{position:static;padding:0 8px 7px;font-size:12px;line-height:1.3;text-align:left;white-space:normal;overflow:visible;overflow-wrap:anywhere;opacity:.9}
+.hm .so .sl{white-space:normal}
+.hm .so{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
+.card2.au2{max-width:820px}
+.hrl>div:last-child{margin-top:20px}
+.dc .tap{display:block;width:100%;border:0;padding:0;background:none;cursor:pointer;text-align:left}
+.dc .tap:disabled{cursor:default}
+.dc .go{position:absolute;right:10px;top:10px;z-index:2;background:var(--or);color:#fff;border-radius:8px;padding:3px 10px;font-size:13px;font-weight:750}
+.dc .bd{padding:10px 14px 14px;display:grid;gap:8px}
+.dc .dn{display:flex;align-items:center;gap:10px;min-width:0}
+.dc .dn b{flex:1;min-width:0;font-size:16.5px;font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dc .dn span{font-size:13.5px;color:var(--mut);white-space:nowrap}
+.fx{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:14px;margin:0}
+.fx dt{color:var(--mut)}
+.fx dd{margin:0;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fx .w{color:var(--warn)}.fx .b{color:var(--bad)}.fx .ok{color:var(--ok)}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:11px;overflow:hidden;flex:none}
+.seg button{border:0;background:var(--card);padding:8px 14px;font-weight:700;font-size:14px;cursor:pointer;min-height:40px;min-width:54px}
+.seg button+button{border-left:1px solid var(--line2)}
+.seg button.on{background:var(--or);color:#fff}
+.seg button:disabled{opacity:.5;cursor:default}
+.pw{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.pw .l{font-size:14px;color:var(--ink2);font-weight:650}
+.rpw{margin:0 2px 12px}
+.card2{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 12px}
+.card2 h3{margin:0 0 2px;font-size:17px;font-weight:750;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card2 h3 span{font-size:14px;font-weight:600;color:var(--mut)}
+.card2 .sub{font-size:14px;color:var(--ink2);margin:0 0 10px}
+.say{font-size:14.5px;line-height:1.45;color:var(--ink2);margin:6px 0 0}
+.say.empty{padding:12px 14px;border:1.5px dashed var(--line2);border-radius:12px}
+.bx{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.bx .ic{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;background:var(--card2);color:var(--ink2);letter-spacing:.02em}
+.bx .ic.dec{background:#1B4D70;color:#fff}.bx .ic.enc{background:#EB6313;color:#fff}
+.bx b{display:block;font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bx .d{display:block;font-size:13.5px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bx .s{font-size:14px;font-weight:650;text-align:right;white-space:nowrap}
+.bx .s.w{color:var(--warn)}.bx .s.b{color:var(--bad)}.bx .s.ok{color:var(--ok)}.bx .s.m{color:var(--mut)}
+.bx.off b,.bx.off .d{opacity:.6}
+.bx .note{grid-column:2/-1;font-size:13.5px;color:var(--warn);white-space:normal}
+.bx.nx .note{color:var(--ink2)}.bx.nx .note.ok{color:var(--ok)}.bx.nx .note.w{color:var(--warn)}.bx.nx .note.b{color:var(--bad)}.bx.nx .note.m{color:var(--mut)}
+.fd{border-left:3px solid var(--warn);padding:6px 10px;margin:8px 0;font-size:14px;line-height:1.4}.fd.crit{border-color:var(--bad)}.fd.advice{border-color:var(--line2)}
+.fd b{display:block}.fd span{display:block;color:var(--ink2)}.fd .fx2{color:var(--mut)}
+.card2 .og .d{font-weight:500;color:var(--mut)}.card2 .row{margin-top:10px}.say .bad{color:var(--bad)}
+.prs{display:flex;flex-wrap:wrap;gap:8px}
+.hm .chip{font-size:14.5px;min-height:40px;padding:8px 16px}
+.hm .btn{font-size:14.5px;min-height:40px}
+.hm .sv{margin:12px 0 0}
+.hm .out{padding:12px 0}
+.hm .out .nm{font-size:15.5px}
+.hm .st{font-size:14px}
+.hm .vol{font-size:14px;color:var(--ink2)}
+.og{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);margin:14px 0 2px}
+.offl{margin:16px 0 0}
+.rg>summary{list-style:none;cursor:pointer}
+.rg>summary::-webkit-details-marker{display:none}
+.rg>summary b::before{content:"▾ ";color:var(--mut);font-size:14px}
+.rg:not([open])>summary b::before{content:"▸ "}
+.offl summary{cursor:pointer;font-size:14.5px;font-weight:650;color:var(--ink2);padding:6px 0;list-style:none}
+.offl summary::-webkit-details-marker{display:none}
+/* rename: a pencil on each tile, row and box; a small box to type the name in */
+.ren{border:1px solid var(--line2);background:var(--card);color:var(--ink2);border-radius:10px;min-width:40px;min-height:40px;padding:0 10px;font-size:16px;line-height:1;cursor:pointer;flex:none}
+.bx{grid-template-columns:38px minmax(0,1fr) auto auto}
+.card2 h3 .ren{margin-left:auto;font-size:15px}
+.sow{position:relative;min-width:0;display:flex}
+.sow .so{flex:1;min-width:0}
+.sow .ren{position:absolute;right:6px;top:6px;z-index:2;min-width:40px;min-height:40px;background:rgba(255,255,255,.92);color:#0b2a39}
+.rnd{position:fixed;inset:0;z-index:30;background:rgba(6,26,36,.5);display:flex;align-items:center;justify-content:center;padding:16px}
+.rnb{background:var(--card);color:var(--ink);border-radius:16px;padding:16px 18px;width:100%;max-width:420px;box-sizing:border-box;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.rnb h3{margin:0 0 4px;font-size:17px;font-weight:750}
+.rnb .sub{font-size:14px;color:var(--ink2);margin:0 0 12px;line-height:1.4}
+.rnb input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line2);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px}
+.rnb .rl{display:block;font-size:14px;font-weight:650;color:var(--ink2);margin:12px 0 4px}
+.rnb select{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:8px 10px;border:1.5px solid var(--line2);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px}
+.rnb #rnew{margin-top:8px}
+.rnb .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.rnb .row .btn{min-height:42px;font-size:14.5px}
+.rnb .row .sp{flex:1}
+@container (min-width:900px){
+  .htabs{justify-content:flex-start;margin:0 18px 8px;max-width:640px}
+  .hrl>div:last-child{margin-top:0}
+  .hrl{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,380px);gap:24px;align-items:start}
+  .hm .sg{flex-wrap:wrap;overflow:visible}
+  .hm .armed{margin:14px 0 0;border-radius:14px}
+  .dg2{grid-template-columns:repeat(auto-fill,minmax(260px,340px))}
+  .bxs{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:0 16px;align-items:start}
+}
+@container (max-width:420px){
+  .hm .top{padding:10px 12px 8px}
+  .htabs{margin:0 10px 4px;top:56px;gap:2px;padding:3px}
+  .htab{font-size:13.5px;padding:8px 2px}
+  .hl{padding:6px 12px 28px}
+  .hm .sg .so{width:150px}
+  .dg2{grid-template-columns:1fr}
+  .bx{grid-template-columns:34px minmax(0,1fr) auto;}
+  .bx .ic{width:34px;height:34px}
+  .bx .s{grid-column:2;text-align:left}
+  .bx .ren{grid-column:3;grid-row:1}
+  .dc.cmp{flex-direction:row;align-items:stretch}
+  .dc.cmp .tap{width:124px;flex:none}
+  .dc.cmp .pic{aspect-ratio:auto;height:100%;min-height:92px;border-radius:0}
+  .dc.cmp .bign b{font-size:15px;white-space:normal;line-height:1.2}
+  .dc.cmp .bign i{display:none}
+  .dc.cmp .pic .lv{font-size:11px;padding:2px 6px;top:6px;left:6px}
+  .dc.cmp .bd{padding:10px 12px;flex:1;min-width:0;gap:4px}
+  .dc.cmp .dn b{font-size:15.5px}
+  .dc.cmp .go{top:auto;bottom:8px;right:8px}
+  .dg2{gap:8px}
+}
+`;
+
+// an encoder or decoder entry's role by its model (an entry set up by hand may not say), else what it says
+const kxRole = (e) => (/-ENC$/i.test(e.model || "") ? "enc" : /-DEC$/i.test(e.model || "") ? "dec" : e.role);
+// a model in a person's words: AVO-IP265HDK-ENC -> 265HDK, AVO-IPSDV-4K -> SDV-4K
+const kxWord = (m) => String(m || "").replace(/^AVO-IP(CTL-)?/i, "").replace(/-(ENC|DEC)$/i, "");
+const kxNum = (name) => { const m = /(\d+)$/.exec(name || ""); return m ? +m[1] : null; };
+// a box's name on its Boxes card: the one a person gave it, else its model (an entry title is the model and its address)
+const kxBoxName = (b) => (b.title && b.title !== b.model && !/\d+\.\d+\.\d+\.\d+/.test(b.title) ? b.title : b.model);
+
+class KanexProHome extends KanexProRouting {
+  getCardSize() { return 12; }
+  _sigOf(h) { return [super._sigOf(h), this._htab || "", (h.config && h.config.location_name) || "", this._ren ? JSON.stringify(this._ren) : "", this._htab === "network" ? `${this._patAt || ""}|${this._patErr || ""}` : ""].join("^"); }
+
+  // a display whose controller reads no screen on its output is "off" to Home Assistant: say which it is
+  _dec(d) {
+    const st = super._dec(d);
+    const sc = this._s(d.screen);
+    st.screen = sc && !dead(sc) && sc.state !== "unknown" ? sc.state === "on" : null;
+    st.noscreen = !st.na && st.off && st.screen === false;
+    if (st.noscreen) { st.line = "No screen connected"; st.lc = "w"; }
+    return st;
+  }
+
+  // every controller with the encoders and decoders it lists, each with its Home Assistant entry if it has one
+  _system() {
+    const all = this._all || [], site = this._site, kids = {};
+    for (const b of all) if (b.parent) (kids[b.parent] = kids[b.parent] || []).push(b);
+    const ctls = [], other = [];
+    for (const b of site.tops) {
+      if (b.kind !== "controller") { other.push(b); continue; }
+      const ks = kids[b.entry_id] || [];
+      const entry = (role, n) => ks.find((k) => kxRole(k) === role && k.number === n) || null;
+      const encs = (b.sources || []).filter((s) => s.state).map((s) => ({ role: "enc", n: kxNum(s.name), s, k: entry("enc", kxNum(s.name)) }));
+      const decs = (b.displays || []).filter((d) => d.n != null).map((d) => ({ role: "dec", n: d.n, d: site.video.find((v) => v.box === b && v.zone === d.zone) || { ...d, srcBy: {} }, k: entry("dec", d.n) }));
+      const rows = encs.concat(decs);
+      const extra = ks.filter((k) => !rows.some((r) => r.k === k));
+      const c = this._s((b.box || {}).count);
+      const count = c && !dead(c) && !isNaN(+c.state) ? +c.state : null;
+      ctls.push({ b, rows, extra, count, empty: !rows.length && !extra.length && !count });
+    }
+    // a controller with something paired first, one with nothing last
+    ctls.sort((x, y) => (x.empty - y.empty) || kxSort(x.b.model, y.b.model));
+    return { ctls, other };
+  }
+
+  // a source's name: a person's, else the encoder that feeds it (265HD encoder), else Source N
+  _name(s, sys) {
+    if (s.label && !/^Source \d+$/.test(s.label)) return s.label;
+    const c = sys.ctls.find((x) => x.b === s.box);
+    const r = c && c.rows.find((x) => x.role === "enc" && x.s && x.s.name === s.name);
+    if (r && r.k) return `${kxWord(r.k.model)} encoder`;
+    return s.label || s.name;
+  }
+  _feeds(s, sys) {
+    const c = sys.ctls.find((x) => x.b === s.box);
+    const r = c && c.rows.find((x) => x.role === "enc" && x.s && x.s.name === s.name);
+    if (r && r.k) return `${r.k.model} · input ${r.n}`;
+    // an encoder on its own address: its own picture (its name is its entry's, model + address: no input number in it)
+    if (s.live && s.box.kind === "avoip") return `${s.box.model} · its own picture`;
+    return `Input ${kxNum(s.name) || ""} on ${kxWord(s.box.model)}`;
+  }
+  _setTo(s) { return this._site.video.filter((d) => d.box === s.box && this._dec(d).cur === s.name); }
+  _online(s) { const w = this._srcState(s)[2]; return w !== "Offline"; }
+
+  _picBig(d, st) {
+    const s = st.src;
+    const url = s && !st.off ? this._picUrl(s) : "";
+    let badge = "", bc = "";
+    if (st.na) { badge = "NOT ANSWERING"; bc = "w"; }
+    else if (st.noscreen) { badge = "NO SCREEN"; bc = "w"; }
+    else if (st.off) { badge = "OFF"; }
+    else if (s && this._srcState(s)[0] === "LIVE") { badge = "LIVE"; bc = "red"; }
+    const inner = url ? this._img(url, s)
+      : st.none ? `<span class="bign none"><b>Nothing on</b><i>Tap to pick a source</i></span>`
+      : `<span class="bign"><b>${esc(s ? s.show : st.cur)}</b><i>${esc(s ? s.feeds || "" : "")}</i>${s && s.nopic ? `<i class="np">${esc(s.nopic)}</i>` : ""}</span>`;
+    return `<div class="pic${st.off || st.na ? " dimp" : ""}">${inner}${badge ? `<span class="lv ${bc}">${badge}</span>` : ""}</div>`;
+  }
+
+  _when(id) {
+    const st = this._s(id);
+    if (!st || !st.last_updated) return "";
+    try { return new Date(st.last_updated).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); } catch { return ""; }
+  }
+
+  // a display: what it shows, big; its name and room; in full: picture on/off, the screen, what the box reads back
+  _dcard(d, full) {
+    const st = this._dec(d), arm = this._armed(), busy = (this._busy || {})[d.zone], said = (this._said || {})[d.zone];
+    const can = arm && this._can(d, arm), on = arm && st.cur === arm.name;
+    const cls = arm ? (on ? " on" : can ? " can" : " no") : "";
+    let o = `<div class="dc${cls}${full ? "" : " cmp"}">${on ? `<span class="go">✓ Showing</span>` : can ? `<span class="go">Show here</span>` : ""}`;
+    o += `<button class="tap" data-act="disp" data-d="${d.i}"${arm && !can && !on ? " disabled" : ""} aria-label="${esc(d.name)}">${this._picBig(d, st)}</button>`;
+    o += `<div class="bd"><div class="dn"><b>${esc(d.name)}</b>${d.area ? `<span>${esc(d.area)}</span>` : ""}${this._renDisp(d)}</div>`;
+    let now, nc = "";
+    if (busy) now = `Switching to ${this._lab(d, busy)}…`;
+    else if (said) { now = said; nc = "b"; }
+    else if (st.na) { now = "Not answering"; nc = "b"; }
+    else if (st.none) { now = "Nothing"; nc = ""; }
+    // a source with no signal is said in words, not painted as an error (an idle matrix input is normal)
+    else { const ss = st.src ? this._srcState(st.src)[2] : ""; now = this._lab(d, st.cur) + (ss === "No signal" ? " · no signal" : ss === "Offline" ? " · not answering" : ""); nc = ss === "Offline" ? "b" : ""; }
+    o += `<dl class="fx"><dt>Showing</dt><dd class="${nc}">${esc(now)}</dd>`;
+    if (st.screen != null) o += `<dt>Screen</dt><dd class="${st.screen ? "ok" : "w"}">${st.screen ? "Connected" : "Not connected"}</dd>`;
+    if (full) {
+      const t = this._when(d.source);
+      if (t && !st.na) o += `<dt>Box says</dt><dd>${esc(st.none ? "Nothing" : this._lab(d, st.cur))} · ${esc(t)}</dd>`;
+    }
+    o += `</dl>`;
+    if (full) o += this._power(d, st);
+    return o + `</div></div>`;
+  }
+
+  // a room's screens on / off in one tap (parity R3): each display's own screen power where it has one (CEC, through
+  // kanexpro.screen_power), else its picture (the decoder's Picture on, or the zone's power); displays not answering are
+  // left out. The box reads no screen state back, so neither half is lit.
+  _roomPw(r) {
+    const ds = this._roomPwOf(r);
+    if (!ds.length) return "";
+    const scr = ds.filter((x) => x.how === "tv").length, l = scr === ds.length ? "Screens" : scr ? "Screens and pictures" : "Pictures";
+    const k = esc("r:" + r.name);
+    return `<div class="pw rpw"><span class="l">${l} in ${esc(r.name)}</span><span class="seg" role="group" aria-label="${esc(r.name)} ${l.toLowerCase()}">`
+      + `<button data-act="roompw" data-v="${k}" data-on="1">On</button><button data-act="roompw" data-v="${k}" data-on="0">Off</button></span></div>`;
+  }
+
+  _roomPwOf(r) {
+    const out = [];
+    for (const d of r.displays) {
+      if (this._dec(d).na) continue;
+      const zone = this._s(d.zone);
+      if ((d.tv && this._s(d.tv)) || (d.tv_on && d.tv_off && this._s(d.tv_on) && this._s(d.tv_off))) out.push({ d, how: "tv" });
+      else if (d.power && this._s(d.power) && !dead(this._s(d.power))) out.push({ d, how: "pic" });
+      else if (zone && (zone.attributes.supported_features & 384) === 384) out.push({ d, how: "zone" });
+    }
+    return out;
+  }
+
+  // the display's picture on/off, apart from its source: On | Off, neither lit while the box has not said
+  _power(d, st) {
+    const pw = this._s(d.power), zone = this._s(d.zone);
+    if (pw && !st.na) {
+      const v = dead(pw) ? null : pw.state === "on" ? true : pw.state === "off" ? false : null;
+      return `<div class="pw"><span class="l">Picture${v == null ? " · not read yet" : ""}</span><span class="seg" role="group" aria-label="${esc(d.name)} picture">`
+        + `<button class="${v === true ? "on" : ""}" data-act="pset" data-e="${esc(d.power)}" data-on="1" data-n="${esc(d.name)} picture on" aria-pressed="${v === true}">On</button>`
+        + `<button class="${v === false ? "on" : ""}" data-act="pset" data-e="${esc(d.power)}" data-on="0" data-n="${esc(d.name)} picture off" aria-pressed="${v === false}">Off</button></span></div>`;
+    }
+    if (zone && !st.na && (zone.attributes.supported_features & 128)) {
+      return `<div class="pw"><span class="l">Power</span><span class="seg" role="group"><button class="${st.off ? "" : "on"}" data-act="power" data-e="${esc(d.zone)}" data-on="1" data-n="${esc(d.name)} on">On</button><button class="${st.off ? "on" : ""}" data-act="power" data-e="${esc(d.zone)}" data-on="0" data-n="${esc(d.name)} off">Off</button></span></div>`;
+    }
+    return "";
+  }
+
+  _srcCard(s, act) {
+    const [, , w] = this._srcState(s), k = this._srcKey(s), on = act === "arm" && k === this._arm, dim = !this._online(s);
+    const set = this._setTo(s);
+    const sl = dim ? "Not answering" : set.length ? `On ${set.map((d) => d.name).join(", ")}` : w;
+    // no picture linked: a slim strip with its state, not a dark box repeating the name below it
+    // with why it has none (s.nopic): those words get their own line under the badge and the pencil (1.4.4)
+    const pic = this._picUrl(s) ? this._pic(s, "", on ? "PICKED" : null) : this._pic(s, s.nopic ? "nop npw" : "nop", on ? "PICKED" : null, " ");
+    return `<button class="so${on ? " on" : ""}${dim ? " dim" : ""}" ${act && !dim ? `data-act="${act}" data-v="${esc(k)}"` : "disabled"}>${pic}<span class="nm">${esc(s.show)}</span><span class="sl">${esc(s.feeds)}</span><span class="sl">${esc(sl)}</span></button>`;
+  }
+
+  _presets(site, sys, every) {
+    // saved ones, and a box's own only on a controller with displays (a box with nothing paired has nothing saved)
+    const saved = (this._saved || []).slice().sort((a, b) => kxSort(a.name, b.name));
+    const own = [];
+    for (const b of site.groups) if ((b.displays || []).length) for (const p of b.presets || []) own.push({ b, p });
+    let o = `<div class="card2"><h3>Presets</h3><div class="sub">Put every display back the way you saved it.</div>`;
+    if (saved.length || own.length) {
+      o += saved.length ? "" : `<div class="say empty">No presets saved yet. Set the displays the way you like, then save it here.</div>`;
+      o += `<div class="prs">${saved.map((p) => `<button class="chip" data-act="recall" data-v="${esc(p.name)}">${esc(p.name)}<span class="x" data-act="forget" data-v="${esc(p.name)}" aria-label="Delete ${esc(p.name)}">×</span></button>`).join("")}`;
+      o += `</div>`;
+      if (own.length) {
+        // a box's own preset slots: the boxes cannot say which ones hold anything, so they are kept apart, folded
+        const byBox = {};
+        for (const x of own) (byBox[x.b.entry_id || x.b.title] = byBox[x.b.entry_id || x.b.title] || { b: x.b, ps: [] }).ps.push(x.p);
+        o += `<details class="offl"><summary>▸ Presets stored on the boxes (${own.length})</summary><div class="say">The boxes do not say which of these hold anything; one that is empty does nothing.</div>`;
+        for (const { b, ps } of Object.values(byBox)) o += `<div class="og">${esc(b.area ? b.area + " · " + kxWord(b.model) : kxWord(b.model))}</div><div class="prs">${ps.map((p) => `<button class="chip" data-act="press" data-e="${esc(p.button)}" data-n="${esc(p.name)}"${dead(this._s(p.button)) ? " disabled" : ""}>${esc(p.name)}</button>`).join("")}</div>`;
+        o += `</details>`;
+      }
+    } else o += `<div class="say empty">No presets saved yet. Set the displays the way you like, then save it here.</div>`;
+    o += this._saving
+      ? `<div class="sv"><input data-act="noop" id="pname" maxlength="40" placeholder="Name, e.g. Game night" aria-label="Preset name"><button class="btn p" data-act="save">Save</button><button class="btn" data-act="unsave">Cancel</button></div>`
+      : (every.length ? `<div class="sv"><button class="btn p" data-act="saving">Save current as…</button></div>` : "");
+    const walls = [];
+    for (const b of site.groups) if ((b.displays || []).length) for (const w of b.walls || []) walls.push(w);
+    for (const w of walls) {
+      const st = this._s(w.control);
+      const now = dead(st) ? "" : st.entity_id.startsWith("number.") ? `Preset ${st.state}` : st.state;
+      const opts = st && st.entity_id.startsWith("select.") ? st.attributes.options || [] : [];
+      if (!opts.length) continue;
+      o += `<div class="og">${esc(w.name)}</div><div class="prs">${opts.map((x) => `<button class="chip${x === now ? " on" : ""}" data-act="option" data-e="${esc(w.control)}" data-v="${esc(x)}" data-n="${esc(w.name + ": " + x)}">${esc(x)}</button>`).join("")}</div>`;
+    }
+    return o + `</div>`;
+  }
+
+  _boxRow(r, b) {
+    // an encoder or decoder the controller lists: its number, its entry, and its own state
+    const k = r.k, role = r.role;
+    let s = "", sc = "", d = "", note = "";
+    if (role === "enc") {
+      const w = this._srcState(r.s)[2];
+      s = w === "Live" ? "Live, picture in" : w; sc = w === "Live" ? "ok" : w === "Offline" ? "b" : w === "No signal" ? "w" : "m";
+      d = `Encoder ${r.n} on ${kxWord(b.model)}`;
+    } else {
+      const st = this._dec(r.d);
+      s = st.na ? "Not answering" : st.noscreen ? "No screen" : st.off ? "Off" : st.none ? "Nothing on" : `Showing ${this._lab(r.d, st.cur)}`;
+      sc = st.na ? "b" : st.noscreen ? "w" : st.none || st.off ? "m" : "ok";
+      d = `Decoder ${r.n} on ${kxWord(b.model)}`;
+    }
+    if (!k) note = `Paired on the controller, not set up in Home Assistant yet.`;
+    else if (!k.online) { s = "Not answering"; sc = "b"; }
+    const named = role === "enc" && r.s.label && !/^Source \d+$/.test(r.s.label) ? r.s.label : null;
+    const title = named || (k ? (role === "enc" ? `${kxWord(k.model)} encoder` : r.d.name) : role === "enc" ? `Encoder ${r.n}` : r.d.name);
+    const ren = this._renBtn(role === "enc" ? "source" : "display", b.entry_id, r.n, role === "enc" ? (named || title) : r.d.name, b.own_names || (k && k.own_names));
+    return `<div class="bx${sc === "b" ? " off" : ""}"><span class="ic ${role}">${role === "enc" ? "IN" : "OUT"}</span><span style="min-width:0"><b>${esc(title)}</b><span class="d">${esc(k ? k.model + " · " : "")}${esc(d)}</span></span><span class="s ${sc}">${esc(s)}</span>${ren}${note ? `<span class="note">${esc(note)}</span>` : ""}</div>`;
+  }
+
+  _render() {
+    const h = this._hass;
+    if (!h || !this._all) return;
+    if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+    const sig = this._sigOf(h);
+    if (sig === this._sig) return;
+    this._sig = sig;
+    const site = this._site = kxSite(this._all, h, this._config);
+    // rooms: a display's own area, else its box's; the ones in none last, under "Not in a room yet"
+    const rm = {};
+    // (displays in no room: one group per box, so a 16-output matrix folds on its own)
+    const multi = new Set(site.video.filter((d) => !(d.area || d.box.area)).map((d) => d.box)).size > 1;
+    for (const d of site.video) { const a = d.area || d.box.area || ""; const k = a || (multi ? "\u0000" + (d.box.title || "") : ""); (rm[k] = rm[k] || []).push(d); d.room = a || "Not in a room yet"; }
+    site.rooms = Object.keys(rm).sort((x, y) => (x.startsWith("\u0000") || !x) - (y.startsWith("\u0000") || !y) || kxSort(x, y)).map((k) => {
+      const real = !!k && !k.startsWith("\u0000"), b = rm[k][0].box;
+      return { name: real ? k : "Not in a room yet", sub: real || !multi ? "" : kxWord(b.model), real, displays: rm[k].sort((p, q) => kxSort(p.name, q.name)) };
+    });
+    const sys = this._system();
+    // names: a person's, else the encoder that feeds it; every source a display can take
+    for (const b of site.tops) if (b.kind !== "audio") for (const s of b.sources || []) {
+      if (!site.srcs.some((x) => x.box === b && x.name === s.name) && (b.kind !== "controller" || s.state)) site.srcs.push({ ...s, show: s.label || s.name, box: b, where: "" });
+    }
+    for (const d of site.video) for (const s of Object.values(d.srcBy)) { s.show = this._name(s, sys); s.feeds = this._feeds(s, sys); }
+    for (const s of site.srcs) { s.show = this._name(s, sys); s.feeds = this._feeds(s, sys); }
+    // two boxes' sources with one name (each matrix's Input 1): each name says its box (its room, else its model)
+    const seen = {};
+    for (const s of site.srcs) seen[s.show] = (seen[s.show] || 0) + 1;
+    const boxOf = (b) => b.area || kxWord(b.model);
+    for (const s of site.srcs) if (seen[s.show] > 1) s.show = `${s.show} · ${boxOf(s.box)}`;
+    for (const d of site.video) for (const s of Object.values(d.srcBy)) if (seen[s.show] > 1) s.show = `${s.show} · ${boxOf(s.box)}`;
+    site.srcs.sort((a, b) => kxSort(a.show, b.show));
+    site.video.forEach((d, i) => { d.i = i; });
+    const arm = this._armed();
+    if (this._arm && !arm) this._arm = null;
+    // every box: controllers, the encoders and decoders each lists, the other boxes
+    let boxes = 0, up = 0;
+    for (const c of sys.ctls) {
+      boxes++; if (c.b.online) up++;
+      for (const r of c.rows) { boxes++; const ok = r.k ? r.k.online && (r.role !== "enc" || this._online(r.s)) : r.role === "enc" ? this._online(r.s) : !this._dec(r.d).na; if (ok) up++; }
+      for (const k of c.extra) { boxes++; if (k.online) up++; }
+    }
+    for (const b of sys.other) { boxes++; if (b.online) up++; }
+    const has = { rooms: !!site.video.length, sources: !!site.srcs.length, displays: !!site.video.length, audio: !!site.audio.length, boxes: true, network: true };
+    const tabs = [["rooms", "Rooms"], ["sources", "Sources"], ["displays", "Displays"], ["audio", "Audio"], ["boxes", "Boxes"], ["network", "Network"]].filter(([k]) => has[k]);
+    const tab = this._htab && has[this._htab] ? this._htab : tabs[0][0];
+    const where = (this._config || {}).title || (h.config && h.config.location_name) || "KanexPro";
+    let o = `<style>${RCSS}${GCSS}${HCSS}</style><div class="rv hm${this._dark() ? " dark" : ""}">`;
+    o += `<div class="top">${this._menu ? `<button class="menu" data-act="menu" aria-label="Menu">☰</button>` : ""}<img src="${MARK}" alt="KanexPro"><div class="grow"><div class="t">${esc(where)}</div><div class="m"><span class="dot${up === boxes ? "" : " w"}"></span>${boxes} box${boxes === 1 ? "" : "es"} · ${up === boxes ? "all answering" : `${boxes - up} not answering`}</div></div></div>`;
+    o += `<div class="htabs" role="tablist">${tabs.map(([k, l]) => `<button class="htab${k === tab ? " on" : ""}" role="tab" aria-selected="${k === tab}" data-act="htab" data-v="${k}">${l}</button>`).join("")}</div>`;
+    o += `<div class="hl">`;
+    const every = site.video.filter((d) => d.source);
+    if (tab === "rooms") {
+      const live = site.srcs.filter((s) => this._online(s)), gone = site.srcs.length - live.length;
+      o += `<div class="hrl"><div>`;
+      o += `<div class="lab"><span class="stp">1</span>Pick a source</div><div class="sg">${live.map((s) => this._srcCard(s, "arm")).join("")}</div>`;
+      if (gone) o += `<div class="hint">${gone} source${gone > 1 ? "s" : ""} not answering: see Sources.</div>`;
+      o += `<div class="lab"><span class="stp${arm ? "" : " dim"}">2</span>${arm ? `Tap where ${esc(arm.show)} goes` : "Then tap a display or a room"}</div>`;
+      const groups = [];
+      if (every.length > 1) groups.push({ key: "*", name: "Every display", ds: every });
+      for (const r of site.rooms) { const ds = r.displays.filter((d) => d.source); if (ds.length > 1 && r.real) groups.push({ key: "r:" + r.name, name: r.name, ds }); }
+      if (groups.length) o += `<div class="gc">${groups.map((g) => { const can = arm ? g.ds.filter((d) => this._can(d, arm)).length : 0; return `<button class="chip${arm && can ? " can" : ""}" data-act="group" data-v="${esc(g.key)}"${arm && !can ? " disabled" : ""}>${esc(g.name)}<span class="n">${arm ? `${can}/${g.ds.length}` : g.ds.length}</span></button>`; }).join("")}</div>`;
+      let hinted = false;
+      for (const r of site.rooms) {
+        // each room folds (a long house, or a matrix's 16 outputs, is one tap shorter)
+        o += `<details class="rg" open><summary class="rh"><b>${esc(r.name)}${r.sub ? ` · ${esc(r.sub)}` : ""}</b><span>${r.displays.length} display${r.displays.length > 1 ? "s" : ""}</span></summary>`;
+        if (!r.real && !hinted) { hinted = true; o += `<div class="hint">Give each display a room in Home Assistant (its device, then Area) and it is grouped here.</div>`; }
+        if (r.real) o += this._roomPw(r);
+        o += `<div class="dg2">${r.displays.map((d) => this._dcard(d, false)).join("")}</div></details>`;
+      }
+      o += `</div><div>${this._presets(site, sys, every)}</div></div>`;
+      if (arm) o += `<div class="armed"><span class="grow">${esc(arm.show)}: tap displays or a room</span><button class="btn" data-act="disarm">Done</button></div>`;
+    } else if (tab === "sources") {
+      const live = site.srcs.filter((s) => this._online(s)), gone = site.srcs.filter((s) => !this._online(s));
+      const card = (s) => `<div class="sow">${this._srcCard(s, "")}${this._renSrc(s)}</div>`;
+      o += `<div class="lab">Sources</div><div class="sgrid">${live.map(card).join("")}</div>`;
+      if (!live.length) o += `<div class="say empty">No source is answering right now.</div>`;
+      if (gone.length) o += `<details class="offl"><summary>▸ Not answering (${gone.length})</summary><div class="sgrid">${gone.map(card).join("")}</div></details>`;
+    } else if (tab === "displays") {
+      o += `<div class="lab">Displays<span class="sp"></span>${every.length > 1 ? `<button class="btn" data-act="every">All ${every.length} displays to…</button>` : ""}</div>`;
+      o += `<div class="dg2">${site.video.slice().sort((a, b) => kxSort(a.name, b.name)).map((d) => this._dcard(d, true)).join("")}</div>`;
+    } else if (tab === "audio") {
+      site.audio.forEach((b, bi) => {
+        const bx = b.box || {};
+        o += `<div class="card2 au2"><h3>${esc(b.area || "Amplifier")}<span>${esc(b.model)}</span></h3>`;
+        const row = [];
+        if (bx.volume && this._s(bx.volume)) row.push(this._slider(bx.volume, "Whole amplifier volume"));
+        if (bx.mute && this._s(bx.mute)) row.push(this._mute(bx.mute));
+        if (row.length) o += `<div class="og">Whole amplifier</div><div class="ctl">${row.join("")}</div>`;
+        if (bx.on || bx.standby) o += `<div class="pw" style="margin:12px 0 4px"><span class="l">Power · the amplifier does not report it</span><span class="seg">${bx.on ? `<button data-act="press" data-e="${esc(bx.on)}" data-n="${esc(b.model)} on">On</button>` : ""}${bx.standby ? `<button data-act="press" data-e="${esc(bx.standby)}" data-n="${esc(b.model)} to standby">Standby</button>` : ""}</span></div>`;
+        const kinds = {};
+        (b.displays || []).forEach((d, j) => { const g = d.name.replace(/\s*\d+$/, "") || "Outputs"; (kinds[g] = kinds[g] || []).push({ d, j }); });
+        for (const g of Object.keys(kinds).sort((x, y) => (x.startsWith("Speaker") ? -1 : y.startsWith("Speaker") ? 1 : kxSort(x, y)))) {
+          o += `<div class="og">${esc(g)}s</div>`;
+          for (const { d, j } of kinds[g].sort((x, y) => kxSort(x.d.name, y.d.name))) {
+            const sel = this._s(d.source), zone = this._s(d.zone), off = zone && zone.state === "off";
+            o += `<div class="out"><div style="min-width:0"><div class="nm">${esc(d.name)}</div><div class="st ${off ? "m" : ""}"><span class="dot${off ? " off" : ""}"></span><span>${off ? "Off" : sel && !dead(sel) ? `From ${esc(sel.state)}` : "On"}</span></div></div>`;
+            if (d.source && sel && !dead(sel)) o += `<button class="pick" data-act="apick" data-b="${bi}" data-d="${j}"><span class="v">${esc(sel.state)}</span><span class="c">▾</span></button>`;
+            const c = [];
+            if (d.mute && this._s(d.mute)) c.push(this._mute(d.mute));
+            if (d.volume && this._s(d.volume)) c.push(this._slider(d.volume, d.name + " volume"));
+            if (c.length) o += `<div class="ctl">${c.join("")}</div>`;
+            o += `</div>`;
+          }
+        }
+        if ((b.presets || []).length) o += `<div class="og">Presets</div><div class="prs">${b.presets.map((p) => `<button class="chip" data-act="press" data-e="${esc(p.button)}" data-n="${esc(p.name)}">${esc(p.name)}</button>`).join("")}</div>`;
+        o += `</div>`;
+      });
+    } else if (tab === "network") {
+      this._patLoad();
+      o += this._network(sys);
+    } else {
+      o += `<div class="lab">Every box, by controller</div><div class="bxs">`;
+      for (const c of sys.ctls) {
+        const b = c.b, host = (/(\d+\.\d+\.\d+\.\d+)/.exec(b.title) || [])[1] || "";
+        const paired = c.rows.length + c.extra.length;
+        o += `<div class="card2"><h3><span class="dot${b.online ? "" : " b"}"></span>${esc(kxBoxName(b))}<span>${esc(host)}</span>${this._renBtn("box", b.entry_id, null, kxBoxName(b), false, b.model)}</h3>`;
+        o += `<div class="sub">${!b.online ? "Controller not answering" : c.empty ? "Controller · nothing paired" : `Controller · ${paired} box${paired === 1 ? "" : "es"} paired`}</div>`;
+        if (c.empty) o += `<div class="say empty">Nothing is paired with this controller, so it has no sources or displays to show. Pair encoders and decoders on it and they appear here.</div>`;
+        for (const r of c.rows) o += this._boxRow(r, b);
+        for (const k of c.extra) o += `<div class="bx"><span class="ic ${kxRole(k)}">${kxRole(k) === "enc" ? "IN" : "OUT"}</span><span style="min-width:0"><b>${esc(k.title)}</b><span class="d">${esc(k.model)}</span></span><span class="s ${k.online ? "m" : "b"}">${k.online ? "Not listed by the controller" : "Not answering"}</span>${this._renBtn("box", k.entry_id, null, k.title, k.own_names, k.model)}</div>`;
+        o += `</div>`;
+      }
+      for (const b of sys.other) {
+        const host = (/(\d+\.\d+\.\d+\.\d+)/.exec(b.title) || [])[1] || "";
+        const n = (b.displays || []).length;
+        o += `<div class="card2"><h3><span class="dot${b.online ? "" : " b"}"></span>${esc(kxBoxName(b))}<span>${esc(host)}</span>${this._renBtn("box", b.entry_id, null, kxBoxName(b), false, b.model)}</h3><div class="sub">${b.online ? "Answering" : "Not answering"}${n ? ` · ${n} output${n > 1 ? "s" : ""}` : ""}</div></div>`;
+      }
+      o += `</div>`;
+    }
+    o += `</div>`;
+    o += this._sheetHTML();
+    o += this._renHTML();
+    if (this._toast) o += `<div class="toast">${esc(this._toast)}</div>`;
+    o += `</div>`;
+    const rn = this.shadowRoot.querySelector("#rname");
+    if (rn && this._ren && !this._ren.busy) this._ren.typed = rn.value;
+    const rnw = this.shadowRoot.querySelector("#rnew");
+    if (rnw && this._ren && !this._ren.busy) this._ren.newRoom = rnw.value;
+    const name = this.shadowRoot.querySelector("#pname");
+    const typed = name ? name.value : "";
+    const keep = this.shadowRoot.querySelector(".sheet .in");
+    const top = keep ? keep.scrollTop : 0;
+    this.shadowRoot.innerHTML = o;
+    if (this._wireImgs) this._wireImgs();
+    if (tab === "network") this._patEmbed();
+    const nin = this.shadowRoot.querySelector(".sheet .in");
+    if (nin && top) nin.scrollTop = top;
+    const n2 = this.shadowRoot.querySelector("#pname");
+    if (n2) { n2.value = typed; if (this._saving === 1) { this._saving = 2; n2.focus(); } }
+    const r2 = this.shadowRoot.querySelector("#rname");
+    if (r2 && this._ren) { r2.value = this._ren.typed; if (!this._ren.focused) { this._ren.focused = true; r2.focus(); r2.select(); } }
+    const rr = this.shadowRoot.querySelector("#rroom");
+    if (rr && this._ren) rr.addEventListener("change", () => { const r = this._ren; if (!r) return; r.pick = rr.value; if (r.pick === "#new") r.focusNew = true; this._sig = null; this._render(); });
+    const rw = this.shadowRoot.querySelector("#rnew");
+    if (rw && this._ren) {
+      rw.value = this._ren.newRoom || "";
+      if (this._ren.focusNew) { this._ren.focusNew = false; rw.focus(); }
+      rw.addEventListener("keydown", (e) => { if (e.key === "Enter") this._act({ act: "rensave" }, e, rw); else if (e.key === "Escape") this._act({ act: "rencancel" }, e, rw); });
+    }
+    this.shadowRoot.querySelectorAll("[data-act]").forEach((el) => {
+      if (el.id === "rname") { el.addEventListener("keydown", (e) => { if (e.key === "Enter") this._act({ act: "rensave" }, e, el); else if (e.key === "Escape") this._act({ act: "rencancel" }, e, el); }); return; }
+      if (el.tagName === "INPUT" && el.type !== "range") { el.addEventListener("keydown", (e) => { if (e.key === "Enter") this._act({ act: "save" }, e, el); }); return; }
+      el.addEventListener(el.tagName === "INPUT" ? "change" : "click", (e) => this._act(el.dataset, e, el));
+      if (el.tagName === "INPUT") el.addEventListener("input", () => { const v = el.nextElementSibling; if (v) v.textContent = el.value; el.style.setProperty("--p", ((el.value - el.min) / ((el.max - el.min) || 1)) * 100 + "%"); });
+    });
+  }
+
+  // ---- Network: the network patrol nested in this page:
+  // KanexPro Network Patrol inside this page, AV-over-IP first: multicast / IGMP on each switch read, then every box with
+  // its own connection, whether the patrol saw it on the LAN, its switch port's link and its findings (patrol 0.3.2
+  // report.avoip, matched by address), the boxes behind each controller (reached through it), then the rest of the patrol.
+  _patLoad(force) {
+    const h = this._hass;
+    if (!h || this._patBusy || (!force && this._patAt && Date.now() - this._patAt < 30000)) return;
+    this._patBusy = true;
+    Promise.resolve(h.callWS({ type: "kanexpro_patrol/report" })).then((r) => { this._pat = r; this._patErr = null; },
+      (e) => { const c = (e && e.code) || ""; this._patErr = c === "unknown_command" || c === "not_loaded" ? "none" : c === "unauthorized" ? "admin" : (e && e.message) || "error"; })
+      .finally(() => { this._patBusy = false; this._patAt = Date.now(); this._sig = null; this._render(); });
+  }
+  _patEmbed() {
+    // the patrol's own page (Security, Quantum, Devices, Switches...) below ours; kept across draws (its tabs and timers)
+    const host = this.shadowRoot && this.shadowRoot.querySelector("#pathost");
+    if (!host || !this._pat) return;
+    const put = () => {
+      if (!this._patEl) { this._patEl = document.createElement("kanexpro-patrol-panel"); this._patEl.embedded = true; }
+      this._patEl.hass = this._hass;
+      if (this._patEl.parentNode !== host) host.appendChild(this._patEl);
+    };
+    if (customElements.get("kanexpro-patrol-panel")) put();
+    else if (!this._patImport) {
+      this._patImport = import(`/kanexpro_patrol_static/patrol-panel.js?v=${encodeURIComponent(this._pat.version || "")}`)
+        .then(() => { const h2 = this.shadowRoot.querySelector("#pathost"); if (h2) put(); }, () => { this._patImport = null; });
+    }
+  }
+  _ago(t) {
+    if (!t) return "";
+    const s = Math.max(0, Date.now() / 1000 - t);
+    return s < 90 ? "just now" : s < 5400 ? `${Math.round(s / 60)} min ago` : s < 129600 ? `${Math.round(s / 3600)} h ago` : `${Math.round(s / 86400)} days ago`;
+  }
+  _link(l) {
+    if (!l) return "";
+    const sp = l.speed ? (l.speed >= 1000 ? `${l.speed / 1000} Gb/s` : `${l.speed} Mb/s`) : "";
+    const bits = [l.up === false ? "link down" : [sp, l.duplex === "half" ? "half duplex" : ""].filter(Boolean).join(" "), `${l.switch} port ${l.port}`];
+    if (l.errors) bits.push(`${l.errors} errors`);
+    if (l.drops) bits.push(`${l.drops} dropped`);
+    if (l.util != null) bits.push(`${Math.round(l.util)}% full`);
+    if (l.groups) bits.push(`${l.groups} video group${l.groups > 1 ? "s" : ""}`);
+    return bits.filter(Boolean).join(" · ");
+  }
+  // one box: its own connection (KanexPro), the patrol's view of it on the LAN, its link and its findings
+  _netRow(title, model, host, ic, online, via) {
+    const av = (this._pat && this._pat.avoip) || { boxes: [], switches: [] };
+    const dev = host ? av.boxes.find((x) => (x.ips || [x.ip]).includes(host)) || null : null;
+    const other = !dev && host && this._pat ? (this._pat.devices || []).find((x) => x.ip === host) : null;
+    const lines = [];
+    let s, sc;
+    if (via) { s = via[0]; sc = via[1]; }
+    else { s = online ? "Answering" : "Not answering"; sc = online ? "ok" : "b"; }
+    if (!this._pat) { /* the patrol's part is said once, above */ }
+    else if (via && !dev) lines.push(["m", "On its controller's video network: Home Assistant reaches it through the controller"]);
+    else if (/^169\.254\./.test(host || "")) lines.push(["m", "On a video network the patrol does not check"]);
+    else if (dev || other) {
+      const seen = (dev && dev.seen) || null;
+      lines.push(["ok", `On the network at ${host}${seen ? ` · seen ${this._ago(seen)}` : ""}`]);
+      if (dev && dev.link) lines.push([dev.link.up === false || dev.link.errors || dev.link.drops || dev.link.duplex === "half" || (dev.link.speed && dev.link.speed < 1000) ? "w" : "m", this._link(dev.link)]);
+      else if (av.switches.length) lines.push(["m", "Its switch port was not found on the switches read"]);
+    } else if (host) lines.push(["w", `Not seen on the network at ${host} in the last patrol`]);
+    for (const f of (dev && dev.findings) || []) lines.push([f.sev === "crit" ? "b" : "w", f.title]);
+    const bad = lines.some((l) => l[0] === "b") || sc === "b";
+    return `<div class="bx nx${bad ? " off" : ""}"><span class="ic ${ic}">${ic === "enc" ? "IN" : ic === "dec" ? "OUT" : "BOX"}</span><span style="min-width:0"><b>${esc(title)}</b><span class="d">${esc(model)}${host && !via ? ` · ${esc(host)}` : ""}</span></span><span class="s ${sc}">${esc(s)}</span>`
+      + lines.map(([c, t]) => `<span class="note ${c}">${esc(t)}</span>`).join("") + `</div>`;
+  }
+  _igmpCard() {
+    const av = this._pat.avoip || { switches: [] };
+    const yes = (v, on, off) => (v === true ? on : v === false ? off : "not read");
+    let o = `<div class="card2"><h3>Multicast (IGMP)</h3><div class="sub">AV-over-IP video is multicast: each switch must send a stream only to the ports that asked for it.</div>`;
+    if (!av.switches.length) o += `<div class="say empty">No switch is read yet, so IGMP snooping, the querier and each box's port are not known. Add your switch's address under Network Patrol › Configure (it is only read).</div>`;
+    for (const sw of av.switches) {
+      const g = sw.igmp || {}, snoop = g.snoop_global != null ? g.snoop_global : g.snoop_vlan;
+      o += `<div class="og">${esc(sw.name || sw.host)}<span class="d"> · ${esc(sw.host)}</span></div><dl class="fx">`
+        + `<dt>Snooping</dt><dd class="${snoop === false ? "b" : snoop ? "ok" : ""}">${yes(snoop, "On", "Off: every stream goes to every port")}</dd>`
+        + `<dt>Querier</dt><dd class="${g.querier_enable === false ? "w" : g.querier_enable ? "ok" : ""}">${yes(g.querier_enable, "On", "Off")}</dd>`
+        + (g.version ? `<dt>Version</dt><dd class="${g.version === "v1" ? "w" : ""}">${esc(g.version)}</dd>` : "")
+        + (g.unknown_mc ? `<dt>Unknown multicast</dt><dd class="${g.unknown_mc === "forward" ? "w" : "ok"}">${g.unknown_mc === "forward" ? "Sent to every port" : "Dropped"}</dd>` : "")
+        + (g.fast_leave != null ? `<dt>Fast leave</dt><dd>${yes(g.fast_leave, "On", "Off")}</dd>` : "")
+        + `<dt>Video groups</dt><dd>${sw.groups}</dd></dl>`;
+    }
+    const hm = av.host_mc_pps;
+    if (hm != null) o += `<div class="say">${hm > 2000 ? `<b class="bad">Video is reaching Home Assistant's own port: ${Math.round(hm)} multicast packets a second.</b> Streams are flooding the main network.` : `Home Assistant's own port gets ${Math.round(hm)} multicast packets a second: no video is leaking onto it.`}</div>`;
+    return o + `</div>`;
+  }
+  _network(sys) {
+    let o = `<div class="lab">AV-over-IP network</div>`;
+    const err = this._patErr, pat = this._pat;
+    if (!pat) {
+      o += `<div class="card2"><h3>Network Patrol</h3><div class="say${err ? " empty" : ""}">${err === "none" ? "KanexPro Network Patrol is not set up in this Home Assistant. Add it (Settings › Devices &amp; services › Add integration › KanexPro Network Patrol) to see multicast, each box's link and the rest of the network here. Each box's own connection is below."
+        : err === "admin" ? "Only a Home Assistant administrator can see the network patrol. Each box's own connection is below."
+        : err ? `The network patrol did not answer: ${esc(err)}` : "Reading the network patrol…"}</div></div>`;
+    } else {
+      const av = pat.avoip || { findings: [] }, fs = av.findings || [];
+      const nc = fs.filter((f) => f.sev === "crit").length, nw = fs.filter((f) => f.sev === "warn").length;
+      o += `<div class="card2"><h3><span class="dot${nc ? " b" : nw ? " w" : ""}"></span>${nc || nw ? `${nc ? `${nc} critical` : ""}${nc && nw ? ", " : ""}${nw ? `${nw} warning${nw > 1 ? "s" : ""}` : ""} on the AV-over-IP network` : "No AV-over-IP problem found"}</h3>`
+        + `<div class="sub">Last ${pat.full ? "full scan" : "quick check"} ${esc(this._ago(pat.at))}${pat.scanning ? " · checking now" : ""} · ${(av.boxes || []).length} KanexPro box${(av.boxes || []).length === 1 ? "" : "es"} seen on the network</div>`
+        + fs.map((f) => `<div class="fd ${f.sev}"><b>${esc(f.title)}</b><span>${esc(f.detail || "")}</span>${f.fix ? `<span class="fx2">${esc(f.fix)}</span>` : ""}</div>`).join("")
+        + `<div class="row"><button class="btn" data-act="patscan">Check now</button></div></div>`;
+      o += this._igmpCard();
+    }
+    // every box: controllers with what each lists, then the boxes on their own address
+    o += `<div class="card2"><h3>Controllers and boxes</h3><div class="sub">Each box's own connection, whether the patrol saw it on the network, and its switch port.</div>`;
+    for (const c of sys.ctls) {
+      const b = c.b;
+      o += this._netRow(kxBoxName(b), b.model, b.host, "", b.online);
+      for (const r of c.rows) {
+        const n = r.role === "enc" ? `Encoder ${r.n}` : `Decoder ${r.n}`, k = r.k;
+        let via;
+        if (!b.online) via = ["Not answering", "b"];
+        else if (r.role === "enc") { const w = this._srcState(r.s)[2]; via = [w === "Ready" ? "Listed" : w, w === "Live" ? "ok" : w === "Offline" ? "b" : w === "No signal" ? "w" : "m"]; }
+        else { const st = this._dec(r.d); via = st.na ? ["Not answering", "b"] : st.noscreen ? ["No screen", "w"] : ["Answering", "ok"]; }
+        const kh = k && k.host && k.host !== b.host ? k.host : null;   // set up on its own address too: the patrol's view of that
+        o += kh ? this._netRow(`${n} · ${k.title}`, k.model, kh, r.role, k.online) : this._netRow(n + (k ? ` · ${k.model}` : ""), `through ${kxWord(b.model)}`, b.host, r.role, true, via);
+      }
+    }
+    const others = sys.other.slice().sort((x, y) => (["controller", "avoip"].includes(y.kind) - ["controller", "avoip"].includes(x.kind)) || kxSort(kxBoxName(x), kxBoxName(y)));
+    for (const b of others) o += this._netRow(kxBoxName(b), b.model, b.host, b.kind === "avoip" ? kxRole(b) : "", b.online);
+    o += `</div>`;
+    // KanexPro boxes the patrol saw that are not set up here (by address): listed, so the count above adds up
+    const mine = new Set();
+    for (const b of this._all || []) if (b.host) mine.add(b.host);
+    const extra = ((pat && pat.avoip && pat.avoip.boxes) || []).filter((x) => !(x.ips || [x.ip]).some((i) => mine.has(i)));
+    if (extra.length) {
+      o += `<details class="offl"><summary>▸ Seen on the network, not set up in Home Assistant (${extra.length})</summary><div class="card2">`;
+      for (const x of extra) {
+        const ln = x.link ? `<span class="note m">${esc(this._link(x.link))}</span>` : "";
+        o += `<div class="bx nx"><span class="ic">BOX</span><span style="min-width:0"><b>${esc(x.label || x.ip)}</b><span class="d">${esc(x.ip)}${x.seen ? ` · seen ${esc(this._ago(x.seen))}` : ""}</span></span><span class="s m">Not set up</span>${ln}${(x.findings || []).map((f) => `<span class="note ${f.sev === "crit" ? "b" : "w"}">${esc(f.title)}</span>`).join("")}</div>`;
+      }
+      o += `<div class="say">Add one in Settings › Devices &amp; services › Add integration › KanexPro to control it here.</div></div></details>`;
+    }
+    if (pat) o += `<div class="lab">The rest of the network</div><div id="pathost"></div>`;
+    return o;
+  }
+
+  // ---- rename: written into the box where it keeps the name, read back, and Home Assistant's name
+  _renBtn(w, entry, n, name, own, what, room) {
+    if (!entry) return "";
+    return `<button class="ren" data-act="ren" data-w="${w}" data-b="${esc(entry)}" data-n="${n == null ? "" : n}" data-v="${esc(name)}" data-o="${own ? 1 : ""}"${room == null ? "" : ` data-r="1" data-a="${esc(room)}"`} aria-label="Rename ${esc(what || name)}" title="Rename">✎</button>`;
+  }
+  _renEnt(eid, name, own, room) {
+    return eid ? `<button class="ren" data-act="ren" data-w="entity" data-e="${esc(eid)}" data-v="${esc(name)}" data-o="${own ? 1 : ""}"${room == null ? "" : ` data-r="1" data-a="${esc(room)}"`} aria-label="Rename ${esc(name)}" title="Rename">✎</button>` : "";
+  }
+  // a display's pencil also carries its own room (an area of Home Assistant), so the rename box can move it to another
+  _renDisp(d) {
+    const b = d.box, room = d.area || "";
+    if (b.kind === "controller" && d.n != null) return this._renBtn("display", b.entry_id, d.n, d.name, b.own_names, null, room);
+    if ((b.displays || []).length === 1) return this._renBtn("box", b.entry_id, null, d.name, b.own_names && !!b.parent, null, d.area || b.area || "");
+    return this._renEnt(d.zone, d.name, false, room);
+  }
+  // every room there is: Home Assistant's areas, else the ones the boxes are in
+  _rooms() {
+    const h = this._hass || {}, out = new Set();
+    for (const a of Object.values(h.areas || {})) if (a && a.name) out.add(a.name);
+    for (const b of this._all || []) { if (b.area) out.add(b.area); for (const d of b.displays || []) if (d.area) out.add(d.area); }
+    return [...out].sort((x, y) => x.localeCompare(y));
+  }
+  _renSrc(s) {
+    const b = s.box, n = kxNum(s.name);
+    if (b.kind === "controller" && n != null && s.state) return this._renBtn("source", b.entry_id, n, s.show, b.own_names);
+    return this._renEnt(s.state, s.show, false);
+  }
+  _renHTML() {
+    const r = this._ren;
+    if (!r) return "";
+    const max = r.own ? 20 : 40;
+    const where = r.own ? "Saved in the box and in Home Assistant, so automations and voice use it too. Up to 20 letters, digits and spaces."
+      : "Saved in Home Assistant, so automations and voice use it too.";
+    let room = "";
+    if (r.rm) {
+      const rooms = this._rooms();
+      if (r.a && !rooms.includes(r.a)) rooms.unshift(r.a);
+      room = `<label class="rl" for="rroom">Room</label><select id="rroom" aria-label="Room">`
+        + `<option value=""${r.pick === "" ? " selected" : ""}>No room</option>`
+        + rooms.map((x) => `<option value="${esc(x)}"${r.pick === x ? " selected" : ""}>${esc(x)}</option>`).join("")
+        + `<option value="#new"${r.pick === "#new" ? " selected" : ""}>New room…</option></select>`
+        + (r.pick === "#new" ? `<input id="rnew" maxlength="40" autocomplete="off" placeholder="Name of the new room" aria-label="Name of the new room">` : "");
+    }
+    return `<div class="rnd" role="dialog" aria-modal="true" aria-label="Rename"><div class="rnb"><h3>Rename ${esc(r.v)}</h3><div class="sub">${esc(where)}</div>`
+      + `<input id="rname" data-act="noop" maxlength="${max}" autocomplete="off" aria-label="New name">` + room
+      + `<div class="row"><button class="btn" data-act="renown"${r.busy ? " disabled" : ""}>Put back its own</button><span class="sp"></span><button class="btn" data-act="rencancel">Cancel</button><button class="btn p" data-act="rensave"${r.busy ? " disabled" : ""}>${r.busy ? "Saving…" : "Save"}</button></div></div></div>`;
+  }
+  _renSend(name, own) {
+    const r = this._ren, h = this._hass;
+    if (!r || r.busy) return;
+    const room = r.rm ? (r.pick === "#new" ? String(r.newRoom || "").replace(/\s+/g, " ").trim() : r.pick) : null;
+    const moved = room != null && room !== r.a && !(r.pick === "#new" && !room);
+    const named = own || name !== r.v || !moved;
+    r.busy = true; r.typed = name; this._sig = null; this._render();
+    const tgt = r.w === "entity" ? { entity_id: r.e } : { entry_id: r.b, what: r.w, ...(r.n !== "" ? { n: +r.n } : {}) };
+    const said = [];
+    const step1 = !named ? Promise.resolve(true) : Promise.resolve(h.callWS({ type: "kanexpro/rename", ...tgt, name })).then((a) => {
+      const bx = a && a.box;
+      said.push(a && a.ok === false ? `Not renamed: ${(bx && (bx.error || `the box reads back ${bx.now}`)) || "it did not take"}`
+        : `${name ? `Renamed to ${name}` : "Put back its own name"}${bx ? ` · the box reads back ${bx.now}` : ""}`);
+      return !(a && a.ok === false);
+    }, (err) => { said.push(`Not renamed: ${(err && err.message) || "it did not take"}`); return false; });
+    step1.then((ok) => {
+      if (!ok || !moved) return null;
+      return Promise.resolve(h.callWS({ type: "kanexpro/room", ...(r.w === "entity" ? tgt : { ...tgt, what: r.w === "box" ? "box" : "display" }), room })).then((a) => {
+        said.push(a && a.ok === false ? "Not moved: Home Assistant did not keep the room" : (a && a.room ? `In ${a.room}` : "In no room"));
+      }, (err) => { said.push(`Not moved: ${(err && err.message) || "it did not take"}`); });
+    }).then(() => {
+      this._ren = null;
+      this._say(said.join(" · "));
+      return kxBoxes(h, true).then((all) => { this._all = this._pickBoxes(all); this._sig = null; this._render(); });
+    });
+  }
+
+  _act(ds, e, el) {
+    if (ds.act === "ren") { if (e) e.stopPropagation(); this._ren = { w: ds.w, b: ds.b, n: ds.n || "", e: ds.e, v: ds.v, typed: ds.v, own: !!ds.o, rm: !!ds.r, a: ds.a || "", pick: ds.a || "", newRoom: "" }; this._sig = null; this._render(); return; }
+    if (ds.act === "rencancel") { this._ren = null; this._sig = null; this._render(); return; }
+    if (ds.act === "rensave") {
+      const i = this.shadowRoot.querySelector("#rname"), nw = this.shadowRoot.querySelector("#rnew");
+      if (nw && this._ren) this._ren.newRoom = nw.value;
+      this._renSend(String(i ? i.value : "").replace(/\s+/g, " ").trim()); return;
+    }
+    if (ds.act === "renown") { this._renSend("", true); return; }
+    if (ds.act === "noop") return;
+    if (ds.act === "htab") { this._htab = ds.v; this._arm = null; this._sig = null; this._render(); return; }
+    if (ds.act === "patscan") { Promise.resolve(this._hass.callWS({ type: "kanexpro_patrol/scan", full: false })).then(() => setTimeout(() => this._patLoad(true), 1500), (err) => this._say((err && err.message) || "Did not start")); this._say("Checking the network"); return; }
+    if (ds.act === "roompw") {
+      if (e) e.stopPropagation();
+      const r = (this._site.rooms || []).find((x) => "r:" + x.name === ds.v);
+      if (!r) return;
+      const on = +ds.on === 1, ds2 = this._roomPwOf(r), h = this._hass, fail = (err) => this._say((err && err.message) || "Did not switch");
+      const tv = ds2.filter((x) => x.how === "tv").map((x) => x.d.zone), pic = ds2.filter((x) => x.how === "pic").map((x) => x.d.power), zn = ds2.filter((x) => x.how === "zone").map((x) => x.d.zone);
+      if (tv.length) Promise.resolve(h.callService("kanexpro", "screen_power", { entity_id: tv, state: on ? "on" : "off" })).catch(fail);
+      if (pic.length) Promise.resolve(h.callService("switch", on ? "turn_on" : "turn_off", { entity_id: pic })).catch(fail);
+      if (zn.length) Promise.resolve(h.callService("media_player", on ? "turn_on" : "turn_off", { entity_id: zn })).catch(fail);
+      const said = [];
+      if (tv.length) said.push(`${tv.length} screen${tv.length > 1 ? "s" : ""} ${on ? "on" : "off"}`);
+      if (pic.length + zn.length) said.push(`${pic.length + zn.length} picture${pic.length + zn.length > 1 ? "s" : ""} ${on ? "on" : "off"}`);
+      this._say(`${r.name}: ${said.join(" · ")}`); this._sig = null; this._render(); return;
+    }
+    if (ds.act === "pset") {
+      e.stopPropagation();
+      Promise.resolve(this._hass.callService("switch", +ds.on ? "turn_on" : "turn_off", { entity_id: ds.e })).catch((err) => this._say((err && err.message) || "Did not switch"));
+      this._say(ds.n); this._sig = null; this._render(); return;
+    }
+    super._act(ds, e, el);
+  }
+}
+
 if (!customElements.get("kanexpro-route")) customElements.define("kanexpro-route", KanexProRoute);
+if (!customElements.get("kanexpro-routing-card")) customElements.define("kanexpro-routing-card", KanexProRouting);
 if (!customElements.get("kanexpro-card")) customElements.define("kanexpro-card", KanexProCard);
+if (!customElements.get("kanexpro-home-card")) customElements.define("kanexpro-home-card", KanexProHome);
 if (!customElements.get("kanexpro-panel")) customElements.define("kanexpro-panel", KanexProPanel);
 window.customCards = window.customCards || [];
 if (!window.customCards.some((c) => c.type === "kanexpro-card")) {
   window.customCards.push({ type: "kanexpro-card", name: "KanexPro", description: "KanexPro boxes: displays with what each shows, sources, presets and video walls.", preview: false });
+}
+if (!window.customCards.some((c) => c.type === "kanexpro-routing-card")) {
+  window.customCards.push({ type: "kanexpro-routing-card", name: "KanexPro routing", description: "Tap a source, then a display, a room or every display. Presets and video wall layouts.", preview: false });
+}
+if (!window.customCards.some((c) => c.type === "kanexpro-home-card")) {
+  window.customCards.push({ type: "kanexpro-home-card", name: "KanexPro home", description: "Rooms, sources, displays, audio and every box by controller: tap a source, then a display or a room.", preview: false });
 }
 window.KANEXPRO_CARD = KX_VERSION;

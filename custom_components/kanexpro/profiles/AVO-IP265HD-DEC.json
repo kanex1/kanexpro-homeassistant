@@ -1,6 +1,6 @@
 {
  "model": "AVO-IP265HD-DEC",
- "version": "1.0.13",
+ "version": "1.0.32",
  "wire": {
   "end": "\r\n",
   "port": 23,
@@ -90,7 +90,7 @@
  "outputs": [],
  "ops": {
   "route": {
-   "Cmd": "SET DEC {box} SWITCH {in} ALL",
+   "Cmd": "SET DEC {box} SWITCH {in} ALL\r\nSET DEC {box} SWITCH 0 VIDEO",
    "Args": [
     {
      "Name": "in",
@@ -634,5 +634,15 @@
     "key": "version"
    }
   ]
+ },
+ "names": {
+  "set": "SET {role} {n} NAME {name}",
+  "get": "GET {role} {n} STATUS",
+  "max": 20,
+  "chars": "A-Za-z0-9 _.&'()+#/-",
+  "defaults": {
+   "enc": "Encoder %03d",
+   "dec": "Decoder %03d"
+  }
  }
 }

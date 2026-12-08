@@ -1,6 +1,6 @@
 {
  "model": "FLEX-MF24X36",
- "version": "1.0.16",
+ "version": "1.0.30",
  "wire": {
   "end": "!\r",
   "port": 5002,
@@ -4027,217 +4027,253 @@
    "name": "zone_out1",
    "label": "Output 1",
    "source": "route_out1",
-   "power": "stream_out1"
+   "power": "stream_out1",
+   "tv": "display_power_out1"
   },
   {
    "name": "zone_out2",
    "label": "Output 2",
    "source": "route_out2",
-   "power": "stream_out2"
+   "power": "stream_out2",
+   "tv": "display_power_out2"
   },
   {
    "name": "zone_out3",
    "label": "Output 3",
    "source": "route_out3",
-   "power": "stream_out3"
+   "power": "stream_out3",
+   "tv": "display_power_out3"
   },
   {
    "name": "zone_out4",
    "label": "Output 4",
    "source": "route_out4",
-   "power": "stream_out4"
+   "power": "stream_out4",
+   "tv": "display_power_out4"
   },
   {
    "name": "zone_out5",
    "label": "Output 5",
    "source": "route_out5",
-   "power": "stream_out5"
+   "power": "stream_out5",
+   "tv": "display_power_out5"
   },
   {
    "name": "zone_out6",
    "label": "Output 6",
    "source": "route_out6",
-   "power": "stream_out6"
+   "power": "stream_out6",
+   "tv": "display_power_out6"
   },
   {
    "name": "zone_out7",
    "label": "Output 7",
    "source": "route_out7",
-   "power": "stream_out7"
+   "power": "stream_out7",
+   "tv": "display_power_out7"
   },
   {
    "name": "zone_out8",
    "label": "Output 8",
    "source": "route_out8",
-   "power": "stream_out8"
+   "power": "stream_out8",
+   "tv": "display_power_out8"
   },
   {
    "name": "zone_out9",
    "label": "Output 9",
    "source": "route_out9",
-   "power": "stream_out9"
+   "power": "stream_out9",
+   "tv": "display_power_out9"
   },
   {
    "name": "zone_out10",
    "label": "Output 10",
    "source": "route_out10",
-   "power": "stream_out10"
+   "power": "stream_out10",
+   "tv": "display_power_out10"
   },
   {
    "name": "zone_out11",
    "label": "Output 11",
    "source": "route_out11",
-   "power": "stream_out11"
+   "power": "stream_out11",
+   "tv": "display_power_out11"
   },
   {
    "name": "zone_out12",
    "label": "Output 12",
    "source": "route_out12",
-   "power": "stream_out12"
+   "power": "stream_out12",
+   "tv": "display_power_out12"
   },
   {
    "name": "zone_out13",
    "label": "Output 13",
    "source": "route_out13",
-   "power": "stream_out13"
+   "power": "stream_out13",
+   "tv": "display_power_out13"
   },
   {
    "name": "zone_out14",
    "label": "Output 14",
    "source": "route_out14",
-   "power": "stream_out14"
+   "power": "stream_out14",
+   "tv": "display_power_out14"
   },
   {
    "name": "zone_out15",
    "label": "Output 15",
    "source": "route_out15",
-   "power": "stream_out15"
+   "power": "stream_out15",
+   "tv": "display_power_out15"
   },
   {
    "name": "zone_out16",
    "label": "Output 16",
    "source": "route_out16",
-   "power": "stream_out16"
+   "power": "stream_out16",
+   "tv": "display_power_out16"
   },
   {
    "name": "zone_out17",
    "label": "Output 17",
    "source": "route_out17",
-   "power": "stream_out17"
+   "power": "stream_out17",
+   "tv": "display_power_out17"
   },
   {
    "name": "zone_out18",
    "label": "Output 18",
    "source": "route_out18",
-   "power": "stream_out18"
+   "power": "stream_out18",
+   "tv": "display_power_out18"
   },
   {
    "name": "zone_out19",
    "label": "Output 19",
    "source": "route_out19",
-   "power": "stream_out19"
+   "power": "stream_out19",
+   "tv": "display_power_out19"
   },
   {
    "name": "zone_out20",
    "label": "Output 20",
    "source": "route_out20",
-   "power": "stream_out20"
+   "power": "stream_out20",
+   "tv": "display_power_out20"
   },
   {
    "name": "zone_out21",
    "label": "Output 21",
    "source": "route_out21",
-   "power": "stream_out21"
+   "power": "stream_out21",
+   "tv": "display_power_out21"
   },
   {
    "name": "zone_out22",
    "label": "Output 22",
    "source": "route_out22",
-   "power": "stream_out22"
+   "power": "stream_out22",
+   "tv": "display_power_out22"
   },
   {
    "name": "zone_out23",
    "label": "Output 23",
    "source": "route_out23",
-   "power": "stream_out23"
+   "power": "stream_out23",
+   "tv": "display_power_out23"
   },
   {
    "name": "zone_out24",
    "label": "Output 24",
    "source": "route_out24",
-   "power": "stream_out24"
+   "power": "stream_out24",
+   "tv": "display_power_out24"
   },
   {
    "name": "zone_out25",
    "label": "Output 25",
    "source": "route_out25",
-   "power": "stream_out25"
+   "power": "stream_out25",
+   "tv": "display_power_out25"
   },
   {
    "name": "zone_out26",
    "label": "Output 26",
    "source": "route_out26",
-   "power": "stream_out26"
+   "power": "stream_out26",
+   "tv": "display_power_out26"
   },
   {
    "name": "zone_out27",
    "label": "Output 27",
    "source": "route_out27",
-   "power": "stream_out27"
+   "power": "stream_out27",
+   "tv": "display_power_out27"
   },
   {
    "name": "zone_out28",
    "label": "Output 28",
    "source": "route_out28",
-   "power": "stream_out28"
+   "power": "stream_out28",
+   "tv": "display_power_out28"
   },
   {
    "name": "zone_out29",
    "label": "Output 29",
    "source": "route_out29",
-   "power": "stream_out29"
+   "power": "stream_out29",
+   "tv": "display_power_out29"
   },
   {
    "name": "zone_out30",
    "label": "Output 30",
    "source": "route_out30",
-   "power": "stream_out30"
+   "power": "stream_out30",
+   "tv": "display_power_out30"
   },
   {
    "name": "zone_out31",
    "label": "Output 31",
    "source": "route_out31",
-   "power": "stream_out31"
+   "power": "stream_out31",
+   "tv": "display_power_out31"
   },
   {
    "name": "zone_out32",
    "label": "Output 32",
    "source": "route_out32",
-   "power": "stream_out32"
+   "power": "stream_out32",
+   "tv": "display_power_out32"
   },
   {
    "name": "zone_out33",
    "label": "Output 33",
    "source": "route_out33",
-   "power": "stream_out33"
+   "power": "stream_out33",
+   "tv": "display_power_out33"
   },
   {
    "name": "zone_out34",
    "label": "Output 34",
    "source": "route_out34",
-   "power": "stream_out34"
+   "power": "stream_out34",
+   "tv": "display_power_out34"
   },
   {
    "name": "zone_out35",
    "label": "Output 35",
    "source": "route_out35",
-   "power": "stream_out35"
+   "power": "stream_out35",
+   "tv": "display_power_out35"
   },
   {
    "name": "zone_out36",
    "label": "Output 36",
    "source": "route_out36",
-   "power": "stream_out36"
+   "power": "stream_out36",
+   "tv": "display_power_out36"
   }
  ]
 }

@@ -42,6 +42,20 @@ def listed(box: Any) -> Optional[Set[Tuple[str, int]]]:
     return {("enc", int(n)) for n in seen.get("enc") or {}} | {("dec", int(n)) for n in seen.get("dec") or {}}
 
 
+def through_listed(box: Any) -> Optional[bool]:
+    """A box reached through its controller (its own entry, a decoder or encoder number): is that number in the
+    controller's list now? None before the first read, or for any other box. One that is not reads unavailable, as the
+    controller's own entities for it do (its Online / Screen connected readings stay, reading off)."""
+    seen = getattr(box, "ctl_seen", None)
+    boxn = getattr(box, "boxn", None)
+    if seen is None or not box.p["wire"].get("box") or not boxn or not str(boxn).isdigit() or int(boxn) < 1:
+        return None
+    side = next((q["ctl"].split(".")[0] for q in box.p["qs"] if q.get("kind") == "ctl" and "." in str(q.get("ctl"))), None)
+    if side not in ("enc", "dec"):
+        return None
+    return int(boxn) in (seen.get(side) or {})
+
+
 def shown(box: Any, ctl: Dict[str, Any], now: Optional[Set[Tuple[str, int]]] = None) -> bool:
     """Is this control of an endpoint the controller lists? (Always, for a box's own controls.)"""
     end = endpoint_of(box.p, ctl)
@@ -152,6 +166,11 @@ def layout(box: Any, zones: List[Tuple[Dict[str, Any], Dict[str, Any]]]) -> Dict
         pw = names(z.get("power"))
         if pw and pw in by and by[pw]["kind"] == "toggle":
             d["power"] = pw
+        tv = parts.get("tv")
+        if tv and "pair" in tv:
+            d["tv_on"], d["tv_off"] = tv["pair"][0]["name"], tv["pair"][1]["name"]
+        elif tv and tv.get("kind") == "toggle":
+            d["tv"] = tv["name"]
         if src:
             scr = "screen_out%d" % ((src.get("fixed") or {}).get("out") or 0)
             if now is not None and ("dec", _num(scr)) in now:

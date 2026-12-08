@@ -6,31 +6,57 @@ import os
 from homeassistant.config_entries import SOURCE_INTEGRATION_DISCOVERY, ConfigEntry
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import discovery_flow
+from homeassistant.exceptions import ConfigEntryError
+from homeassistant.helpers import config_validation as cv, discovery_flow
 
-from .const import CONF_BOX, CONF_CONNECT, CONF_MODEL, CONF_POLL, CONF_ROLE, DEFAULT_POLL, DOMAIN, PLATFORMS
+from .const import CONF_BOX, CONF_CONNECT, CONF_MODEL, CONF_POLL, CONF_ROLE, DEFAULT_POLL, DOMAIN, PLATFORMS, entry_role
 from .coordinator import KanexProCoordinator
 from .core import CONNECT_BOX, load_profile, make_box
 from .discovery import data as disc_data
+from .keep import NoProfile, async_profile
 from .orphans import drop_orphans
 from .panel import async_setup_frontend
+from .preview import has_preview
+from .search import async_start as start_search, async_start_serial
+from .services import async_setup_services
 from .view import listed
+
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+
+async def async_setup(hass: HomeAssistant, config) -> bool:
+    """The kanexpro.* services (route, presets) are there from start, whether or not a box is set up yet."""
+    await async_setup_services(hass)
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    profile = await hass.async_add_executor_job(load_profile, entry.data[CONF_MODEL])
+    try:
+        profile = await async_profile(hass, entry.data[CONF_MODEL], load_profile)
+    except NoProfile as e:
+        raise ConfigEntryError(str(e)) from None
     box = make_box(profile, entry.data.get(CONF_CONNECT), entry.data[CONF_HOST], entry.data.get(CONF_BOX), entry.data.get(CONF_ROLE))
     poll = entry.options.get(CONF_POLL, DEFAULT_POLL)
     coord = KanexProCoordinator(hass, entry, box, entry.data[CONF_HOST], entry.data[CONF_PORT], poll)
     await coord.async_config_entry_first_refresh()
     entry.runtime_data = coord
     drop_orphans(hass, entry)
-    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    await hass.config_entries.async_forward_entry_setups(entry, platforms_of(entry))
     entry.async_on_unload(entry.add_update_listener(_reload))
     _watch_listed(hass, entry, coord)
     await _offer_listed(hass, entry, box)
+    start_search(hass, entry)
+    async_start_serial(hass, entry)
     await async_setup_frontend(hass, await hass.async_add_executor_job(_version))
     return True
+
+
+def platforms_of(entry: ConfigEntry):
+    """The platforms this entry uses: the camera only for an encoder that gives a picture (camera.py), so Home Assistant's
+    camera integration is not loaded for every other box."""
+    if has_preview(getattr(entry.runtime_data.box, "itself", False), entry_role(entry.data, entry.unique_id)):
+        return PLATFORMS
+    return [p for p in PLATFORMS if p != "camera"]
 
 
 def _version() -> str:
@@ -78,7 +104,7 @@ async def _reload(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    ok = await hass.config_entries.async_unload_platforms(entry, platforms_of(entry))
     if ok:
         await entry.runtime_data.link.close()
     return ok

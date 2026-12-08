@@ -1,6 +1,6 @@
 {
  "model": "AVO-IPCTL-265HD",
- "version": "1.0.20",
+ "version": "1.0.39",
  "wire": {
   "end": "\r\n",
   "port": 23,
@@ -105,7 +105,7 @@
  ],
  "ops": {
   "route": {
-   "Cmd": "SET DEC {out} SWITCH {in} ALL",
+   "Cmd": "SET DEC {out} SWITCH {in} ALL\r\nSET DEC {out} SWITCH 0 VIDEO",
    "Args": [
     {
      "Name": "out",
@@ -222,27 +222,6 @@
       "RS232",
       "IR",
       "USB"
-     ]
-    }
-   ]
-  },
-  "dec_mode": {
-   "Cmd": "SET DEC {out} MODE {mode}",
-   "Args": [
-    {
-     "Name": "out",
-     "Bool": false,
-     "Lo": 1,
-     "Hi": 16
-    },
-    {
-     "Name": "mode",
-     "Bool": false,
-     "Lo": 1,
-     "Hi": 2,
-     "Words": [
-      "MX",
-      "VW"
      ]
     }
    ]
@@ -7595,278 +7574,6 @@
    "group": "Breakaway"
   },
   {
-   "name": "dec_mode_out1",
-   "label": "Decoder 1 Shows",
-   "kind": "combo",
-   "op": "dec_mode",
-   "fixed": {
-    "out": 1
-   },
-   "value": "mode",
-   "choices": [
-    "Its own picture",
-    "Its part of a wall"
-   ],
-   "lo": 1,
-   "idx": 1,
-   "group": "Video walls"
-  },
-  {
-   "name": "dec_mode_out2",
-   "label": "Decoder 2 Shows",
-   "kind": "combo",
-   "op": "dec_mode",
-   "fixed": {
-    "out": 2
-   },
-   "value": "mode",
-   "choices": [
-    "Its own picture",
-    "Its part of a wall"
-   ],
-   "lo": 1,
-   "idx": 2,
-   "group": "Video walls"
-  },
-  {
-   "name": "dec_mode_out3",
-   "label": "Decoder 3 Shows",
-   "kind": "combo",
-   "op": "dec_mode",
-   "fixed": {
-    "out": 3
-   },
-   "value": "mode",
-   "choices": [
-    "Its own picture",
-    "Its part of a wall"
-   ],
-   "lo": 1,
-   "idx": 3,
-   "group": "Video walls"
-  },
-  {
-   "name": "dec_mode_out4",
-   "label": "Decoder 4 Shows",
-   "kind": "combo",
-   "op": "dec_mode",
-   "fixed": {
-    "out": 4
-   },
-   "value": "mode",
-   "choices": [
-    "Its own picture",
-    "Its part of a wall"
-   ],
-   "lo": 1,
-   "idx": 4,
-   "group": "Video walls"
-  },
-  {
-   "name": "dec_mode_out5",
-   "label": "Decoder 5 Shows",
-   "kind": "combo",
-   "op": "dec_mode",
-   "fixed": {
-    "out": 5
-   },
-   "value": "mode",
-   "choices": [
-    "Its own picture",
-    "Its part of a wall"
-   ],
-   "lo": 1,
-   "idx": 5,
-   "group": "Video walls"
-  },
-  {
-   "name": "dec_mode_out6",
-   "label": "Decoder 6 Shows",
-   "kind": "combo",
-   "op": "dec_mode",
-   "fixed": {
-    "out": 6
-   },
-   "value": "mode",
-   "choices": [
-    "Its own picture",
-    "Its part of a wall"
-   ],
-   "lo": 1,
-   "idx": 6,
-   "group": "Video walls"
-  },
-  {
-   "name": "dec_mode_out7",
-   "label": "Decoder 7 Shows",
-   "kind": "combo",
-   "op": "dec_mode",
-   "fixed": {
-    "out": 7
-   },
-   "value": "mode",
-   "choices": [
-    "Its own picture",
-    "Its part of a wall"
-   ],
-   "lo": 1,
-   "idx": 7,
-   "group": "Video walls"
-  },
-  {
-   "name": "dec_mode_out8",
-   "label": "Decoder 8 Shows",
-   "kind": "combo",
-   "op": "dec_mode",
-   "fixed": {
-    "out": 8
-   },
-   "value": "mode",
-   "choices": [
-    "Its own picture",
-    "Its part of a wall"
-   ],
-   "lo": 1,
-   "idx": 8,
-   "group": "Video walls"
-  },
-  {
-   "name": "dec_mode_out9",
-   "label": "Decoder 9 Shows",
-   "kind": "combo",
-   "op": "dec_mode",
-   "fixed": {
-    "out": 9
-   },
-   "value": "mode",
-   "choices": [
-    "Its own picture",
-    "Its part of a wall"
-   ],
-   "lo": 1,
-   "idx": 9,
-   "group": "Video walls"
-  },
-  {
-   "name": "dec_mode_out10",
-   "label": "Decoder 10 Shows",
-   "kind": "combo",
-   "op": "dec_mode",
-   "fixed": {
-    "out": 10
-   },
-   "value": "mode",
-   "choices": [
-    "Its own picture",
-    "Its part of a wall"
-   ],
-   "lo": 1,
-   "idx": 10,
-   "group": "Video walls"
-  },
-  {
-   "name": "dec_mode_out11",
-   "label": "Decoder 11 Shows",
-   "kind": "combo",
-   "op": "dec_mode",
-   "fixed": {
-    "out": 11
-   },
-   "value": "mode",
-   "choices": [
-    "Its own picture",
-    "Its part of a wall"
-   ],
-   "lo": 1,
-   "idx": 11,
-   "group": "Video walls"
-  },
-  {
-   "name": "dec_mode_out12",
-   "label": "Decoder 12 Shows",
-   "kind": "combo",
-   "op": "dec_mode",
-   "fixed": {
-    "out": 12
-   },
-   "value": "mode",
-   "choices": [
-    "Its own picture",
-    "Its part of a wall"
-   ],
-   "lo": 1,
-   "idx": 12,
-   "group": "Video walls"
-  },
-  {
-   "name": "dec_mode_out13",
-   "label": "Decoder 13 Shows",
-   "kind": "combo",
-   "op": "dec_mode",
-   "fixed": {
-    "out": 13
-   },
-   "value": "mode",
-   "choices": [
-    "Its own picture",
-    "Its part of a wall"
-   ],
-   "lo": 1,
-   "idx": 13,
-   "group": "Video walls"
-  },
-  {
-   "name": "dec_mode_out14",
-   "label": "Decoder 14 Shows",
-   "kind": "combo",
-   "op": "dec_mode",
-   "fixed": {
-    "out": 14
-   },
-   "value": "mode",
-   "choices": [
-    "Its own picture",
-    "Its part of a wall"
-   ],
-   "lo": 1,
-   "idx": 14,
-   "group": "Video walls"
-  },
-  {
-   "name": "dec_mode_out15",
-   "label": "Decoder 15 Shows",
-   "kind": "combo",
-   "op": "dec_mode",
-   "fixed": {
-    "out": 15
-   },
-   "value": "mode",
-   "choices": [
-    "Its own picture",
-    "Its part of a wall"
-   ],
-   "lo": 1,
-   "idx": 15,
-   "group": "Video walls"
-  },
-  {
-   "name": "dec_mode_out16",
-   "label": "Decoder 16 Shows",
-   "kind": "combo",
-   "op": "dec_mode",
-   "fixed": {
-    "out": 16
-   },
-   "value": "mode",
-   "choices": [
-    "Its own picture",
-    "Its part of a wall"
-   ],
-   "lo": 1,
-   "idx": 16,
-   "group": "Video walls"
-  },
-  {
    "name": "wall_preset_wall1",
    "label": "Wall 1 Wall preset",
    "kind": "combo",
@@ -8235,5 +7942,15 @@
    "power": "output_out16",
    "mute": "mute_out16"
   }
- ]
+ ],
+ "names": {
+  "set": "SET {role} {n} NAME {name}",
+  "get": "GET {role} {n} STATUS",
+  "max": 20,
+  "chars": "A-Za-z0-9 _.&'()+#/-",
+  "defaults": {
+   "enc": "Encoder %03d",
+   "dec": "Decoder %03d"
+  }
+ }
 }

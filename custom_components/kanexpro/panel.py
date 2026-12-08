@@ -7,10 +7,13 @@
 - the websocket command kanexpro/boxes: each loaded box's Sources, Displays, Walls and Presets with their entity ids,
   which is all the card reads besides the entities' own states; and for the dashboard's filters  each
   box's group and room, and the encoders and decoders added through a controller, listed on it;
-- the sidebar dashboard is laid out like the KanexPro app's Route page: one page, by room. So each
+- the sidebar dashboard is laid out as one page of displays and sources, by room. So each
   display and source carries the name a person gave it in Home Assistant (the entity's or its box's own name; else
   "Display N" / "Source N" for a controller's Decoder N / Encoder N), a display its Home Assistant area, and a source the
-  remote and picture entities linked to it in the box's options (Configure).
+  remote and picture entities linked to it in the box's options (Configure);
+- a source's live picture : the picture linked in Configure, else the encoder's own preview camera
+  (camera.py) when it is set up on its own address; an AV-over-IP source with neither says why in "nopic" (behind its
+  controller: Home Assistant cannot reach the controller's video network, nor can the KanexPro app).
 """
 from __future__ import annotations
 
@@ -28,8 +31,10 @@ from homeassistant.helpers import area_registry as ar, device_registry as dr, en
 
 from homeassistant.const import CONF_HOST
 
-from .const import CONF_BOX, CONF_ROLE, DOMAIN, PLATFORMS
+from .const import CONF_BOX, DOMAIN, PLATFORMS, entry_role
 from .media_player import zones_for
+from .preview import NO_PIC_BOX, NO_PIC_CONTROLLER, PREVIEW
+from .rename import own_names
 from .view import is_controller, layout
 
 _LOGGER = logging.getLogger(__name__)
@@ -82,7 +87,7 @@ def _entity_ids(hass: HomeAssistant, uid: str) -> Dict[str, str]:
 def _fill(lay: Any, ids: Dict[str, str]) -> Any:
     """The layout with every control name in it turned into its entity id; an item whose controls are not entities
     (disabled ones) is left out."""
-    keys = ("zone", "source", "volume", "mute", "power", "screen", "state", "button", "control", "all", "on", "standby", "count")
+    keys = ("zone", "source", "volume", "mute", "power", "screen", "tv", "tv_on", "tv_off", "state", "button", "control", "all", "on", "standby", "count")
 
     def one(d: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         o: Dict[str, Any] = {}
@@ -117,6 +122,14 @@ def _parent_of(entry: Any, ctls: Dict[str, Any]) -> Optional[Any]:
     return None
 
 
+def device_of(devs: Any, uid: str, entry_id: Optional[str] = None) -> Any:
+    """A box's device. HA 2026.12 deprecates async_get_device (identifiers are unique per config entry only); older HA
+    has only that one."""
+    if entry_id and hasattr(devs, "async_get_device_by_identifier"):
+        return devs.async_get_device_by_identifier((DOMAIN, uid), entry_id)
+    return devs.async_get_device(identifiers={(DOMAIN, uid)})
+
+
 def boxes(hass: HomeAssistant) -> List[Dict[str, Any]]:
     """Every loaded box as the card draws it. For the dashboard's filters each also has its group (video, switchers,
     audio, control) and room; an encoder or decoder added through its controller names that controller (parent) and is
@@ -130,16 +143,20 @@ def boxes(hass: HomeAssistant) -> List[Dict[str, Any]]:
     for entry in loaded:
         coord = entry.runtime_data
         uid = entry.unique_id or entry.entry_id
-        dev = devs.async_get_device(identifiers={(DOMAIN, uid)})
+        dev = device_of(devs, uid, entry.entry_id)
         area = areas.async_get_area(dev.area_id) if dev and dev.area_id else None
-        lay = _fill(layout(coord.box, zones_for(entry)), _entity_ids(hass, uid))
+        ids = _entity_ids(hass, uid)
+        lay = _fill(layout(coord.box, zones_for(entry)), ids)
         b = dict(lay, entry_id=entry.entry_id, title=(dev.name_by_user if dev and dev.name_by_user else entry.title),
-                 area=area.name if area else None, online=bool(coord.last_update_success))
+                 area=area.name if area else None, online=bool(coord.last_update_success),
+                 host=entry.data.get(CONF_HOST))
+        b["_cam"] = ids.get(PREVIEW)
         b["_named"] = dev.name_by_user if dev and dev.name_by_user else None
+        b["own_names"] = own_names(entry)
         b["_links"] = dict(entry.options)
         par = _parent_of(entry, ctls)
         if par is not None:
-            b.update(parent=par.entry_id, role=entry.data.get(CONF_ROLE) or ("enc" if "-enc" in (entry.unique_id or "") else "dec"),
+            b.update(parent=par.entry_id, role=entry_role(entry.data, entry.unique_id),
                      number=int(entry.data[CONF_BOX]))
         if b["kind"] == "controller":
             b["endpoints"] = []
@@ -150,8 +167,8 @@ def boxes(hass: HomeAssistant) -> List[Dict[str, Any]]:
         if not top:
             continue
         b["group"] = top["group"]
-        top.setdefault("endpoints", []).append({"title": b["title"], "model": b["model"], "role": b["role"], "number": b["number"],
-                                                "area": b["area"], "online": b["online"], "entry_id": b["entry_id"]})
+        top.setdefault("endpoints", []).append({"title": b["title"], "model": b["model"], "role": b["role"], "number": b["number"], "own_names": b["own_names"],
+                                                "area": b["area"], "online": b["online"], "entry_id": b["entry_id"], "host": b["host"]})
         if b["role"] == "dec" and b["area"]:
             for d in top["displays"]:
                 if d.get("n") == b["number"]:
@@ -210,9 +227,18 @@ def _names_rooms_links(hass: HomeAssistant, out: List[Dict[str, Any]]) -> None:
                 s["remote"] = {"entity": rem, "kind": REMOTE_KIND.get(rent.platform if rent else "", "remote")}
             if pic and hass.states.get(pic) is not None:
                 s["preview"] = pic
+            elif (kid or {}).get("_cam"):
+                s["preview"], s["live"] = kid["_cam"], True
+            elif b.get("_cam") and len(b["sources"]) == 1:
+                s["preview"], s["live"] = b["_cam"], True
+            if "preview" not in s and b["kind"] in ("controller", "avoip"):
+                s["nopic"] = NO_PIC_CONTROLLER if (b["kind"] == "controller" or b.get("parent")) else NO_PIC_BOX
+        if b.get("_cam") and not b["sources"] and not b.get("parent"):
+            b["sources"].append({"name": b["title"], "preview": b["_cam"], "live": True})
     for b in out:
         b.pop("_named", None)
         b.pop("_links", None)
+        b.pop("_cam", None)
 
 
 @websocket_api.websocket_command({vol.Required("type"): WS_BOXES})

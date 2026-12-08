@@ -1,6 +1,6 @@
 {
  "model": "AVO-IPCTL-265",
- "version": "1.0.16",
+ "version": "1.0.30",
  "wire": {
   "end": "\r\n",
   "port": 23,
@@ -8076,5 +8076,15 @@
    "label": "Decoder 16",
    "source": "route_out16"
   }
- ]
+ ],
+ "names": {
+  "set": "SET {role} {n} NAME {name}",
+  "get": "GET {role} {n} STATUS",
+  "max": 20,
+  "chars": "A-Za-z0-9 _.&'()+#/-",
+  "defaults": {
+   "enc": "Encoder %03d",
+   "dec": "Decoder %03d"
+  }
+ }
 }

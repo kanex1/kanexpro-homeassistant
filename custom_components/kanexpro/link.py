@@ -26,41 +26,49 @@ class LinkError(Exception):
     """The box could not be reached, or closed the link."""
 
 
-class Link:
-    def __init__(self, box: Box, host: str, port: int, on_event: Optional[Callable[[Dict[str, Any]], None]] = None):
-        self.box = box
-        self.host = host
-        self.port = port
-        self.on_event = on_event
-        self.wire = box.wire
+class Conn:
+    """One TCP connection to a host:port, shared by every entry that talks to it : a controller and
+    each encoder and decoder set up through it are one client to the controller, not one each (the AVO-IPCTL-265HD
+    takes four clients, and a fifth is accepted and never answered). Commands go one at a time (lock); whatever comes
+    back while one is out is that command's reply, for the entry that sent it; what comes while nothing is out is the
+    unit's own word, heard by every entry on it. A reconnect is shared too: the next command from any entry dials again."""
+
+    def __init__(self, host: str, port: int, key: tuple):
+        self.host, self.port, self.key = host, port, key
         self.lock = asyncio.Lock()
+        self.links: List["Link"] = []
         self.reader: Optional[asyncio.StreamReader] = None
         self.writer: Optional[asyncio.StreamWriter] = None
         self.task: Optional[asyncio.Task] = None
         self.buf = ""
         self.got = asyncio.Event()
-        self.pending = False
-        self.health = Health()
-        self.listens = not box.asks() and not box.wall_asks()
+        self.asker: Optional["Link"] = None
 
     @property
     def connected(self) -> bool:
         return self.writer is not None and not self.writer.is_closing()
 
-    async def connect(self) -> None:
+    @property
+    def telnet(self) -> bool:
+        return any(lk.wire.get("telnet") for lk in self.links)
+
+    async def connect(self, quiet: float) -> None:
+        """Dial if not up (the caller holds the lock)."""
         if self.connected:
             return
         try:
             self.reader, self.writer = await asyncio.wait_for(asyncio.open_connection(self.host, self.port), 5)
         except (OSError, asyncio.TimeoutError) as err:
             raise LinkError("cannot reach %s:%s (%s)" % (self.host, self.port, err)) from err
-        if self.listens:
-            self.health.link_up()
-        self.task = asyncio.get_running_loop().create_task(self._read_loop())
-        await asyncio.sleep(self.wire.get("quiet", 0.25))
+        for lk in self.links:
+            if lk.listens:
+                lk.health.link_up()
+        self.task = asyncio.get_running_loop().create_task(self._read_loop(self.reader))
+        await asyncio.sleep(quiet)
         self.buf = ""
 
-    async def close(self) -> None:
+    async def drop(self) -> None:
+        """Close the socket (every entry on it dials again on its next command)."""
         if self.task:
             self.task.cancel()
             self.task = None
@@ -69,39 +77,102 @@ class Link:
             self.writer = None
         self.reader = None
 
-    async def _read_loop(self) -> None:
-        assert self.reader is not None
+    async def _read_loop(self, reader: asyncio.StreamReader) -> None:
         try:
             while True:
-                data = await self.reader.read(4096)
+                data = await reader.read(4096)
                 if not data:
                     break
-                if self.wire.get("telnet"):
+                if self.telnet:
                     data = untelnet(data)
                 chunk = data.decode("utf-8", "replace")
-                if not self.pending and chunk:
-                    self.health.heard(chunk)
-                for ev in self.box.event_data(chunk):
-                    if self.on_event:
-                        self.on_event(ev)
-                if self.pending:
+                asker = self.asker
+                if asker is None and chunk:
+                    for lk in list(self.links):
+                        lk.health.heard(chunk)
+                for lk in ([asker] if asker is not None else list(self.links)):
+                    for ev in lk.box.event_data(chunk):
+                        if lk.on_event:
+                            lk.on_event(ev)
+                if asker is not None:
                     self.buf += chunk
                     self.got.set()
         except (OSError, asyncio.IncompleteReadError):
             pass
         finally:
-            if self.listens:
-                self.health.link_down("the link closed")
-            if self.writer:
-                self.writer.close()
-            self.writer = None
+            if self.reader is reader or self.reader is None:
+                for lk in list(self.links):
+                    if lk.listens:
+                        lk.health.link_down("the link closed")
+                if self.writer:
+                    self.writer.close()
+                self.writer = None
             self.got.set()
+
+
+_CONNS: Dict[tuple, Conn] = {}
+
+
+def _conn_for(link: "Link") -> Conn:
+    key = (id(asyncio.get_running_loop()), link.host, int(link.port))
+    c = _CONNS.get(key)
+    if c is None:
+        c = _CONNS[key] = Conn(link.host, int(link.port), key)
+    if link not in c.links:
+        c.links.append(link)
+    return c
+
+
+class Link:
+    def __init__(self, box: Box, host: str, port: int, on_event: Optional[Callable[[Dict[str, Any]], None]] = None):
+        self.box = box
+        self.host = host.strip() if isinstance(host, str) else host
+        self.port = port
+        self.on_event = on_event
+        self.wire = box.wire
+        self.conn: Optional[Conn] = None
+        self.health = Health()
+        self.listens = not box.asks() and not box.wall_asks()
+
+    def _c(self) -> Conn:
+        if self.conn is None:
+            self.conn = _conn_for(self)
+        return self.conn
+
+    @property
+    def lock(self) -> asyncio.Lock:
+        """The shared connection's lock: one command on the wire at a time, whichever entry sends it."""
+        return self._c().lock
+
+    @property
+    def connected(self) -> bool:
+        return self.conn is not None and self.conn.connected
+
+    async def connect(self) -> None:
+        c = self._c()
+        if c.connected:
+            if self.listens and self.health.online is not True:
+                self.health.link_up()
+            return
+        await c.connect(self.wire.get("quiet", 0.25))
+
+    async def close(self) -> None:
+        """This entry leaves the connection; the socket closes only when no entry is left on it."""
+        c, self.conn = self.conn, None
+        if c is None:
+            return
+        if self in c.links:
+            c.links.remove(self)
+        if not c.links:
+            await c.drop()
+            if _CONNS.get(c.key) is c:
+                del _CONNS[c.key]
 
     def _prompt_after_echo(self, cmd: str) -> bool:
         """An echoing console: the answer is in once its prompt comes back after the echoed command."""
         if not (self.wire.get("echo") and self.wire.get("prompts")):
             return False
-        clean = self.buf.replace("\r", "")
+        clean = self._c().buf.replace("\r", "")
         i = clean.lower().find(cmd.lower())
         if i < 0:
             return False
@@ -128,36 +199,39 @@ class Link:
 
     async def _send_raw(self, cmd: str, ask: Optional[Dict[str, Any]] = None, first: Optional[float] = None) -> str:
         await self.connect()
-        assert self.writer is not None
-        self.buf, self.pending = "", True
-        self.got.clear()
+        c = self._c()
+        assert c.writer is not None
+        c.buf, c.asker = "", self
+        c.got.clear()
         t0 = time.monotonic()
         try:
-            self.writer.write((cmd + self.wire["end"]).encode("utf-8"))
-            await self.writer.drain()
+            c.writer.write((cmd + self.wire["end"]).encode("utf-8"))
+            await c.writer.drain()
             wait = max(self.wire.get("timeout", 1.5), first or 0)
             while True:
                 try:
-                    await asyncio.wait_for(self.got.wait(), wait)
+                    await asyncio.wait_for(c.got.wait(), wait)
                 except asyncio.TimeoutError:
                     break
-                self.got.clear()
-                if not self.connected:
+                c.got.clear()
+                if not c.connected:
                     break
                 if self._prompt_after_echo(cmd):
                     break
                 quiet = self.wire.get("quiet", 0.25)
-                slow = ask is not None and SLOW_LINE > quiet and time.monotonic() - t0 < SLOW_CAP and not self.box.complete(ask, self.buf)
+                slow = ask is not None and SLOW_LINE > quiet and time.monotonic() - t0 < SLOW_CAP and not self.box.complete(ask, c.buf)
                 wait = SLOW_LINE if slow else quiet
         except OSError as err:
-            await self.close()
+            await c.drop()
             raise LinkError(str(err)) from err
         finally:
-            self.pending = False
-        if not self.connected and not self.buf:
-            await self.close()
+            c.asker = None
+        buf = c.buf
+        c.buf = ""
+        if not c.connected and not buf:
+            await c.drop()
             raise LinkError("the box closed the link")
-        return self.buf
+        return buf
 
     def _asks_for(self, keys: Optional[List[str]]) -> List[Dict[str, Any]]:
         return [a for a in self.box.asks() if keys is None or any(k in a["keys"] for k in keys)]
@@ -173,9 +247,16 @@ class Link:
                     self.health.silent("connect", str(err))
                     raise
             return
-        for ask in self._asks_for(keys):
+        asks = self._asks_for(keys)
+        silent = 0
+        for ask in asks:
             raw = await self.send(ask["cmd"], ask)
+            if not raw.strip():
+                silent += 1
+                continue
             self.box.read(ask, raw)
+        if asks and silent == len(asks) and any(self.box.qs[x["q"] - 1].get("kind") == "ctl" for a in asks for x in a["qs"]):
+            raise LinkError("no answer to %s" % ", ".join(a["cmd"] for a in asks))
         if keys is None:
             await self.read_walls()
 
@@ -215,11 +296,7 @@ class Link:
         what it changed."""
         cmd = self.box.command(ctl, value)
         async with self.lock:
-            raw = await self._send(cmd)
-            lines = self.box.clean_reply(raw, cmd)
-            if lines and self.box.refuse.first(lines) is not None:
-                self.health.refusal(cmd, raw)
-                raise LinkError("refused: %s" % cmd)
+            lines = await self._send_lines(self.box, cmd)
             key = ctl.get("key")
             if not key:
                 return
@@ -231,7 +308,57 @@ class Link:
                 if self.busy(raw, ask["cmd"]):
                     await asyncio.sleep(BUSY_RETRY)
                     raw = await self._send(ask["cmd"], ask)
-                self.box.read(ask, raw)
+                if raw.strip():
+                    self.box.read(ask, raw)
+
+
+    async def read_name(self, role: str, n: Optional[int]) -> Optional[str]:
+        """An encoder's or decoder's own name as the box reads it now (Box.name_cmds), or None."""
+        _, get = self.box.name_cmds(role, n, "x")
+        raw = await self.send(get, first=WALL_FIRST)
+        return self.box.name_of(get, raw)
+
+    async def rename(self, role: str, n: Optional[int], name: str) -> Optional[str]:
+        """Write an encoder's or decoder's own name into the box and read it back (what the box now says, or None).
+        Refused as the box refuses."""
+        put, get = self.box.name_cmds(role, n, name)
+        async with self.lock:
+            raw = await self._send(put)
+            lines = self.box.clean_reply(raw, put)
+            if lines and self.box.refuse.first(lines) is not None:
+                self.health.refusal(put, raw)
+                raise LinkError("refused: %s" % put)
+            await asyncio.sleep(SETTLE)
+            raw = await self._send(get, first=WALL_FIRST)
+            if self.busy(raw, get):
+                await asyncio.sleep(BUSY_RETRY)
+                raw = await self._send(get, first=WALL_FIRST)
+        return self.box.name_of(get, raw)
+
+    async def set_via(self, box: Box, ctl: Dict[str, Any], value: Any = None) -> None:
+        """Send a control of ANOTHER profile on this link: a box reached through its controller takes the controller's
+        own part-routes (picture only, sound, USB ...) for its decoder number, on the connection it already shares with
+        it. Refused as the controller refuses; nothing is read back (the controller's readings are its own entry's)."""
+        cmd = box.command(ctl, value)
+        async with self.lock:
+            await self._send_lines(box, cmd)
+
+    async def _send_lines(self, box: Box, cmd: str) -> List[str]:
+        """A set's command with the link already held, one line in flight: a command of several lines (a route that is
+        SWITCH e ALL, then SWITCH 0 VIDEO) goes a line at a time, each answered before the next. Each line's answer is
+        read as that line's own (Box.own_lines: after its echo, up to the next prompt), so another client's '[ERROR]'
+        printed on a shared console is never read as ours; sent in one write, the reply holds no single echo of the
+        whole command and every line in the window would count. The lines of all the answers; LinkError on the first
+        line the box itself refuses."""
+        out: List[str] = []
+        for line in [x for x in re.split(r"\r?\n", cmd) if x.strip()]:
+            raw = await self._send(line)
+            got = box.clean_reply(raw, line)
+            if got and box.refuse.first(got) is not None:
+                self.health.refusal(line, raw)
+                raise LinkError("refused: %s" % line)
+            out += got
+        return out
 
 
 class BoxLink:

@@ -1,4 +1,6 @@
 """Constants for the KanexPro integration."""
+import re
+
 DOMAIN = "kanexpro"
 CONF_MODEL = "model"
 CONF_BOX = "box_number"
@@ -6,6 +8,19 @@ CONF_ROLE = "role"
 CONF_POLL = "poll_seconds"
 CONF_CONNECT = "connect_to"
 DEFAULT_POLL = 15
+
+
+def entry_role(data, unique_id) -> str:
+    """An encoder's or decoder's entry: "enc" or "dec". The role it was added as; one set up by hand (the box step of a
+    model with no set_as) has none stored, so its model's -ENC / -DEC, else its id (any case), else a decoder."""
+    if data.get(CONF_ROLE):
+        return data[CONF_ROLE]
+    model = str(data.get(CONF_MODEL) or "").upper()
+    if model.endswith("-ENC"):
+        return "enc"
+    if model.endswith("-DEC"):
+        return "dec"
+    return "enc" if re.search(r"-enc(\d|-|$)", unique_id or "", re.I) else "dec"
 EVENT = "kanexpro_event"
 PLATFORM_OF = {
     "trigger": "button",
@@ -16,7 +31,7 @@ PLATFORM_OF = {
     "led": "binary_sensor",
     "text": "sensor",
 }
-PLATFORMS = sorted(set(PLATFORM_OF.values()) | {"media_player"})
+PLATFORMS = sorted(set(PLATFORM_OF.values()) | {"media_player", "camera"})
 
 EVERYDAY_OPS = frozenset((
     "route", "input", "source", "show", "rx_input", "audio_source", "sound_from", "wall_group",

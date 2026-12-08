@@ -43,6 +43,23 @@ class KanexProCoordinator(DataUpdateCoordinator):
         self.misses = 0
         return dict(self.box.state)
 
+    async def async_set_via(self, box: Any, ctl: Dict[str, Any], value: Any = None) -> None:
+        """A control of this box's controller (its part-routes for this decoder), sent on this box's link."""
+        try:
+            await self.link.set_via(box, ctl, value)
+        except (LinkError, ValueError) as err:
+            raise HomeAssistantError(str(err)) from err
+
+    async def async_reread(self, keys: Any = None) -> None:
+        """Read again what reports these keys (all, for None) and show it now: an entity whose output another entity of
+        the same controller just routed (route / recall_preset send one command per physical output)."""
+        try:
+            await self.link.poll(keys)
+        except (LinkError, ValueError) as err:
+            _LOGGER.debug("%s: re-read missed (%s)", self.host, err)
+            return
+        self.async_set_updated_data(dict(self.box.state))
+
     async def async_set(self, ctl: Dict[str, Any], value: Any = None) -> None:
         try:
             await self.link.set(ctl, value)

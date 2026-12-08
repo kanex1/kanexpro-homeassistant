@@ -1,6 +1,6 @@
 {
  "model": "AVO-IP265MR-4K",
- "version": "1.0.13",
+ "version": "1.0.27",
  "wire": {
   "end": "\r\n",
   "port": 23,
@@ -613,5 +613,15 @@
    "name": "zone",
    "source": "route"
   }
- ]
+ ],
+ "names": {
+  "set": "SET {role} {n} NAME {name}",
+  "get": "GET {role} {n} STATUS",
+  "max": 20,
+  "chars": "A-Za-z0-9 _.&'()+#/-",
+  "defaults": {
+   "enc": "Encoder %03d",
+   "dec": "Decoder %03d"
+  }
+ }
 }

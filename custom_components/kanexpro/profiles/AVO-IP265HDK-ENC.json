@@ -1,6 +1,6 @@
 {
  "model": "AVO-IP265HDK-ENC",
- "version": "1.0.14",
+ "version": "1.0.34",
  "wire": {
   "end": "\r\n",
   "port": 23,
@@ -89,7 +89,7 @@
  ],
  "ops": {
   "show": {
-   "Cmd": "SET DEC {out} SWITCH {box} ALL",
+   "Cmd": "SET DEC {out} SWITCH {box} ALL\r\nSET DEC {out} SWITCH 0 VIDEO",
    "Args": [
     {
      "Name": "out",
@@ -226,5 +226,15 @@
   }
  ],
  "events": [],
- "zones": []
+ "zones": [],
+ "names": {
+  "set": "SET {role} {n} NAME {name}",
+  "get": "GET {role} {n} STATUS",
+  "max": 20,
+  "chars": "A-Za-z0-9 _.&'()+#/-",
+  "defaults": {
+   "enc": "Encoder %03d",
+   "dec": "Decoder %03d"
+  }
+ }
 }

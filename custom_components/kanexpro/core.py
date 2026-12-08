@@ -170,6 +170,48 @@ class Box:
     def boxed(self, cmd: str) -> str:
         return cmd.replace("{box}", self.boxn) if self.boxn is not None else cmd
 
+    def names_spec(self) -> Optional[Dict[str, Any]]:
+        """How this box keeps an encoder's or decoder's own name, or None (it keeps none: Home Assistant names it)."""
+        return self.p.get("names")
+
+    def name_check(self, name: str) -> str:
+        """The name as the box takes it (one line, spaces collapsed); ValueError for one it would not take."""
+        spec = self.names_spec() or {}
+        nm = " ".join(str(name or "").split())
+        if len(nm) > int(spec.get("max") or 20):
+            raise ValueError("The box keeps names of up to %d characters" % int(spec.get("max") or 20))
+        if nm and not re.fullmatch("[%s]+" % spec.get("chars", "A-Za-z0-9 "), nm):
+            raise ValueError("The box keeps names of letters, digits, spaces and %s only"
+                             % " ".join(c for c in re.sub(r"A-Za-z0-9 ", "", spec.get("chars", "")) if c not in "\\"))
+        return nm
+
+    def name_cmds(self, role: str, n: Optional[int], name: str) -> Tuple[str, str]:
+        """(set, read back) for encoder/decoder n's own name ("enc"/"dec"); n None: this box itself (its {box} number).
+        An empty name puts back the box's own default (Decoder 001)."""
+        spec = self.names_spec()
+        if not spec:
+            raise ValueError("This box keeps no name of its own")
+        num = self.boxn if n is None else str(int(n))
+        if not num or num.strip("0") == "":
+            raise ValueError("No box number")
+        nm = self.name_check(name) or spec["defaults"][role] % int(num)
+        word = "ENC" if role == "enc" else "DEC"
+        return (spec["set"].replace("{role}", word).replace("{n}", num).replace("{name}", nm),
+                spec["get"].replace("{role}", word).replace("{n}", num))
+
+    def name_of(self, cmd: str, raw: str) -> Optional[str]:
+        """The Name its STATUS row ends with ("In Net Sig ... Name" / "Out Net HPD ... Name", then the row), or None."""
+        lines = self.clean_reply(raw, cmd)
+        for i, line in enumerate(lines):
+            head = line.split()
+            if len(head) >= 2 and head[0] in ("In", "Out") and head[-1] == "Name":
+                for row in lines[i + 1:]:
+                    t = row.split()
+                    if t and t[0].isdigit():
+                        return " ".join(t[len(head) - 1:])
+                return None
+        return None
+
     def fmt(self, op_name: str, args: Dict[str, Any]) -> str:
         """The command for an op and its values, exactly as the driver table writes it (without the line ending)."""
         o = self.ops[op_name]
@@ -212,9 +254,35 @@ class Box:
             args[ctl["value"]] = ctl["choices"].index(value) + ctl["lo"]
         return self.fmt(ctl["op"], args)
 
+    @staticmethod
+    def own_lines(raw: str, cmd: str) -> List[str]:
+        """The lines that answer cmd. A shared console (Home's AVO-IPCTL-265HD) prints every client's command and answer
+        on every connection, so another client's '[ERROR] unknown parameter' can land in our reply window and read as our
+        set refused (12-05: 'refused: SET DEC 2 OUTPUT MUTE OFF' while the unit said [SUCCESS]). When the reply holds our
+        own echoed command, only the lines after its last echo, up to the next prompt, are ours; with no echo, all of it."""
+        lines = raw.replace("\r", "").split("\n")
+        want = cmd.strip().lower()
+
+        def bare(t: str) -> str:
+            t = t.strip()
+            while t.startswith(">"):
+                t = t[1:].strip()
+            mt = PROMPT_RE.match(t)
+            return (t[mt.end():] if mt else t).strip()
+
+        echo = [i for i, line in enumerate(lines) if want and bare(line).lower() == want]
+        if not echo:
+            return lines
+        out = []
+        for line in lines[echo[-1] + 1:]:
+            if PROMPT_RE.match(line.strip().lstrip(">").strip()):
+                break
+            out.append(line)
+        return out
+
     def clean_reply(self, raw: str, cmd: str) -> List[str]:
         out = []
-        for line in raw.replace("\r", "").split("\n"):
+        for line in self.own_lines(raw, cmd):
             t = line.strip()
             while t.startswith(">"):
                 t = t[1:].strip()
@@ -389,6 +457,7 @@ class Box:
                     src = int(frm) if re.fullmatch(r"\d+", frm) else 0
                     R["dec"][int(ident)] = {"source": src if src > 0 else None, "online": on, "hdmi": on if hdmi is None else hdmi}
                     R["nd"] += 1
+        R["ne"], R["nd"] = len(R["enc"]), len(R["dec"])
         return R
 
     def ctl_read(self, q: Dict[str, Any], lines: List[str]) -> None:
@@ -407,7 +476,7 @@ class Box:
             side, f = what.split(".")
             row = R[side].get(int(self.boxn or "0"))
             if f == "source":
-                self.put(q["key"], None, (row or {}).get("source") or 0)
+                self.put(q["key"], None, None if row is None else (row.get("source") or 0))
             else:
                 self.put(q["key"], None, (row or {}).get(f) is True)
 
@@ -577,6 +646,11 @@ class BoxItself:
 
     def ctls(self) -> List[Dict[str, Any]]:
         return list(self.b["ctls"])
+
+    def names_spec(self) -> Optional[Dict[str, Any]]:
+        """A box on its own web port keeps no name of its own: it renames in Home Assistant only (rename.py). Without
+        this, kanexpro/boxes failed for any box set up this way and the KanexPro page did not load (1.4.3)."""
+        return None
 
     def request(self, path: str, body: str, ctype: str) -> bytes:
         return raw_request(self.host, path, body, ctype)

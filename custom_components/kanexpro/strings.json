@@ -4,7 +4,15 @@
     "step": {
       "user": {
         "title": "KanexPro",
-        "description": "Pick the model of the KanexPro box.",
+        "description": "Search the network finds every KanexPro box on Home Assistant's own network; each one shows up under Discovered. Or type a box's IP address.",
+        "menu_options": {
+          "search": "Search the network",
+          "manual": "Type an IP address"
+        }
+      },
+      "manual": {
+        "title": "KanexPro",
+        "description": "Pick the model of the KanexPro box. Then its IP address.",
         "data": {
           "model": "Model"
         }
@@ -42,14 +50,19 @@
       }
     },
     "error": {
-      "cannot_connect": "Cannot reach the box on that address and port."
+      "cannot_connect": "Cannot reach the box on that address and port.",
+      "none_found": "No KanexPro box answered on this network. Pick the model and type its IP address."
     },
     "abort": {
       "already_configured": "This box is already set up.",
       "no_models": "No model files found in custom_components/kanexpro/profiles.",
       "not_kanexpro": "Not a KanexPro box.",
       "through_controller": "This box is set up through its controller.",
-      "already_in_progress": "This box is already being set up."
+      "already_in_progress": "This box is already being set up.",
+      "search_done": "Found {found} KanexPro boxes. Each one is under Discovered on this page: press Add on each."
+    },
+    "progress": {
+      "search": "Looking for KanexPro boxes on this network. This takes up to a minute; nothing on any box is changed."
     }
   },
   "options": {
@@ -124,6 +137,80 @@
           "picture_32": "Source 32 picture"
         },
         "description": "How often the box is read. For a controller, each source can be linked to the remote and the camera picture Home Assistant already has for what is plugged into it (an Apple TV, Roku or Fire TV): the KanexPro dashboard then shows that source's remote keys and its picture."
+      }
+    }
+  },
+  "services": {
+    "route": {
+      "name": "Route",
+      "description": "Show a source on one or more displays: pick displays, a KanexPro device (every display it has) or an area. Each display is read back after the switch.",
+      "fields": {
+        "source": {
+          "name": "Source",
+          "description": "The source as the box names it (Encoder 2), or Input 2, or Source 2."
+        },
+        "signals": {
+          "name": "Signals",
+          "description": "Switch only these (picture, sound, keyboard and mouse, IR, RS-232, CEC) where the box has them. Leave empty for everything."
+        }
+      }
+    },
+    "save_preset": {
+      "name": "Save preset",
+      "description": "Save what every display shows now (or the picked ones) under a name. A preset of the same name is replaced.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "The preset's name."
+        }
+      }
+    },
+    "recall_preset": {
+      "name": "Recall preset",
+      "description": "Put the displays back as a saved preset, each read back. A name with no saved preset recalls the picked box's own preset of that name.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "A saved preset's name, or the box's own (Preset 2)."
+        }
+      }
+    },
+    "delete_preset": {
+      "name": "Delete preset",
+      "description": "Delete a saved preset.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "The preset's name."
+        }
+      }
+    },
+    "screen_power": {
+      "name": "Screen power",
+      "description": "Turn the screen itself on or to standby (over HDMI CEC) on one or more displays: pick displays, a KanexPro device (every display it has) or an area. The picture is left as it is.",
+      "fields": {
+        "state": {
+          "name": "State",
+          "description": "on or off."
+        }
+      }
+    },
+    "rename": {
+      "name": "Rename",
+      "description": "Rename a box, a source or a display. Where the box keeps its own names (the H.265 controllers' encoders and decoders) the name is written into the box and read back; Home Assistant's name is set too, so automations and voice use it. An empty name puts back its own.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "The new name (up to 20 characters where the box keeps it, else 40). Empty puts back its own."
+        },
+        "source": {
+          "name": "Source",
+          "description": "On a controller: which source (Encoder 2, or 2)."
+        },
+        "display": {
+          "name": "Display",
+          "description": "On a controller: which display (Decoder 2, or 2)."
+        }
       }
     }
   }

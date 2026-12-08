@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import ipaddress
 import json
 import os
 import re
@@ -43,10 +44,11 @@ def oui(mac: str) -> str:
 
 def mac_of(text: str) -> str:
     """A whole MAC in an announced name (a decoder's name ends in it), as aa:bb:cc:dd:ee:ff; '' when there is none."""
-    m = re.search(r"(6cdffb[0-9a-f]{6})(?![0-9a-f])", (text or "").lower())
+    t = (text or "").lower()
+    m = re.search(r"(6cdffb[0-9a-f]{6})(?![0-9a-f])", t) or re.search(r"(?<![0-9a-f])(6c:df:fb(?::[0-9a-f]{2}){3})(?![0-9a-f:])", t)
     if not m:
         return ""
-    h = m.group(1)
+    h = m.group(1).replace(":", "")
     return ":".join(h[i:i + 2] for i in range(0, 12, 2))
 
 
@@ -121,14 +123,15 @@ async def greeting(host: str, port: int) -> str:
         await _close(w)
 
 
-def may_ask(cmd: str, port: int, quiet: List[int]) -> bool:
-    """Only a read is ever sent: "r ..." / "get ...", "cr status" and "ID?"; never on a quiet port."""
-    return bool(re.match(r"(?i)^(r|get)\s", cmd) or cmd in ("cr status", "ID?")) and port not in quiet
+def may_ask(cmd: str, port: int, quiet: List[int], reads: Any = ()) -> bool:
+    """Only a read is ever sent: "r ..." / "get ...", "cr status", "ID?" and the identity questions in fingerprints.dat
+    (reads: each a read the KanexPro app asks a box it does not know yet); never on a quiet port."""
+    return bool(re.match(r"(?i)^(r|get)\s", cmd) or cmd in ("cr status", "ID?") or cmd in (reads or ())) and port not in quiet
 
 
-async def ask(host: str, port: int, cmd: str, end: str, quiet: List[int], greets: bool = False) -> str:
+async def ask(host: str, port: int, cmd: str, end: str, quiet: List[int], greets: bool = False, reads: Any = ()) -> str:
     """One read-only identity question; the reply's text. greets: this port greeted the look (wait for that first)."""
-    if not may_ask(cmd, port, quiet):
+    if not may_ask(cmd, port, quiet, reads):
         return ""
     out = await _ask1(host, port, cmd, end, greets=greets)
     if out in ("<ConnectionResetError>", "<ConnectionRefusedError>", "<BrokenPipeError>"):
@@ -229,7 +232,7 @@ async def probe(host: str, mac: str = "", name: str = "", d: Optional[Dict[str, 
             if key not in asked:
                 said = obs["greet"].get(str(i["port"])) or ""
                 asked[key] = await ask(host, int(i["port"]), i["cmd"], i.get("end") or "\r\n", d["quiet"],
-                                       greets=bool(said) and not said.startswith("<"))
+                                       greets=bool(said) and not said.startswith("<"), reads=d.get("reads") or ())
                 if POWER_OFF.search(asked[key]):
                     standby.add(i["port"])
     obs["ident"] = asked
@@ -275,10 +278,15 @@ def score(obs: Dict[str, Any], fp: Dict[str, Any]) -> Dict[str, Any]:
     elif want and len(want & ports) < max(1, len(want) // 2):
         s -= 2
     idf, said_it = fp.get("ident"), False
-    if idf:
+    rid = fp.get("rid")
+    if rid:
+        reply = (obs.get("ident") or {}).get(ident_key(rid), "")
+        if reply and hit(reply, rid.get("want") or []):
+            s, said_it = s + (IDENT_HIT if idf else RID_HIT), True
+    if idf and not said_it:
         reply = (obs.get("ident") or {}).get(ident_key(idf), "")
         if reply and idf["want"] in reply:
-            s, said_it = s + 6, True
+            s, said_it = s + IDENT_HIT, True
         elif reply and not reply.startswith("<"):
             s -= 3
     g = fp.get("greet")
@@ -296,6 +304,40 @@ def score(obs: Dict[str, Any], fp: Dict[str, Any]) -> Dict[str, Any]:
     if fp.get("name_re") and re.search(fp["name_re"], (obs.get("name") or "").split(".")[0]):
         s += 3
     return {"sku": fp["sku"], "score": s, "need": bool(fp.get("module") and idf and not said_it)}
+
+
+RID_HIT = 8
+IDENT_HIT = 6
+
+
+def _want_hit(c: str, w: str) -> bool:
+    """One answer: "re:" a pattern, "~" contains, a trailing "*" starts with, else the whole line; any case."""
+    if not w:
+        return False
+    c = re.sub(r"!$", "", c)
+    if w.startswith("re:"):
+        try:
+            return bool(re.search(w[3:], c))
+        except re.error:
+            return False
+    if w.startswith("~"):
+        return len(w) > 1 and w[1:].lower() in c.lower()
+    if w.endswith("*"):
+        return len(w) > 1 and c.lower().startswith(w[:-1].lower())
+    return c.lower() == w.lower()
+
+
+def hit(reply: str, wants: List[str]) -> bool:
+    """A line of the reply (or what follows its first ':' / '=') is one of the answers."""
+    for line in str(reply or "").split("\n"):
+        line = line.strip()
+        cands = [line]
+        m = re.search(r"[:=]", line)
+        if m:
+            cands.append(line[m.start() + 1:].strip())
+        if any(_want_hit(c, w) for c in cands for w in wants):
+            return True
+    return False
 
 
 def match(obs: Dict[str, Any], fps: List[Dict[str, Any]]) -> Dict[str, Any]:
@@ -333,3 +375,108 @@ async def identify(host: str, mac: str = "", name: str = "", d: Optional[Dict[st
     d = d or data()
     obs = await probe(host, mac, name, d)
     return dict(match(obs, d["fps"]), obs=obs)
+
+
+CAP = 22
+SWEEP_LIMIT = 32
+SWEEP_TIMEOUT = 0.5
+
+
+def hosts_of(nets: List[Any], own: Any = (), cap: int = CAP) -> List[str]:
+    """The addresses to look at: each (address, prefix) network of Home Assistant's, a /cap at most around the address;
+    never a public, loopback or link-local one; never an address in own."""
+    out: List[str] = []
+    seen = set(own or ())
+    for addr, prefix in nets:
+        try:
+            ip = ipaddress.IPv4Address(addr)
+        except ValueError:
+            continue
+        if not ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_unspecified:
+            continue
+        net = ipaddress.IPv4Network("%s/%d" % (addr, max(int(prefix), cap)), strict=False)
+        for h in net.hosts():
+            t = str(h)
+            if t not in seen:
+                seen.add(t)
+                out.append(t)
+    return out
+
+
+async def sweep(hosts: List[str], ports: List[int], limit: int = SWEEP_LIMIT, timeout: float = SWEEP_TIMEOUT) -> Dict[str, List[int]]:
+    """Which of these addresses answer on which of these ports: a connect check only, at most `limit` at a time. An
+    address whose first port gets no answer at all is empty: its other ports are not tried (a box refuses a closed port
+    at once). A live search of a /22 took 91 s knocking on every port of every address, 12-05."""
+    sem = asyncio.Semaphore(limit)
+    found: Dict[str, set] = {}
+
+    async def one(host: str) -> None:
+        async with sem:
+            for i, port in enumerate(ports):
+                r = await _try(host, port, timeout)
+                if r == "open":
+                    found.setdefault(host, set()).add(port)
+                elif r == "timeout" and i == 0:
+                    return
+    await asyncio.gather(*(one(h) for h in dict.fromkeys(hosts)))
+    return {h: sorted(found[h]) for h in dict.fromkeys(hosts) if h in found}
+
+
+_NEIGH_LINUX = re.compile(r"^(\d+\.\d+\.\d+\.\d+)\s+\S+\s+\S+\s+([0-9a-f:]{17})\s", re.I | re.M)
+_NEIGH_ARP = re.compile(r"\((\d+\.\d+\.\d+\.\d+)\) at ([0-9a-f]{1,2}(?::[0-9a-f]{1,2}){5})\b", re.I)
+
+
+def parse_neighbours(text: str) -> Dict[str, str]:
+    """address -> MAC from /proc/net/arp or `arp -an` (incomplete and all-zero entries left out)."""
+    out: Dict[str, str] = {}
+    for rx in (_NEIGH_LINUX, _NEIGH_ARP):
+        for ip, mac in rx.findall(text or ""):
+            m = norm_mac("".join(x.zfill(2) for x in mac.split(":")))
+            if m and m != "00:00:00:00:00:00":
+                out[ip] = m
+    return out
+
+
+async def neighbours() -> Dict[str, str]:
+    """The OS's own address -> MAC table, read only (filled by the sweep's own connects)."""
+    try:
+        with open("/proc/net/arp", encoding="ascii") as fh:
+            return parse_neighbours(fh.read())
+    except OSError:
+        pass
+    try:
+        p = await asyncio.create_subprocess_exec("arp", "-an", stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL)
+        out, _ = await asyncio.wait_for(p.communicate(), 10)
+        return parse_neighbours(out.decode("latin-1"))
+    except (OSError, asyncio.TimeoutError):
+        return {}
+
+
+def serial_match(replies: Dict[str, str], d: Optional[Dict[str, Any]] = None) -> List[str]:
+    """The serial-only models whose identity answer is in these replies (keyed as ident_key)."""
+    d = d or data()
+    out: List[str] = []
+    for s in d.get("sids") or []:
+        r = replies.get(ident_key(s)) or ""
+        if r and not r.startswith("<") and hit(r, s.get("want") or []) and s["sku"] not in out:
+            out.append(s["sku"])
+    return out
+
+
+async def serial_look(host: str, port: int, d: Optional[Dict[str, Any]] = None) -> List[str]:
+    """Ask what is on an expander's serial port (its TCP port), one read-only identity question at a time, until one
+    model answers as itself."""
+    d = d or data()
+    replies: Dict[str, str] = {}
+    for s in d.get("sids") or []:
+        key = ident_key(s)
+        if key in replies:
+            continue
+        replies[key] = await ask(host, port, s["cmd"], s.get("end") or "\r\n", [], reads=d.get("reads") or ())
+        if replies[key].startswith("<Connection") or replies[key] in ("<TimeoutError>", "<OSError>"):
+            break
+        got = serial_match(replies, d)
+        if got:
+            return got
+        await asyncio.sleep(0.3)
+    return []

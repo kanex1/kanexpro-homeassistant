@@ -1,0 +1,95 @@
+route:
+  target:
+    entity:
+      integration: kanexpro
+      domain: media_player
+    device:
+      integration: kanexpro
+  fields:
+    source:
+      required: true
+      example: "Encoder 2"
+      selector:
+        text:
+    signals:
+      required: false
+      selector:
+        select:
+          multiple: true
+          options:
+            - video
+            - audio
+            - usb
+            - ir
+            - rs232
+            - cec
+save_preset:
+  target:
+    entity:
+      integration: kanexpro
+      domain: media_player
+    device:
+      integration: kanexpro
+  fields:
+    name:
+      required: true
+      example: "Game night"
+      selector:
+        text:
+recall_preset:
+  target:
+    entity:
+      integration: kanexpro
+    device:
+      integration: kanexpro
+  fields:
+    name:
+      required: true
+      example: "Game night"
+      selector:
+        text:
+delete_preset:
+  fields:
+    name:
+      required: true
+      example: "Game night"
+      selector:
+        text:
+screen_power:
+  target:
+    entity:
+      integration: kanexpro
+      domain: media_player
+    device:
+      integration: kanexpro
+  fields:
+    state:
+      required: true
+      example: "off"
+      selector:
+        select:
+          options:
+            - "on"
+            - "off"
+rename:
+  target:
+    entity:
+      integration: kanexpro
+    device:
+      integration: kanexpro
+  fields:
+    name:
+      required: true
+      example: "Den TV"
+      selector:
+        text:
+    source:
+      required: false
+      example: "Encoder 2"
+      selector:
+        text:
+    display:
+      required: false
+      example: "Decoder 2"
+      selector:
+        text:

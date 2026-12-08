@@ -1,0 +1,243 @@
+{
+ "model": "SW-4X1HDAUD",
+ "version": "1.0.3",
+ "wire": {
+  "end": "\r",
+  "port": 8001,
+  "quiet": 0.4,
+  "timeout": 1.5,
+  "via": "RS-232 only: through a KanexPro control expander's serial port wired to it: the expander's IP address and that port's TCP port."
+ },
+ "refuse": {
+  "re": "(\\b[eE][rR][rR][oO][rR]\\b|\\b[eE][rR][rR]\\b|[uU][nN][kK][nN][oO][wW][nN]|[iI][nN][vV][aA][lL][iI][dD]|[iI][lL][lL][eE][gG][aA][lL]|\\b[fF][aA][iI][lL]([eE][dD]|[uU][rR][eE])?\\b|[nN][oO][tT] [sS][uU][pP][pP][oO][rR][tT]|[uU][nN][sS][uU][pP][pP][oO][rR][tT][eE][dD]|[wW][rR][oO][nN][gG]|[oO][uU][tT] [oO][fF] [rR][aA][nN][gG][eE]|[cC][oO][mM][mM][aA][nN][dD] [nN][oO][tT] [fF][oO][uU][nN][dD])",
+  "names": [
+   null,
+   null
+  ],
+  "m": false,
+  "a0": false,
+  "a1": false
+ },
+ "inputs": [
+  "HDMI 1",
+  "HDMI 2",
+  "HDMI 3",
+  "HDMI 4"
+ ],
+ "outputs": [
+  "HDMI out"
+ ],
+ "ops": {
+  "input": {
+   "Cmd": "IN{x}!",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 4
+    }
+   ]
+  },
+  "auto_switch": {
+   "Cmd": "{on}AUTO!",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "ON",
+     "Off": "OFF",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "arc": {
+   "Cmd": "{on}ARC!",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "ON",
+     "Off": "OFF",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  }
+ },
+ "ctls": [
+  {
+   "name": "input",
+   "label": "Show",
+   "kind": "combo",
+   "op": "input",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "HDMI 1",
+    "HDMI 2",
+    "HDMI 3",
+    "HDMI 4"
+   ],
+   "lo": 1,
+   "group": "Show"
+  },
+  {
+   "name": "auto_switch",
+   "label": "Switch to a new source by itself",
+   "kind": "toggle",
+   "op": "auto_switch",
+   "fixed": {},
+   "value": "on",
+   "group": "Show"
+  },
+  {
+   "name": "arc",
+   "label": "Sound back from the screen (ARC)",
+   "kind": "toggle",
+   "op": "arc",
+   "fixed": {},
+   "value": "on",
+   "group": "Sound"
+  },
+  {
+   "name": "signal_in1",
+   "label": "HDMI 1 Signal",
+   "kind": "led",
+   "key": "signal",
+   "idx": 1
+  },
+  {
+   "name": "signal_in2",
+   "label": "HDMI 2 Signal",
+   "kind": "led",
+   "key": "signal",
+   "idx": 2
+  },
+  {
+   "name": "signal_in3",
+   "label": "HDMI 3 Signal",
+   "kind": "led",
+   "key": "signal",
+   "idx": 3
+  },
+  {
+   "name": "signal_in4",
+   "label": "HDMI 4 Signal",
+   "kind": "led",
+   "key": "signal",
+   "idx": 4
+  },
+  {
+   "name": "screen",
+   "label": "Screen connected",
+   "kind": "led",
+   "key": "screen",
+   "group": "Readings"
+  }
+ ],
+ "qs": [
+  {
+   "key": "signal",
+   "kind": "each",
+   "as": "bool",
+   "re": {
+    "re": "[iI][nN][pP][uU][tT]\\s*\\d\\s+([cC][oO][nN][nN][eE][cC][tT][eE][dD]|[dD][iI][sS][cC][oO][nN][nN][eE][cC][tT])",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^[cC][oO][nN][nN][eE][cC][tT][eE][dD]"
+  },
+  {
+   "key": "screen",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "[oO][uU][tT][pP][uU][tT]\\s+([cC][oO][nN][nN][eE][cC][tT][eE][dD]|[dD][iI][sS][cC][oO][nN][nN][eE][cC][tT])",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^[cC][oO][nN][nN][eE][cC][tT][eE][dD]"
+  }
+ ],
+ "asks": [
+  {
+   "cmd": "IN1?",
+   "keys": [
+    "signal"
+   ],
+   "qs": [
+    {
+     "q": 1,
+     "n": 1
+    }
+   ]
+  },
+  {
+   "cmd": "IN2?",
+   "keys": [
+    "signal"
+   ],
+   "qs": [
+    {
+     "q": 1,
+     "n": 2
+    }
+   ]
+  },
+  {
+   "cmd": "IN3?",
+   "keys": [
+    "signal"
+   ],
+   "qs": [
+    {
+     "q": 1,
+     "n": 3
+    }
+   ]
+  },
+  {
+   "cmd": "IN4?",
+   "keys": [
+    "signal"
+   ],
+   "qs": [
+    {
+     "q": 1,
+     "n": 4
+    }
+   ]
+  },
+  {
+   "cmd": "OUT1?",
+   "keys": [
+    "screen"
+   ],
+   "qs": [
+    {
+     "q": 2,
+     "n": 0
+    }
+   ]
+  }
+ ],
+ "events": [],
+ "zones": [
+  {
+   "name": "zone",
+   "source": "input"
+  }
+ ]
+}

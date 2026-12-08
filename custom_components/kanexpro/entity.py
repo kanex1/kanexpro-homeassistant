@@ -10,7 +10,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN, PLATFORM_OF, look, made, zone_parts
 from .coordinator import KanexProCoordinator
-from .view import endpoint_of, extra_ctls, label, listed, row_value, shown
+from .view import endpoint_of, extra_ctls, label, listed, row_value, shown, through_listed
 
 
 def ctls_for(entry: ConfigEntry, platform: str) -> List[Dict[str, Any]]:
@@ -50,7 +50,7 @@ class KanexProEntity(CoordinatorEntity[KanexProCoordinator]):
         if not super().available:
             return False
         if self._end is None:
-            return True
+            return self.ctl.get("kind") == "led" or through_listed(self.coordinator.box) is not False
         now = listed(self.coordinator.box)
         return now is not None and self._end in now
 

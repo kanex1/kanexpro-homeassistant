@@ -1,6 +1,6 @@
 {
  "model": "FLEX-MF8X10",
- "version": "1.0.16",
+ "version": "1.0.30",
  "wire": {
   "end": "!\r",
   "port": 5002,
@@ -2481,61 +2481,71 @@
    "name": "zone_out1",
    "label": "Output 1",
    "source": "route_out1",
-   "power": "stream_out1"
+   "power": "stream_out1",
+   "tv": "display_power_out1"
   },
   {
    "name": "zone_out2",
    "label": "Output 2",
    "source": "route_out2",
-   "power": "stream_out2"
+   "power": "stream_out2",
+   "tv": "display_power_out2"
   },
   {
    "name": "zone_out3",
    "label": "Output 3",
    "source": "route_out3",
-   "power": "stream_out3"
+   "power": "stream_out3",
+   "tv": "display_power_out3"
   },
   {
    "name": "zone_out4",
    "label": "Output 4",
    "source": "route_out4",
-   "power": "stream_out4"
+   "power": "stream_out4",
+   "tv": "display_power_out4"
   },
   {
    "name": "zone_out5",
    "label": "Output 5",
    "source": "route_out5",
-   "power": "stream_out5"
+   "power": "stream_out5",
+   "tv": "display_power_out5"
   },
   {
    "name": "zone_out6",
    "label": "Output 6",
    "source": "route_out6",
-   "power": "stream_out6"
+   "power": "stream_out6",
+   "tv": "display_power_out6"
   },
   {
    "name": "zone_out7",
    "label": "Output 7",
    "source": "route_out7",
-   "power": "stream_out7"
+   "power": "stream_out7",
+   "tv": "display_power_out7"
   },
   {
    "name": "zone_out8",
    "label": "Output 8",
    "source": "route_out8",
-   "power": "stream_out8"
+   "power": "stream_out8",
+   "tv": "display_power_out8"
   },
   {
    "name": "zone_out9",
    "label": "Output 9",
    "source": "route_out9",
-   "power": "stream_out9"
+   "power": "stream_out9",
+   "tv": "display_power_out9"
   },
   {
    "name": "zone_out10",
    "label": "Output 10",
    "source": "route_out10",
-   "power": "stream_out10"
+   "power": "stream_out10",
+   "tv": "display_power_out10"
   }
  ]
 }

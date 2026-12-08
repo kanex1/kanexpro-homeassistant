@@ -1,6 +1,6 @@
 {
  "model": "MMX-4X4VWMV",
- "version": "1.0.16",
+ "version": "1.0.32",
  "wire": {
   "end": "!",
   "port": 8000,
@@ -2756,25 +2756,29 @@
    "name": "zone_out1",
    "label": "Output 1",
    "source": "route_out1",
-   "power": "stream_out1"
+   "power": "stream_out1",
+   "tv": "display_power_out1"
   },
   {
    "name": "zone_out2",
    "label": "Output 2",
    "source": "route_out2",
-   "power": "stream_out2"
+   "power": "stream_out2",
+   "tv": "display_power_out2"
   },
   {
    "name": "zone_out3",
    "label": "Output 3",
    "source": "route_out3",
-   "power": "stream_out3"
+   "power": "stream_out3",
+   "tv": "display_power_out3"
   },
   {
    "name": "zone_out4",
    "label": "Output 4",
    "source": "route_out4",
-   "power": "stream_out4"
+   "power": "stream_out4",
+   "tv": "display_power_out4"
   }
  ]
 }

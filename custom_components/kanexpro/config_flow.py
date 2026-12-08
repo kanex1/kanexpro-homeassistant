@@ -7,9 +7,14 @@ Found by itself: Home Assistant starts a flow for a DHCP request from our maker 
 (manifest dhcp / zeroconf). The box is identified read-only first (discovery.py); a card shows only when it answers as
 one of our models, titled with our model and its IP address. Its unique id is its MAC, so a new IP address updates
 the entry. A controller, once set up, offers each encoder and decoder in its list as a card of its own.
+
+Add integration -> KanexPro first offers Search the network (search.py: Home Assistant's own networks, a connect check,
+then the same read-only look): each box it names is a Discovered card. Type an IP address is the model form as before.
+A control expander, once set up, offers the box on each of its serial ports that answers as one of our models.
 """
 from __future__ import annotations
 
+import asyncio
 import logging
 from typing import Any, Dict, List, Optional
 
@@ -20,25 +25,15 @@ from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import callback
 from homeassistant.helpers import selector
 
-from .const import CONF_BOX, CONF_CONNECT, CONF_MODEL, CONF_POLL, CONF_ROLE, DEFAULT_POLL, DOMAIN
+from .const import CONF_BOX, CONF_CONNECT, CONF_MODEL, CONF_POLL, CONF_ROLE, DEFAULT_POLL, DOMAIN, entry_role
 from .core import CONNECT_BOX, CONNECT_CONTROLLER, load_profile, make_box, models
-from .discovery import candidates, data as disc_data, identify, mac_of, norm_mac
+from .discovery import data as disc_data, identify, mac_of, norm_mac
 from .link import LinkError, link_for
+from .search import _found_models, async_offer, async_search
 from .view import listed
 
 _LOGGER = logging.getLogger(__name__)
 ROLE_WORD = {"enc": "encoder", "dec": "decoder"}
-
-
-def _reachable(model: str) -> bool:
-    """Can a box of this model be set up at its own address? A box driven through its controller only when it has a
-    web port of its own (Connect to = The box itself)."""
-    p = load_profile(model)
-    return not p["wire"].get("box") or bool(p.get("box_itself"))
-
-
-def _found_models(res: Dict[str, Any], fps: List[Dict[str, Any]]) -> List[str]:
-    return candidates(res, fps, models(), _reachable)
 
 
 def _controller_of(model: str, ctls: Dict[str, Any]) -> Optional[str]:
@@ -65,8 +60,34 @@ class KanexProFlow(config_entries.ConfigFlow, domain=DOMAIN):
         self.model: Optional[str] = None
         self.profile: Optional[Dict[str, Any]] = None
         self.found: Dict[str, Any] = {}
+        self._search_task: Optional[asyncio.Task] = None
+        self._searched: List[Dict[str, Any]] = []
 
     async def async_step_user(self, user_input: Optional[Dict[str, Any]] = None):
+        """Search the network (first) or Type an IP address."""
+        return self.async_show_menu(step_id="user", menu_options=["search", "manual"])
+
+    async def async_step_search(self, user_input: Optional[Dict[str, Any]] = None):
+        """Our own search, with a progress screen; then each box it names is a Discovered card."""
+        if self._search_task is None:
+            self._search_task = self.hass.async_create_task(async_search(self.hass))
+        if not self._search_task.done():
+            return self.async_show_progress(step_id="search", progress_action="search", progress_task=self._search_task)
+        try:
+            self._searched = self._search_task.result()
+        except Exception:
+            _LOGGER.debug("search failed", exc_info=True)
+            self._searched = []
+        return self.async_show_progress_done(next_step_id="search_done")
+
+    async def async_step_search_done(self, user_input: Optional[Dict[str, Any]] = None):
+        if not self._searched:
+            return await self.async_step_manual(errors={"base": "none_found"})
+        async_offer(self.hass, self._searched)
+        return self.async_abort(reason="search_done", description_placeholders={"found": str(len(self._searched))})
+
+    async def async_step_manual(self, user_input: Optional[Dict[str, Any]] = None, errors: Optional[Dict[str, str]] = None):
+        """Type an IP address: the model first."""
         have = await self.hass.async_add_executor_job(models)
         if not have:
             return self.async_abort(reason="no_models")
@@ -76,7 +97,7 @@ class KanexProFlow(config_entries.ConfigFlow, domain=DOMAIN):
             if self.profile.get("box_itself"):
                 return await self.async_step_connect()
             return await self.async_step_box()
-        return self.async_show_form(step_id="user", data_schema=vol.Schema({vol.Required(CONF_MODEL): vol.In(have)}))
+        return self.async_show_form(step_id="manual", data_schema=vol.Schema({vol.Required(CONF_MODEL): vol.In(have)}), errors=errors or {})
 
     async def async_step_connect(self, user_input: Optional[Dict[str, Any]] = None):
         """Connect to: Controller (default) or The box itself."""
@@ -135,9 +156,12 @@ class KanexProFlow(config_entries.ConfigFlow, domain=DOMAIN):
         return self.async_show_form(step_id="box_itself", data_schema=vol.Schema({vol.Required(CONF_HOST): str}), errors=errors,
                                     description_placeholders={"model": self.model or "", "port": str(port)})
 
-    def _entries_at(self, host: str, box: Optional[int] = None) -> List[Any]:
+    def _entries_at(self, host: str, box: Optional[int] = None, role: Optional[str] = None) -> List[Any]:
+        """The entries at this address and box number; with a role, only that role's (a controller's encoder 1 and
+        decoder 1 are two boxes: , the Home 265HD's decoder 1 was dropped for its encoder 1)."""
         return [e for e in self._async_current_entries(include_ignore=False)
-                if e.data.get(CONF_HOST) == host and (e.data.get(CONF_BOX) or None) == box]
+                if e.data.get(CONF_HOST) == host and (e.data.get(CONF_BOX) or None) == box
+                and (role is None or entry_role(e.data, e.unique_id) == role)]
 
     async def async_step_dhcp(self, discovery_info: Any):
         return await self._discovered(discovery_info.ip, norm_mac(discovery_info.macaddress), discovery_info.hostname or "")
@@ -156,6 +180,23 @@ class KanexProFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if not host or ":" in host or host.startswith("169.254."):
             return self.async_abort(reason="not_kanexpro")
         await self.async_set_unique_id(mac or "host-%s" % host)
+        moved = self._moved(host, mac)
+        if moved is not None:
+            return moved
+        self._abort_if_unique_id_configured()
+        here = self._entries_at(host)
+        if here:
+            if mac and not (here[0].unique_id or "").count(":") == 5:
+                self.hass.config_entries.async_update_entry(here[0], unique_id=mac)
+            return self.async_abort(reason="already_configured")
+        if self._card_at(host):
+            return self.async_abort(reason="already_in_progress")
+        self.context["kanexpro_host"] = host
+        d = await self.hass.async_add_executor_job(disc_data)
+        return await self._identified(host, mac, name, d)
+
+    def _moved(self, host: str, mac: str):
+        """A box already set up by its MAC: its new address (and every box set up through it); then nothing to add."""
         if mac:
             for e in self._async_current_entries(include_ignore=False):
                 if e.unique_id == mac:
@@ -166,13 +207,9 @@ class KanexProFlow(config_entries.ConfigFlow, domain=DOMAIN):
                                 self.hass.config_entries.async_update_entry(e2, data=dict(e2.data, **{CONF_HOST: host}))
                                 self.hass.config_entries.async_schedule_reload(e2.entry_id)
                     return self.async_abort(reason="already_configured")
-        self._abort_if_unique_id_configured()
-        here = self._entries_at(host)
-        if here:
-            if mac and not (here[0].unique_id or "").count(":") == 5:
-                self.hass.config_entries.async_update_entry(here[0], unique_id=mac)
-            return self.async_abort(reason="already_configured")
-        d = await self.hass.async_add_executor_job(disc_data)
+        return None
+
+    async def _identified(self, host: str, mac: str, name: str, d: Dict[str, Any]):
         try:
             res = await identify(host, mac, name, d)
         except Exception:
@@ -190,18 +227,69 @@ class KanexProFlow(config_entries.ConfigFlow, domain=DOMAIN):
         self.context["kanexpro_model"] = cands[0]
         return await self._ask_found("KanexPro %s (%s)" % (cands[0], host))
 
+    def _card_at(self, host: str, port: Optional[int] = None) -> bool:
+        """Another KanexPro card for this address (and serial port) is already up."""
+        for f in self._async_in_progress(include_uninitialized=True):
+            c = f.get("context") or {}
+            if f["flow_id"] != self.flow_id and c.get("kanexpro_host") == host and c.get("kanexpro_port") == port:
+                return True
+        return False
+
     async def async_step_integration_discovery(self, discovery_info: Dict[str, Any]):
-        """A box in a set-up controller's list: its number and whether it is an encoder or a decoder."""
+        """A box our own search found (kind scan), the box on a control expander's serial port (kind serial), or a box in
+        a set-up controller's list: its number and whether it is an encoder or a decoder."""
+        kind = discovery_info.get("kind")
+        if kind == "scan":
+            return await self._searched_card(discovery_info)
+        if kind == "serial":
+            return await self._serial_card(discovery_info)
         host, role, n = discovery_info["host"], discovery_info["role"], int(discovery_info["box_number"])
         await self.async_set_unique_id("%s-%s%d" % (discovery_info.get("controller_uid") or host, role, n))
         self._abort_if_unique_id_configured()
-        if self._entries_at(host, n):
+        if self._entries_at(host, n, role):
             return self.async_abort(reason="already_configured")
         cands = list(discovery_info["models"])
         if not cands:
             return self.async_abort(reason="not_kanexpro")
         self.found = {"host": host, "models": cands, "box": n, "role": role}
         return await self._ask_found("KanexPro %s %s %d (%s)" % (cands[0], ROLE_WORD.get(role, role), n, host))
+
+    async def _searched_card(self, info: Dict[str, Any]):
+        """A box our own search named: already identified (read-only), no MAC (the address is its id until DHCP brings one)."""
+        host, cands, mac = info["host"], list(info.get("models") or []), norm_mac(info.get("mac") or "")
+        if not cands:
+            return self.async_abort(reason="not_kanexpro")
+        await self.async_set_unique_id(mac or "host-%s" % host)
+        moved = self._moved(host, mac)
+        if moved is not None:
+            return moved
+        self._abort_if_unique_id_configured()
+        if self._entries_at(host):
+            return self.async_abort(reason="already_configured")
+        if self._card_at(host):
+            return self.async_abort(reason="already_in_progress")
+        d = await self.hass.async_add_executor_job(disc_data)
+        ctl = _controller_of(cands[0], d["controllers"])
+        if ctl and any(e.data.get(CONF_MODEL) == ctl for e in self._async_current_entries(include_ignore=False)):
+            return self.async_abort(reason="through_controller")
+        self.context["kanexpro_host"] = host
+        self.context["kanexpro_model"] = cands[0]
+        self.found = {"host": host, "models": cands}
+        return await self._ask_found("KanexPro %s (%s)" % (cands[0], host))
+
+    async def _serial_card(self, info: Dict[str, Any]):
+        """The box on a control expander's serial port: reached on the expander's address and that port's TCP port."""
+        host, port, cands = info["host"], int(info["port"]), list(info.get("models") or [])
+        if not cands:
+            return self.async_abort(reason="not_kanexpro")
+        await self.async_set_unique_id(info.get("uid") or "%s-serial%d" % (host, port))
+        self._abort_if_unique_id_configured()
+        if any(e.data.get(CONF_HOST) == host and e.data.get(CONF_PORT) == port for e in self._async_current_entries(include_ignore=False)):
+            return self.async_abort(reason="already_configured")
+        self.context["kanexpro_host"] = host
+        self.context["kanexpro_port"] = port
+        self.found = {"host": host, "models": cands, "port": port}
+        return await self._ask_found("KanexPro %s on serial port %d (%s)" % (cands[0], port, host))
 
     async def _ask_found(self, name: str):
         self.found["name"] = name
@@ -223,6 +311,8 @@ class KanexProFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     data[CONF_ROLE] = f["role"]
                 if p.get("box_itself"):
                     data[CONF_CONNECT] = CONNECT_CONTROLLER
+            elif f.get("port"):
+                data = {CONF_HOST: f["host"], CONF_PORT: f["port"], CONF_MODEL: self.model}
             elif p["wire"].get("box"):
                 data = {CONF_HOST: f["host"], CONF_PORT: p["box_itself"]["port"], CONF_MODEL: self.model, CONF_CONNECT: CONNECT_BOX}
             else:

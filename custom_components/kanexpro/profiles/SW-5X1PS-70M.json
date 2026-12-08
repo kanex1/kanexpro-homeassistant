@@ -1,6 +1,6 @@
 {
  "model": "SW-5X1PS-70M",
- "version": "1.0.19",
+ "version": "1.0.35",
  "wire": {
   "end": "\r\n",
   "port": 8000,
@@ -3821,7 +3821,11 @@
     "off": "power_standby"
    },
    "volume": "volume",
-   "mute": "mute"
+   "mute": "mute",
+   "tv": {
+    "on": "display_power_screen_on",
+    "off": "display_power_screen_off"
+   }
   }
  ]
 }

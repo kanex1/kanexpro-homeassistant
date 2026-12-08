@@ -15,7 +15,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
 from .coordinator import KanexProCoordinator
-from .view import endpoint_of, listed, shown
+from .view import endpoint_of, listed, shown, through_listed
 
 PARALLEL_UPDATES = 1
 
@@ -46,7 +46,7 @@ def zones_for(entry) -> list:
     out = []
     for z in ([] if getattr(box, "itself", False) else box.p.get("zones", [])):
         parts: Dict[str, Any] = {}
-        for part in ("source", "power", "volume", "mute"):
+        for part in ("source", "power", "volume", "mute", "tv"):
             ref = z.get(part)
             if isinstance(ref, dict):
                 if ref.get("on") in by_name and ref.get("off") in by_name:
@@ -123,7 +123,7 @@ class KanexProZone(CoordinatorEntity[KanexProCoordinator], MediaPlayerEntity):
         if not super().available:
             return False
         if self._end is None:
-            return True
+            return through_listed(self.coordinator.box) is not False
         now = listed(self.coordinator.box)
         return now is not None and self._end in now
 

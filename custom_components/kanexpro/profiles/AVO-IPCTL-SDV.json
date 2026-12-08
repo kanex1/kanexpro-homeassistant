@@ -1,6 +1,6 @@
 {
  "model": "AVO-IPCTL-SDV",
- "version": "1.0.17",
+ "version": "1.0.31",
  "wire": {
   "end": "\r\n",
   "port": 23,
@@ -17109,112 +17109,128 @@
    "label": "Decoder 1",
    "source": "route_out1",
    "power": "output_out1",
-   "mute": "mute_out1"
+   "mute": "mute_out1",
+   "tv": "display_power_out1"
   },
   {
    "name": "zone_out2",
    "label": "Decoder 2",
    "source": "route_out2",
    "power": "output_out2",
-   "mute": "mute_out2"
+   "mute": "mute_out2",
+   "tv": "display_power_out2"
   },
   {
    "name": "zone_out3",
    "label": "Decoder 3",
    "source": "route_out3",
    "power": "output_out3",
-   "mute": "mute_out3"
+   "mute": "mute_out3",
+   "tv": "display_power_out3"
   },
   {
    "name": "zone_out4",
    "label": "Decoder 4",
    "source": "route_out4",
    "power": "output_out4",
-   "mute": "mute_out4"
+   "mute": "mute_out4",
+   "tv": "display_power_out4"
   },
   {
    "name": "zone_out5",
    "label": "Decoder 5",
    "source": "route_out5",
    "power": "output_out5",
-   "mute": "mute_out5"
+   "mute": "mute_out5",
+   "tv": "display_power_out5"
   },
   {
    "name": "zone_out6",
    "label": "Decoder 6",
    "source": "route_out6",
    "power": "output_out6",
-   "mute": "mute_out6"
+   "mute": "mute_out6",
+   "tv": "display_power_out6"
   },
   {
    "name": "zone_out7",
    "label": "Decoder 7",
    "source": "route_out7",
    "power": "output_out7",
-   "mute": "mute_out7"
+   "mute": "mute_out7",
+   "tv": "display_power_out7"
   },
   {
    "name": "zone_out8",
    "label": "Decoder 8",
    "source": "route_out8",
    "power": "output_out8",
-   "mute": "mute_out8"
+   "mute": "mute_out8",
+   "tv": "display_power_out8"
   },
   {
    "name": "zone_out9",
    "label": "Decoder 9",
    "source": "route_out9",
    "power": "output_out9",
-   "mute": "mute_out9"
+   "mute": "mute_out9",
+   "tv": "display_power_out9"
   },
   {
    "name": "zone_out10",
    "label": "Decoder 10",
    "source": "route_out10",
    "power": "output_out10",
-   "mute": "mute_out10"
+   "mute": "mute_out10",
+   "tv": "display_power_out10"
   },
   {
    "name": "zone_out11",
    "label": "Decoder 11",
    "source": "route_out11",
    "power": "output_out11",
-   "mute": "mute_out11"
+   "mute": "mute_out11",
+   "tv": "display_power_out11"
   },
   {
    "name": "zone_out12",
    "label": "Decoder 12",
    "source": "route_out12",
    "power": "output_out12",
-   "mute": "mute_out12"
+   "mute": "mute_out12",
+   "tv": "display_power_out12"
   },
   {
    "name": "zone_out13",
    "label": "Decoder 13",
    "source": "route_out13",
    "power": "output_out13",
-   "mute": "mute_out13"
+   "mute": "mute_out13",
+   "tv": "display_power_out13"
   },
   {
    "name": "zone_out14",
    "label": "Decoder 14",
    "source": "route_out14",
    "power": "output_out14",
-   "mute": "mute_out14"
+   "mute": "mute_out14",
+   "tv": "display_power_out14"
   },
   {
    "name": "zone_out15",
    "label": "Decoder 15",
    "source": "route_out15",
    "power": "output_out15",
-   "mute": "mute_out15"
+   "mute": "mute_out15",
+   "tv": "display_power_out15"
   },
   {
    "name": "zone_out16",
    "label": "Decoder 16",
    "source": "route_out16",
    "power": "output_out16",
-   "mute": "mute_out16"
+   "mute": "mute_out16",
+   "tv": "display_power_out16"
   }
  ]
 }

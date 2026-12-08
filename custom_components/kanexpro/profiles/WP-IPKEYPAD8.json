@@ -1,6 +1,6 @@
 {
  "model": "WP-IPKEYPAD8",
- "version": "1.0.14",
+ "version": "1.0.28",
  "wire": {
   "end": "\r",
   "port": 23,

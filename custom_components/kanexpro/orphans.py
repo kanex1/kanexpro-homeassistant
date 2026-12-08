@@ -17,10 +17,11 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 
-from .const import DOMAIN, PLATFORMS
+from .const import DOMAIN, PLATFORMS, entry_role
 from .entity import ctls_for
 from .health_entity import health_entities
 from .media_player import zones_for
+from .preview import PREVIEW, has_preview
 from .view import is_controller, listed
 
 _LOGGER = logging.getLogger(__name__)
@@ -32,6 +33,10 @@ def made_names(entry: ConfigEntry) -> Set[str]:
     for p in PLATFORMS:
         if p == "media_player":
             out.update(z["name"] for z, _ in zones_for(entry))
+            continue
+        if p == "camera":
+            if has_preview(getattr(entry.runtime_data.box, "itself", False), entry_role(entry.data, entry.unique_id)):
+                out.add(PREVIEW)
             continue
         out.update(c["name"] for c in ctls_for(entry, p))
         out.update(h.unique_id[len((entry.unique_id or entry.entry_id)) + 1:] for h in health_entities(entry, p))
