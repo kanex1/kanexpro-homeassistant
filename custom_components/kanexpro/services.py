@@ -15,6 +15,8 @@
 - kanexpro.screen_power (Row B): the screen itself on / to standby (the output's CEC screen power),
   never the picture; displays with no screen power of their own are left out (none at all: refused). The answer per
   display is {"asked", "now", "ok"}; the boxes read no screen state back, so ok is None.
+- kanexpro.rename_preset: a saved preset under a new name (same displays, same sources); save_preset same_displays: true
+  saves over a preset keeping only the displays it already holds (the page's Update).
 - websocket kanexpro/presets: the saved presets, for the card.
 - kanexpro.rename (and websocket kanexpro/rename, the page's pencil): a box, a source or a display renamed the way the
   KanexPro app does; written into the box where it keeps its own name, read back, and set as Home Assistant's name
@@ -56,9 +58,11 @@ ROUTE_SCHEMA = cv.make_entity_service_schema({
     vol.Required("source"): cv.string,
     vol.Optional("signals"): vol.All(cv.ensure_list, [vol.In(sorted(SIGNALS))]),
 })
-SAVE_SCHEMA = vol.Schema({**cv.ENTITY_SERVICE_FIELDS, vol.Required("name"): vol.All(cv.string, vol.Length(min=1, max=40))})
+SAVE_SCHEMA = vol.Schema({**cv.ENTITY_SERVICE_FIELDS, vol.Required("name"): vol.All(cv.string, vol.Length(min=1, max=40)),
+                          vol.Optional("same_displays", default=False): cv.boolean})
 RECALL_SCHEMA = vol.Schema({**cv.ENTITY_SERVICE_FIELDS, vol.Required("name"): cv.string})
 DELETE_SCHEMA = vol.Schema({vol.Required("name"): cv.string})
+RENAME_PRESET_SCHEMA = vol.Schema({vol.Required("name"): cv.string, vol.Required("new_name"): vol.All(cv.string, vol.Length(min=1, max=40))})
 SCREEN_SCHEMA = cv.make_entity_service_schema({vol.Required("state"): vol.In(["on", "off"])})
 RENAME_SCHEMA = vol.Schema({**cv.ENTITY_SERVICE_FIELDS, vol.Required("name"): vol.Any(None, cv.string),
                             vol.Optional("source"): vol.Any(cv.positive_int, cv.string),
@@ -314,6 +318,9 @@ async def async_setup_services(hass: HomeAssistant) -> None:
 
     async def save(call: ServiceCall) -> None:
         ds = [d for d in (_targets(hass, call) if _targeted(call) else _every(hass)) if d.src]
+        held = data["presets"].get(find(call.data["name"]) or "") if call.data.get("same_displays") else None
+        if held:
+            ds = [d for d in ds if d.uid in held]
         for group in by_output(ds):
             if len({d.now(d.src) for d in group}) > 1:
                 for d in group:
@@ -345,6 +352,18 @@ async def async_setup_services(hass: HomeAssistant) -> None:
         await reread_others(hass, [d for d in _every(hass) if d.entity_id in res], set(res))
         return _answer(call, res)
 
+    async def rename_preset(call: ServiceCall) -> None:
+        key = find(call.data["name"])
+        if key is None:
+            raise ServiceValidationError("No preset called %s" % call.data["name"])
+        new = call.data["new_name"].strip()
+        other = find(new)
+        if not new or (other is not None and other != key):
+            raise ServiceValidationError("There is already a preset called %s" % (other or new))
+        snap = data["presets"].pop(key)
+        data["presets"][new] = snap
+        await store.async_save(data)
+
     async def delete(call: ServiceCall) -> None:
         key = find(call.data["name"])
         if key is None:
@@ -356,6 +375,7 @@ async def async_setup_services(hass: HomeAssistant) -> None:
     hass.services.async_register(DOMAIN, "save_preset", save, SAVE_SCHEMA)
     hass.services.async_register(DOMAIN, "recall_preset", recall, RECALL_SCHEMA, supports_response=SupportsResponse.OPTIONAL)
     hass.services.async_register(DOMAIN, "delete_preset", delete, DELETE_SCHEMA)
+    hass.services.async_register(DOMAIN, "rename_preset", rename_preset, RENAME_PRESET_SCHEMA)
 
     async def screen(call: ServiceCall) -> ServiceResponse:
         ds = [d for d in _targets(hass, call) if d.parts.get("tv")]

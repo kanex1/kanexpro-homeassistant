@@ -1,6 +1,6 @@
 {
  "model": "AVO-IP265-4K",
- "version": "1.0.28",
+ "version": "1.0.31",
  "wire": {
   "end": "\r\n",
   "port": 23,
@@ -156,7 +156,7 @@
  ],
  "ops": {
   "route": {
-   "Cmd": "SET DEC {box} SWITCH {in} ALL",
+   "Cmd": "SET DEC {box} SWITCH {in} ALL USER admin",
    "Args": [
     {
      "Name": "in",
@@ -248,7 +248,7 @@
    "Role": "dec"
   },
   "show": {
-   "Cmd": "SET DEC {out} SWITCH {box} ALL",
+   "Cmd": "SET DEC {out} SWITCH {box} ALL USER admin",
    "Args": [
     {
      "Name": "out",

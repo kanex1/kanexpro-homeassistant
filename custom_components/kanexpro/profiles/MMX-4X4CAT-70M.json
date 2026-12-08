@@ -1,6 +1,6 @@
 {
  "model": "MMX-4X4CAT-70M",
- "version": "1.0.33",
+ "version": "1.0.34",
  "wire": {
   "end": "!",
   "port": 8000,

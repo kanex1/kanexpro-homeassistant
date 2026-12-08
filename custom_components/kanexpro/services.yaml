@@ -32,6 +32,11 @@ save_preset:
       example: "Game night"
       selector:
         text:
+    same_displays:
+      required: false
+      default: false
+      selector:
+        boolean:
 recall_preset:
   target:
     entity:
@@ -47,6 +52,18 @@ delete_preset:
     name:
       required: true
       example: "Game night"
+      selector:
+        text:
+rename_preset:
+  fields:
+    name:
+      required: true
+      example: "Game night"
+      selector:
+        text:
+    new_name:
+      required: true
+      example: "Movie night"
       selector:
         text:
 screen_power:

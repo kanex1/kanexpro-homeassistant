@@ -162,6 +162,10 @@
         "name": {
           "name": "Name",
           "description": "The preset's name."
+        },
+        "same_displays": {
+          "name": "Same displays",
+          "description": "When a preset of this name is already saved, save over it with only the displays it already holds."
         }
       }
     },
@@ -182,6 +186,20 @@
         "name": {
           "name": "Name",
           "description": "The preset's name."
+        }
+      }
+    },
+    "rename_preset": {
+      "name": "Rename preset",
+      "description": "Give a saved preset a new name. Its displays and sources stay as saved.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "The preset's name now."
+        },
+        "new_name": {
+          "name": "New name",
+          "description": "The name to give it."
         }
       }
     },

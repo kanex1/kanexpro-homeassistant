@@ -1145,6 +1145,9 @@ const GCSS = `
 .gc .chip.can{border-color:var(--or);border-style:dashed}
 .sv{display:flex;gap:8px;margin:10px 0 0}
 .sv input{flex:1;min-width:0;font:inherit;border:1px solid var(--line2);border-radius:10px;padding:8px 10px;background:var(--card);color:var(--ink);min-height:40px}
+.pedit{margin:10px 0 0;padding:10px 12px;border:1px solid var(--line2);border-radius:12px}
+.pedit .sv{flex-wrap:wrap}
+.pedit .sv .btn{flex:1 1 auto}
 .chip .x{margin-left:8px;color:var(--mut);font-weight:700}
 @container (min-width:900px){
   .rlay{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,380px);gap:20px;align-items:start}
@@ -1258,11 +1261,11 @@ class KanexProRouting extends KanexProRoute {
     o += `<div class="lab">Presets</div>`;
     const saved = (this._saved || []).slice().sort((a, b) => kxSort(a.name, b.name));
     if (saved.length || own.length) {
-      o += `<div class="chips">${saved.map((p) => `<button class="chip" data-act="recall" data-v="${esc(p.name)}">${esc(p.name)}<span class="x" data-act="forget" data-v="${esc(p.name)}" aria-label="Delete ${esc(p.name)}">×</span></button>`).join("")}`;
+      o += `<div class="chips">${saved.map((p) => `<button class="chip" data-act="recall" data-v="${esc(p.name)}">${esc(p.name)}<span class="x" data-act="pedit" data-v="${esc(p.name)}" aria-label="Change ${esc(p.name)}" title="Rename, update or delete">⋯</span></button>`).join("")}`;
       const many = site.groups.length > 1;
       o += own.slice(0, this._allOwn ? own.length : 8).map(({ b, p }) => `<button class="chip" data-act="press" data-e="${esc(p.button)}" data-n="${esc(p.name)}"${dead(this._s(p.button)) ? " disabled" : ""}>${esc(many ? b.title + " · " + p.name : p.name)}</button>`).join("");
       if (own.length > 8) o += `<button class="chip more" data-act="allown">${this._allOwn ? "Fewer" : `All ${own.length}`}</button>`;
-      o += `</div>`;
+      o += `</div>` + this._peditHTML();
     } else o += `<div class="st m" style="white-space:normal">No presets yet.</div>`;
     o += this._saving
       ? `<div class="sv"><input data-act="noop" id="pname" maxlength="40" placeholder="Name, e.g. Game night" aria-label="Preset name"><button class="btn p" data-act="save">Save</button><button class="btn" data-act="unsave">Cancel</button></div>`
@@ -1293,6 +1296,7 @@ class KanexProRouting extends KanexProRoute {
     const n2 = this.shadowRoot.querySelector("#pname");
     if (n2) { n2.value = typed; if (this._saving === 1) { this._saving = 2; n2.focus(); } }
     this.shadowRoot.querySelectorAll("[data-act]").forEach((el) => {
+      if (el.id === "pnew") { this._peditWire(el); return; }
       if (el.tagName === "INPUT" && el.type !== "range") { el.addEventListener("keydown", (e) => { if (e.key === "Enter") this._act({ act: "save" }, e, el); }); return; }
       el.addEventListener(el.tagName === "INPUT" ? "change" : "click", (e) => this._act(el.dataset, e, el));
     });
@@ -1322,14 +1326,55 @@ class KanexProRouting extends KanexProRoute {
     this._sig = null; this._render();
   }
 
+  // a saved preset's ⋯: a row under the chips to rename it, update it (save over with what its displays show now, the
+  // same displays: kanexpro.save_preset same_displays) or delete it (parity R4)
+  _peditHTML() {
+    const pe = this._pedit;
+    if (!pe || !(this._saved || []).some((p) => p.name === pe.name)) return "";
+    const n = (this._saved.find((p) => p.name === pe.name) || {}).displays;
+    return `<div class="pedit" role="group" aria-label="Change the preset ${esc(pe.name)}"><div class="sub">${esc(pe.name)}${n ? ` · ${n} display${n > 1 ? "s" : ""}` : ""}</div>`
+      + `<div class="sv"><input data-act="noop" id="pnew" maxlength="40" aria-label="New name for ${esc(pe.name)}"><button class="btn p" data-act="pren">Rename</button></div>`
+      + `<div class="sv"><button class="btn" data-act="pupd">Update to what ${n === 1 ? "its display shows" : "they show"} now</button><button class="btn" data-act="forget" data-v="${esc(pe.name)}">Delete</button><button class="btn" data-act="pcancel">Cancel</button></div></div>`;
+  }
+
+  _peditWire(el) {
+    const pe = this._pedit;
+    if (!pe) return;
+    el.value = pe.typed;
+    if (!pe.focused) { pe.focused = true; el.focus(); el.select(); }
+    el.addEventListener("input", () => { pe.typed = el.value; });
+    el.addEventListener("keydown", (e) => { if (e.key === "Enter") this._act({ act: "pren" }, e, el); else if (e.key === "Escape") this._act({ act: "pcancel" }, e, el); });
+  }
+
   _act(ds, e, el) {
     const a = ds.act, h = this._hass;
     if (a === "noop") return;
     if (a === "forget") {
-      e.stopPropagation();
+      e && e.stopPropagation && e.stopPropagation();
       if (!confirm(`Delete the preset "${ds.v}"?`)) return;
       Promise.resolve(h.callService("kanexpro", "delete_preset", { name: ds.v })).then(() => this._loadSaved(), () => {});
+      this._pedit = null; this._sig = null; this._render();
       this._say(`Deleted ${ds.v}`); return;
+    }
+    if (["pedit", "pcancel", "pren", "pupd"].includes(a)) {
+      e && e.stopPropagation && e.stopPropagation();
+      const pe = this._pedit, fail = (err) => this._say((err && err.message) || "Did not change");
+      if (a === "pedit") this._pedit = pe && pe.name === ds.v ? null : { name: ds.v, typed: ds.v };
+      else if (a === "pcancel") this._pedit = null;
+      else if (a === "pren" && pe) {
+        const nw = String(pe.typed || "").replace(/\s+/g, " ").trim();
+        if (!nw) { this._say("Give the preset a name"); this._sig = null; this._render(); return; }
+        if (nw === pe.name) { this._pedit = null; }
+        else if ((this._saved || []).some((p) => p.name !== pe.name && p.name.toLowerCase() === nw.toLowerCase())) { this._say(`There is already a preset called ${nw}`); this._sig = null; this._render(); return; }
+        else {
+          this._pedit = null;
+          Promise.resolve(h.callService("kanexpro", "rename_preset", { name: pe.name, new_name: nw })).then(() => { this._say(`${pe.name} is now ${nw}`); this._loadSaved(); }, fail);
+        }
+      } else if (a === "pupd" && pe) {
+        this._pedit = null;
+        Promise.resolve(h.callService("kanexpro", "save_preset", { name: pe.name, same_displays: true })).then(() => { this._say(`Updated ${pe.name}`); this._loadSaved(); }, fail);
+      }
+      this._sig = null; this._render(); return;
     }
     if (["arm", "disarm", "group", "disp", "recall", "saving", "unsave", "save", "allown"].includes(a)) {
       e && e.stopPropagation && e.stopPropagation();
@@ -1692,8 +1737,8 @@ class KanexProHome extends KanexProRouting {
     let o = `<div class="card2"><h3>Presets</h3><div class="sub">Put every display back the way you saved it.</div>`;
     if (saved.length || own.length) {
       o += saved.length ? "" : `<div class="say empty">No presets saved yet. Set the displays the way you like, then save it here.</div>`;
-      o += `<div class="prs">${saved.map((p) => `<button class="chip" data-act="recall" data-v="${esc(p.name)}">${esc(p.name)}<span class="x" data-act="forget" data-v="${esc(p.name)}" aria-label="Delete ${esc(p.name)}">×</span></button>`).join("")}`;
-      o += `</div>`;
+      o += `<div class="prs">${saved.map((p) => `<button class="chip" data-act="recall" data-v="${esc(p.name)}">${esc(p.name)}<span class="x" data-act="pedit" data-v="${esc(p.name)}" aria-label="Change ${esc(p.name)}" title="Rename, update or delete">⋯</span></button>`).join("")}`;
+      o += `</div>` + this._peditHTML();
       if (own.length) {
         // a box's own preset slots: the boxes cannot say which ones hold anything, so they are kept apart, folded
         const byBox = {};
@@ -1901,6 +1946,7 @@ class KanexProHome extends KanexProRouting {
     }
     this.shadowRoot.querySelectorAll("[data-act]").forEach((el) => {
       if (el.id === "rname") { el.addEventListener("keydown", (e) => { if (e.key === "Enter") this._act({ act: "rensave" }, e, el); else if (e.key === "Escape") this._act({ act: "rencancel" }, e, el); }); return; }
+      if (el.id === "pnew") { this._peditWire(el); return; }
       if (el.tagName === "INPUT" && el.type !== "range") { el.addEventListener("keydown", (e) => { if (e.key === "Enter") this._act({ act: "save" }, e, el); }); return; }
       el.addEventListener(el.tagName === "INPUT" ? "change" : "click", (e) => this._act(el.dataset, e, el));
       if (el.tagName === "INPUT") el.addEventListener("input", () => { const v = el.nextElementSibling; if (v) v.textContent = el.value; el.style.setProperty("--p", ((el.value - el.min) / ((el.max - el.min) || 1)) * 100 + "%"); });
