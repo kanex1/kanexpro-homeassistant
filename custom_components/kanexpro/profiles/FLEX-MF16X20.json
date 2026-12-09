@@ -1,6 +1,6 @@
 {
  "model": "FLEX-MF16X20",
- "version": "1.0.37",
+ "version": "1.0.38",
  "wire": {
   "end": "!\r",
   "port": 5002,
