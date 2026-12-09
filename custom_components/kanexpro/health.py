@@ -124,3 +124,24 @@ def _hide(x: Any, hide: List[str]) -> Any:
     if isinstance(x, (list, tuple)):
         return [_hide(v, hide) for v in x]
     return x
+
+
+_FW_NUM = re.compile(r"(?<![\w.])v?(\d+(?:\.\d+)+[a-z]?)(?![\w.])", re.I)
+_FW_PARTS = (("firmware", ""), ("version", ""), ("rx_version", "RX "), ("web_firmware", "Web "))
+
+
+def firmware_text(state: Dict[str, Any]) -> str:
+    parts = []
+    for key, tag in _FW_PARTS:
+        v = state.get(key) if isinstance(state, dict) else None
+        if v is None or isinstance(v, (bool, dict, list)) or not str(v).strip():
+            continue
+        nums = []
+        for n in _FW_NUM.findall(str(v)):
+            if n not in nums:
+                nums.append(n)
+        if nums:
+            parts.append((tag, " ".join(nums)))
+    if any(t == "RX " for t, _ in parts):
+        parts = [("TX " if t == "" else t, v) for t, v in parts]
+    return ", ".join(t + v for t, v in parts)[:60]

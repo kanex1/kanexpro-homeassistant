@@ -1,0 +1,695 @@
+{
+ "model": "HDMX44A-18G",
+ "version": "1.0.6",
+ "wire": {
+  "end": "\r",
+  "port": 23,
+  "quiet": 0.35,
+  "timeout": 1.5,
+  "telnet": true
+ },
+ "refuse": {
+  "re": "(\\b[eE][rR][rR][oO][rR]\\b|\\b[eE][rR][rR]\\b|[uU][nN][kK][nN][oO][wW][nN]|[iI][nN][vV][aA][lL][iI][dD]|[iI][lL][lL][eE][gG][aA][lL]|\\b[fF][aA][iI][lL]([eE][dD]|[uU][rR][eE])?\\b|[nN][oO][tT] [sS][uU][pP][pP][oO][rR][tT]|[uU][nN][sS][uU][pP][pP][oO][rR][tT][eE][dD]|[wW][rR][oO][nN][gG]|[oO][uU][tT] [oO][fF] [rR][aA][nN][gG][eE]|[cC][oO][mM][mM][aA][nN][dD] [nN][oO][tT] [fF][oO][uU][nN][dD])",
+  "names": [
+   null,
+   null
+  ],
+  "m": false,
+  "a0": false,
+  "a1": false
+ },
+ "inputs": [
+  "Input 1",
+  "Input 2",
+  "Input 3",
+  "Input 4"
+ ],
+ "outputs": [
+  "Output A",
+  "Output B",
+  "Output C",
+  "Output D"
+ ],
+ "ops": {
+  "route": {
+   "Cmd": "{out}{in}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 4,
+     "Words": [
+      "I",
+      "A",
+      "B",
+      "C",
+      "D"
+     ]
+    },
+    {
+     "Name": "in",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 4
+    }
+   ]
+  },
+  "preset": {
+   "Cmd": "PRESET {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 4
+    }
+   ]
+  },
+  "preset_save": {
+   "Cmd": "STORE {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 4
+    }
+   ]
+  },
+  "osd_info": {
+   "Cmd": "OSDINFO {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "ON",
+     "Off": "OFF",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  }
+ },
+ "ctls": [
+  {
+   "name": "route_out_all",
+   "label": "All outputs Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 0
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4"
+   ],
+   "lo": 1,
+   "idx": 0,
+   "group": "Route"
+  },
+  {
+   "name": "route_out1",
+   "label": "Output A Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 1
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4"
+   ],
+   "lo": 1,
+   "key": "routes",
+   "idx": 1,
+   "group": "Route"
+  },
+  {
+   "name": "route_out2",
+   "label": "Output B Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 2
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4"
+   ],
+   "lo": 1,
+   "key": "routes",
+   "idx": 2,
+   "group": "Route"
+  },
+  {
+   "name": "route_out3",
+   "label": "Output C Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 3
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4"
+   ],
+   "lo": 1,
+   "key": "routes",
+   "idx": 3,
+   "group": "Route"
+  },
+  {
+   "name": "route_out4",
+   "label": "Output D Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 4
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4"
+   ],
+   "lo": 1,
+   "key": "routes",
+   "idx": 4,
+   "group": "Route"
+  },
+  {
+   "name": "preset_1",
+   "label": "Presets 1",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 1
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_2",
+   "label": "Presets 2",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 2
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_3",
+   "label": "Presets 3",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 3
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_4",
+   "label": "Presets 4",
+   "kind": "trigger",
+   "op": "preset",
+   "fixed": {
+    "x": 4
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_1",
+   "label": "Save 1",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 1
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_2",
+   "label": "Save 2",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 2
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_3",
+   "label": "Save 3",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 3
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "preset_save_4",
+   "label": "Save 4",
+   "kind": "trigger",
+   "op": "preset_save",
+   "fixed": {
+    "x": 4
+   },
+   "group": "Presets"
+  },
+  {
+   "name": "osd_info",
+   "label": "Show input info on the screens",
+   "kind": "toggle",
+   "op": "osd_info",
+   "fixed": {},
+   "value": "on",
+   "key": "osd_info",
+   "group": "On the picture"
+  },
+  {
+   "name": "version",
+   "label": "Firmware",
+   "kind": "text",
+   "key": "version",
+   "group": "Readings"
+  }
+ ],
+ "qs": [
+  {
+   "key": "routes",
+   "kind": "each",
+   "as": "int",
+   "re": {
+    "re": "Out:\\s*[aA][A-D]*\\s*In:\\s*(\\d)",
+    "names": [
+     "v"
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "v",
+   "join": true
+  },
+  {
+   "key": "routes",
+   "kind": "each",
+   "as": "int",
+   "re": {
+    "re": "Out:\\s*[bB][A-D]*\\s*In:\\s*(\\d)",
+    "names": [
+     "v"
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "v",
+   "join": true
+  },
+  {
+   "key": "routes",
+   "kind": "each",
+   "as": "int",
+   "re": {
+    "re": "Out:\\s*[cC][A-D]*\\s*In:\\s*(\\d)",
+    "names": [
+     "v"
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "v",
+   "join": true
+  },
+  {
+   "key": "routes",
+   "kind": "each",
+   "as": "int",
+   "re": {
+    "re": "Out:\\s*[dD][A-D]*\\s*In:\\s*(\\d)",
+    "names": [
+     "v"
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "v",
+   "join": true
+  },
+  {
+   "key": "routes",
+   "kind": "each",
+   "as": "int",
+   "re": {
+    "re": "Out:\\s*[A-D][aA][A-D]*\\s*In:\\s*\\d(\\d)",
+    "names": [
+     "v"
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "v",
+   "join": true
+  },
+  {
+   "key": "routes",
+   "kind": "each",
+   "as": "int",
+   "re": {
+    "re": "Out:\\s*[A-D][bB][A-D]*\\s*In:\\s*\\d(\\d)",
+    "names": [
+     "v"
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "v",
+   "join": true
+  },
+  {
+   "key": "routes",
+   "kind": "each",
+   "as": "int",
+   "re": {
+    "re": "Out:\\s*[A-D][cC][A-D]*\\s*In:\\s*\\d(\\d)",
+    "names": [
+     "v"
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "v",
+   "join": true
+  },
+  {
+   "key": "routes",
+   "kind": "each",
+   "as": "int",
+   "re": {
+    "re": "Out:\\s*[A-D][dD][A-D]*\\s*In:\\s*\\d(\\d)",
+    "names": [
+     "v"
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "v",
+   "join": true
+  },
+  {
+   "key": "routes",
+   "kind": "each",
+   "as": "int",
+   "re": {
+    "re": "Out:\\s*[A-D][A-D][aA][A-D]*\\s*In:\\s*\\d\\d(\\d)",
+    "names": [
+     "v"
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "v",
+   "join": true
+  },
+  {
+   "key": "routes",
+   "kind": "each",
+   "as": "int",
+   "re": {
+    "re": "Out:\\s*[A-D][A-D][bB][A-D]*\\s*In:\\s*\\d\\d(\\d)",
+    "names": [
+     "v"
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "v",
+   "join": true
+  },
+  {
+   "key": "routes",
+   "kind": "each",
+   "as": "int",
+   "re": {
+    "re": "Out:\\s*[A-D][A-D][cC][A-D]*\\s*In:\\s*\\d\\d(\\d)",
+    "names": [
+     "v"
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "v",
+   "join": true
+  },
+  {
+   "key": "routes",
+   "kind": "each",
+   "as": "int",
+   "re": {
+    "re": "Out:\\s*[A-D][A-D][dD][A-D]*\\s*In:\\s*\\d\\d(\\d)",
+    "names": [
+     "v"
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "v",
+   "join": true
+  },
+  {
+   "key": "routes",
+   "kind": "each",
+   "as": "int",
+   "re": {
+    "re": "Out:\\s*[A-D][A-D][A-D][aA][A-D]*\\s*In:\\s*\\d\\d\\d(\\d)",
+    "names": [
+     "v"
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "v",
+   "join": true
+  },
+  {
+   "key": "routes",
+   "kind": "each",
+   "as": "int",
+   "re": {
+    "re": "Out:\\s*[A-D][A-D][A-D][bB][A-D]*\\s*In:\\s*\\d\\d\\d(\\d)",
+    "names": [
+     "v"
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "v",
+   "join": true
+  },
+  {
+   "key": "routes",
+   "kind": "each",
+   "as": "int",
+   "re": {
+    "re": "Out:\\s*[A-D][A-D][A-D][cC][A-D]*\\s*In:\\s*\\d\\d\\d(\\d)",
+    "names": [
+     "v"
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "v",
+   "join": true
+  },
+  {
+   "key": "routes",
+   "kind": "each",
+   "as": "int",
+   "re": {
+    "re": "Out:\\s*[A-D][A-D][A-D][dD][A-D]*\\s*In:\\s*\\d\\d\\d(\\d)",
+    "names": [
+     "v"
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "v",
+   "join": true
+  },
+  {
+   "key": "version",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "[mM][aA][tT][rR][iI][xX]\\s+[vV](\\d+\\.\\d+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "osd_info",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "[rR][oO][sS][dD][iI][nN][fF][oO]\\s+([oO][nN]|[oO][fF][fF])",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  }
+ ],
+ "asks": [
+  {
+   "cmd": "ST",
+   "keys": [
+    "routes",
+    "version"
+   ],
+   "qs": [
+    {
+     "q": 1,
+     "n": 1
+    },
+    {
+     "q": 2,
+     "n": 2
+    },
+    {
+     "q": 3,
+     "n": 3
+    },
+    {
+     "q": 4,
+     "n": 4
+    },
+    {
+     "q": 5,
+     "n": 1
+    },
+    {
+     "q": 6,
+     "n": 2
+    },
+    {
+     "q": 7,
+     "n": 3
+    },
+    {
+     "q": 8,
+     "n": 4
+    },
+    {
+     "q": 9,
+     "n": 1
+    },
+    {
+     "q": 10,
+     "n": 2
+    },
+    {
+     "q": 11,
+     "n": 3
+    },
+    {
+     "q": 12,
+     "n": 4
+    },
+    {
+     "q": 13,
+     "n": 1
+    },
+    {
+     "q": 14,
+     "n": 2
+    },
+    {
+     "q": 15,
+     "n": 3
+    },
+    {
+     "q": 16,
+     "n": 4
+    },
+    {
+     "q": 17,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "ROSDINFO",
+   "keys": [
+    "osd_info"
+   ],
+   "qs": [
+    {
+     "q": 18,
+     "n": 0
+    }
+   ]
+  }
+ ],
+ "events": [],
+ "zones": [
+  {
+   "name": "zone_out1",
+   "label": "Output A",
+   "source": "route_out1"
+  },
+  {
+   "name": "zone_out2",
+   "label": "Output B",
+   "source": "route_out2"
+  },
+  {
+   "name": "zone_out3",
+   "label": "Output C",
+   "source": "route_out3"
+  },
+  {
+   "name": "zone_out4",
+   "label": "Output D",
+   "source": "route_out4"
+  }
+ ]
+}

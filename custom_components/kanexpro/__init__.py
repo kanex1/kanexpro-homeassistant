@@ -7,12 +7,13 @@ from homeassistant.config_entries import SOURCE_INTEGRATION_DISCOVERY, ConfigEnt
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryError
-from homeassistant.helpers import config_validation as cv, discovery_flow
+from homeassistant.helpers import config_validation as cv, device_registry as dr, discovery_flow
 
 from .const import CONF_BOX, CONF_CONNECT, CONF_MODEL, CONF_POLL, CONF_ROLE, DEFAULT_POLL, DOMAIN, PLATFORMS, entry_role
 from .coordinator import KanexProCoordinator
 from .core import CONNECT_BOX, load_profile, make_box
 from .discovery import data as disc_data
+from .health import firmware_text
 from .keep import NoProfile, async_profile
 from .orphans import drop_orphans
 from .panel import async_setup_frontend
@@ -44,11 +45,34 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await hass.config_entries.async_forward_entry_setups(entry, platforms_of(entry))
     entry.async_on_unload(entry.add_update_listener(_reload))
     _watch_listed(hass, entry, coord)
+    _watch_firmware(hass, entry, coord)
     await _offer_listed(hass, entry, box)
     start_search(hass, entry)
     async_start_serial(hass, entry)
     await async_setup_frontend(hass, await hass.async_add_executor_job(_version))
     return True
+
+
+def _watch_firmware(hass: HomeAssistant, entry: ConfigEntry, coord) -> None:
+    """The box's firmware on its Home Assistant device page (sw_version), where its model reads it ;
+    set again when a poll reads another (an update on the box)."""
+    uid = entry.unique_id or entry.entry_id
+    seen = {"fw": None}
+
+    def check() -> None:
+        fw = firmware_text(coord.data or {})
+        if not fw or fw == seen["fw"]:
+            return
+        reg = dr.async_get(hass)
+        dev = next((d for d in dr.async_entries_for_config_entry(reg, entry.entry_id) if (DOMAIN, uid) in d.identifiers), None)
+        if dev is None:
+            return
+        seen["fw"] = fw
+        if dev.sw_version != fw:
+            reg.async_update_device(dev.id, sw_version=fw)
+
+    check()
+    entry.async_on_unload(coord.async_add_listener(check))
 
 
 def platforms_of(entry: ConfigEntry):

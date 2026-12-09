@@ -1,6 +1,6 @@
 {
  "model": "AVO-IPSDV-4K",
- "version": "1.0.30",
+ "version": "1.0.35",
  "wire": {
   "end": "\r\n",
   "port": 23,

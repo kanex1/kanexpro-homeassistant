@@ -1,6 +1,6 @@
 {
  "model": "VW-HDUSBC1X4",
- "version": "1.0.29",
+ "version": "1.0.34",
  "wire": {
   "end": "!",
   "port": 8001,

@@ -1,6 +1,6 @@
 {
  "model": "SP-1X4HD150M",
- "version": "1.0.29",
+ "version": "1.0.35",
  "wire": {
   "end": "!",
   "port": 8001,
@@ -34,9 +34,22 @@
     {
      "Name": "out",
      "Bool": false,
-     "Lo": 1,
+     "Lo": 0,
      "Hi": 4
     },
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "1",
+     "Off": "0",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "loop_stream": {
+   "Cmd": "s hdmi stream {on}",
+   "Args": [
     {
      "Name": "on",
      "Bool": true,
@@ -101,6 +114,7 @@
     "out": 1
    },
    "value": "on",
+   "key": "stream",
    "idx": 1,
    "group": "Picture"
   },
@@ -113,6 +127,7 @@
     "out": 2
    },
    "value": "on",
+   "key": "stream",
    "idx": 2,
    "group": "Picture"
   },
@@ -125,6 +140,7 @@
     "out": 3
    },
    "value": "on",
+   "key": "stream",
    "idx": 3,
    "group": "Picture"
   },
@@ -137,7 +153,18 @@
     "out": 4
    },
    "value": "on",
+   "key": "stream",
    "idx": 4,
+   "group": "Picture"
+  },
+  {
+   "name": "loop_stream",
+   "label": "HDMI loop out picture",
+   "kind": "toggle",
+   "op": "loop_stream",
+   "fixed": {},
+   "value": "on",
+   "key": "loop_stream",
    "group": "Picture"
   },
   {
@@ -225,10 +252,243 @@
     "on": false
    },
    "group": "Power"
+  },
+  {
+   "name": "power",
+   "label": "Power",
+   "kind": "led",
+   "key": "power",
+   "group": "Readings"
+  },
+  {
+   "name": "signal",
+   "label": "Source connected",
+   "kind": "led",
+   "key": "signal",
+   "group": "Readings"
+  },
+  {
+   "name": "loop_connected",
+   "label": "HDMI loop out connected",
+   "kind": "led",
+   "key": "loop_connected",
+   "group": "Readings"
+  },
+  {
+   "name": "version",
+   "label": "Firmware",
+   "kind": "text",
+   "key": "version",
+   "group": "Readings"
   }
  ],
- "qs": [],
- "asks": [],
+ "qs": [
+  {
+   "key": "power",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "[pP][oO][wW][eE][rR]\\s+([oO][nN]|[oO][fF][fF])",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "signal",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "[hH][dD][mM][iI]\\s+[iI][nN]\\s*:\\s*(\\w+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^[cC][oO][nN][nN][eE][cC][tT]"
+  },
+  {
+   "key": "loop_connected",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "[hH][dD][mM][iI]\\s+[lL][oO][oO][pP]\\s+[oO][uU][tT]\\s*:\\s*(\\w+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^[cC][oO][nN][nN][eE][cC][tT]"
+  },
+  {
+   "key": "stream",
+   "kind": "each",
+   "as": "bool",
+   "re": {
+    "re": "\\b([eE][nN][aA][bB][lL][eE]|[dD][iI][sS][aA][bB][lL][eE])",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^[eE][nN][aA][bB][lL][eE]"
+  },
+  {
+   "key": "loop_stream",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "\\b([eE][nN][aA][bB][lL][eE]|[dD][iI][sS][aA][bB][lL][eE])",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^[eE][nN][aA][bB][lL][eE]"
+  },
+  {
+   "key": "version",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "[mM][cC][uU]\\s+[aA][pP][pP]\\s*:\\s*[vV]?([\\d.]+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  }
+ ],
+ "asks": [
+  {
+   "cmd": "r power",
+   "keys": [
+    "power"
+   ],
+   "qs": [
+    {
+     "q": 1,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r link in",
+   "keys": [
+    "signal"
+   ],
+   "qs": [
+    {
+     "q": 2,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r link out 5",
+   "keys": [
+    "loop_connected"
+   ],
+   "qs": [
+    {
+     "q": 3,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r hdbt 1 stream",
+   "keys": [
+    "stream"
+   ],
+   "qs": [
+    {
+     "q": 4,
+     "n": 1
+    }
+   ]
+  },
+  {
+   "cmd": "r hdbt 2 stream",
+   "keys": [
+    "stream"
+   ],
+   "qs": [
+    {
+     "q": 4,
+     "n": 2
+    }
+   ]
+  },
+  {
+   "cmd": "r hdbt 3 stream",
+   "keys": [
+    "stream"
+   ],
+   "qs": [
+    {
+     "q": 4,
+     "n": 3
+    }
+   ]
+  },
+  {
+   "cmd": "r hdbt 4 stream",
+   "keys": [
+    "stream"
+   ],
+   "qs": [
+    {
+     "q": 4,
+     "n": 4
+    }
+   ]
+  },
+  {
+   "cmd": "r hdmi stream",
+   "keys": [
+    "loop_stream"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r fw version",
+   "keys": [
+    "version"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 0
+    }
+   ]
+  }
+ ],
  "events": [],
  "zones": []
 }

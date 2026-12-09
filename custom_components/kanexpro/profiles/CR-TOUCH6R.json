@@ -1,6 +1,6 @@
 {
  "model": "CR-TOUCH6R",
- "version": "1.0.37",
+ "version": "1.0.44",
  "wire": {
   "end": "\r\n",
   "port": 6971,

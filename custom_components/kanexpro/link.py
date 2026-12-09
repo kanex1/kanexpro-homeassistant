@@ -19,6 +19,7 @@ WALL_EVERY = 600.0
 WALL_FIRST = 4.0
 SETTLE, BUSY_RETRY = 0.5, 0.5
 BUSY_RE = re.compile(r"^\s*E00\s*$")
+BUSY_TRIES = 4
 SELF_INDEXED = ("inout", "iv")
 
 
@@ -282,6 +283,13 @@ class Link:
         lines = self.box.clean_reply(raw, cmd)
         return len(lines) == 1 and BUSY_RE.match(lines[0]) is not None
 
+    def _echoes(self, key: Optional[str]) -> bool:
+        """The box answers a set of key with its own line, read by a read that names its own index (a route)."""
+        if not key:
+            return False
+        return any(self.box.qs[qn["q"] - 1]["kind"] in SELF_INDEXED and self.box.qs[qn["q"] - 1].get("key") == key
+                   for ask in self._asks_for([key]) for qn in ask["qs"])
+
     def take_reply(self, key: str, lines: List[str]) -> None:
         """A set's own reply ('input 2 -> output 3') read into the readings at once, by the reads of key that name
         their own index in the line."""
@@ -296,7 +304,7 @@ class Link:
         what it changed."""
         cmd = self.box.command(ctl, value)
         async with self.lock:
-            lines = await self._send_lines(self.box, cmd)
+            lines = await self._send_lines(self.box, cmd, echo=self._echoes(ctl.get("key")))
             key = ctl.get("key")
             if not key:
                 return
@@ -343,17 +351,29 @@ class Link:
         async with self.lock:
             await self._send_lines(box, cmd)
 
-    async def _send_lines(self, box: Box, cmd: str) -> List[str]:
+    async def _send_lines(self, box: Box, cmd: str, echo: bool = False) -> List[str]:
         """A set's command with the link already held, one line in flight: a command of several lines (a route that is
         SWITCH e ALL, then SWITCH 0 VIDEO) goes a line at a time, each answered before the next. Each line's answer is
         read as that line's own (Box.own_lines: after its echo, up to the next prompt), so another client's '[ERROR]'
         printed on a shared console is never read as ours; sent in one write, the reply holds no single echo of the
-        whole command and every line in the window would count. The lines of all the answers; LinkError on the first
-        line the box itself refuses."""
+        whole command and every line in the window would count. A line answered E00 (busy) is sent again (BUSY_TRIES);
+        with echo (the box answers this set with its own line), a line with no answer at all is sent once more. The
+        lines of all the answers; LinkError on the first line the box itself refuses, or is still busy for."""
         out: List[str] = []
         for line in [x for x in re.split(r"\r?\n", cmd) if x.strip()]:
-            raw = await self._send(line)
-            got = box.clean_reply(raw, line)
+            silent_again = echo
+            for k in range(1, BUSY_TRIES + 1):
+                raw = await self._send(line)
+                got = box.clean_reply(raw, line)
+                busy = len(got) == 1 and BUSY_RE.match(got[0]) is not None
+                if not busy and not (silent_again and not got):
+                    break
+                if not busy:
+                    silent_again = False
+                elif k == BUSY_TRIES:
+                    self.health.refusal(line, raw)
+                    raise LinkError("busy: the box did not take %s" % line)
+                await asyncio.sleep(BUSY_RETRY * k)
             if got and box.refuse.first(got) is not None:
                 self.health.refusal(line, raw)
                 raise LinkError("refused: %s" % line)

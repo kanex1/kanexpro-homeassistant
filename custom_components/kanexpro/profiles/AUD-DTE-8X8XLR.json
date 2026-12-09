@@ -1,6 +1,6 @@
 {
  "model": "AUD-DTE-8X8XLR",
- "version": "1.0.29",
+ "version": "1.0.34",
  "wire": {
   "end": "\r\n",
   "port": 8000,

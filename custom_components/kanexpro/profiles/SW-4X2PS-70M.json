@@ -1,6 +1,6 @@
 {
  "model": "SW-4X2PS-70M",
- "version": "1.0.35",
+ "version": "1.0.42",
  "wire": {
   "end": "\r\n",
   "port": 8000,

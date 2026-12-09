@@ -305,10 +305,16 @@ class Box:
         lines = self.clean_reply(raw, ask["cmd"])
         if lines and self.refuse.first(lines) is not None:
             return True
+        want_join, got_join = set(), set()
         for qn in ask["qs"]:
             q = self.qs[qn["q"] - 1]
             if q["kind"] == "ctl":
                 return False
+            if q.get("join"):
+                want_join.add((q["key"], qn.get("n")))
+                if q["pat"].first([" ".join(lines)]) is not None:
+                    got_join.add((q["key"], qn.get("n")))
+                continue
             if q["kind"] == "table":
                 if not self._table_done(q, lines):
                     return False
@@ -318,7 +324,7 @@ class Box:
                     return False
             elif q["pat"].first(lines) is None:
                 return False
-        return True
+        return want_join <= got_join
 
     def value(self, q: Dict[str, Any], raw: Optional[str]) -> Any:
         raw = (raw or "").strip()
@@ -364,6 +370,8 @@ class Box:
                 if v is not None and "i" in c:
                     self.put(q["key"], c["i"].lstrip("0"), v)
         else:
+            if q.get("join"):
+                lines = [" ".join(lines)]
             c = q["pat"].first(lines)
             if c and c.get(q["first"]) is not None:
                 v = self.value(q, c[q["first"]])

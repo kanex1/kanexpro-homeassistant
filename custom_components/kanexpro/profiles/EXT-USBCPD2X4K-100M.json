@@ -1,6 +1,6 @@
 {
  "model": "EXT-USBCPD2X4K-100M",
- "version": "1.0.30",
+ "version": "1.0.35",
  "wire": {
   "end": "\r\n",
   "port": 8001,
