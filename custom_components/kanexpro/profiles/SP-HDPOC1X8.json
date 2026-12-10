@@ -1,6 +1,6 @@
 {
  "model": "SP-HDPOC1X8",
- "version": "1.0.6",
+ "version": "1.0.8",
  "wire": {
   "end": "!",
   "port": 8001,

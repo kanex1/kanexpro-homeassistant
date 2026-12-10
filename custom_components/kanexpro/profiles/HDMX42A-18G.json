@@ -1,0 +1,622 @@
+{
+ "model": "HDMX42A-18G",
+ "version": "1.0.2",
+ "wire": {
+  "end": "!",
+  "port": 8001,
+  "quiet": 0.3,
+  "timeout": 1.5,
+  "via": "RS-232 only: through a KanexPro control expander's serial port wired to it: the expander's IP address and that port's TCP port."
+ },
+ "refuse": {
+  "re": "^\\s*([cC][mM][dD] [oO][uU][tT] [oO][fF] [rR][aA][nN][gG][eE]\\s*!?|[uU][nN][kK][nN][oO][wW][nN] [cC][oO][mM][mM][aA][nN][dD])\\s*$",
+  "names": [
+   null
+  ],
+  "m": true,
+  "a0": true,
+  "a1": true
+ },
+ "inputs": [
+  "Input 1",
+  "Input 2",
+  "Input 3",
+  "Input 4"
+ ],
+ "outputs": [
+  "Output 1",
+  "Output 2"
+ ],
+ "ops": {
+  "route": {
+   "Cmd": "s in {in} av out {out}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 2
+    },
+    {
+     "Name": "in",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 4
+    }
+   ]
+  },
+  "stream": {
+   "Cmd": "s hdmi {out} stream {on}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 2
+    },
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "1",
+     "Off": "0",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "hdcp": {
+   "Cmd": "s hdmi {out} hdcp {x}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 2
+    },
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 5
+    }
+   ]
+  },
+  "scaler": {
+   "Cmd": "s hdmi 0 scaler {x}",
+   "Args": [
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 2
+    }
+   ]
+  },
+  "arc": {
+   "Cmd": "s hdmi 1 arc {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "1",
+     "Off": "0",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  }
+ },
+ "ctls": [
+  {
+   "name": "route_out1",
+   "label": "Output 1 Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 1
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4"
+   ],
+   "lo": 1,
+   "key": "routes",
+   "idx": 1,
+   "group": "Route"
+  },
+  {
+   "name": "route_out2",
+   "label": "Output 2 Source",
+   "kind": "combo",
+   "op": "route",
+   "fixed": {
+    "out": 2
+   },
+   "value": "in",
+   "choices": [
+    "Input 1",
+    "Input 2",
+    "Input 3",
+    "Input 4"
+   ],
+   "lo": 1,
+   "key": "routes",
+   "idx": 2,
+   "group": "Route"
+  },
+  {
+   "name": "stream_out1",
+   "label": "Output 1 Send a picture",
+   "kind": "toggle",
+   "op": "stream",
+   "fixed": {
+    "out": 1
+   },
+   "value": "on",
+   "idx": 1,
+   "group": "Picture"
+  },
+  {
+   "name": "stream_out2",
+   "label": "Output 2 Send a picture",
+   "kind": "toggle",
+   "op": "stream",
+   "fixed": {
+    "out": 2
+   },
+   "value": "on",
+   "idx": 2,
+   "group": "Picture"
+  },
+  {
+   "name": "hdcp_out1",
+   "label": "Output 1 HDCP",
+   "kind": "combo",
+   "op": "hdcp",
+   "fixed": {
+    "out": 1
+   },
+   "value": "x",
+   "choices": [
+    "Follow the screen",
+    "Follow the source",
+    "HDCP 1.4",
+    "HDCP 2.2",
+    "Off"
+   ],
+   "lo": 1,
+   "key": "hdcp",
+   "idx": 1,
+   "group": "Picture"
+  },
+  {
+   "name": "hdcp_out2",
+   "label": "Output 2 HDCP",
+   "kind": "combo",
+   "op": "hdcp",
+   "fixed": {
+    "out": 2
+   },
+   "value": "x",
+   "choices": [
+    "Follow the screen",
+    "Follow the source",
+    "HDCP 1.4",
+    "HDCP 2.2",
+    "Off"
+   ],
+   "lo": 1,
+   "key": "hdcp",
+   "idx": 2,
+   "group": "Picture"
+  },
+  {
+   "name": "scaler",
+   "label": "Scaler (both outputs)",
+   "kind": "combo",
+   "op": "scaler",
+   "fixed": {},
+   "value": "x",
+   "choices": [
+    "Bypass",
+    "4K to 1080p"
+   ],
+   "lo": 1,
+   "key": "scaler",
+   "group": "Picture"
+  },
+  {
+   "name": "arc",
+   "label": "ARC (sound back from the screen)",
+   "kind": "toggle",
+   "op": "arc",
+   "fixed": {},
+   "value": "on",
+   "key": "arc",
+   "group": "Sound"
+  },
+  {
+   "name": "power",
+   "label": "Power",
+   "kind": "led",
+   "key": "power",
+   "group": "Readings"
+  },
+  {
+   "name": "signal_in1",
+   "label": "Input 1 Source connected",
+   "kind": "led",
+   "key": "signal",
+   "idx": 1
+  },
+  {
+   "name": "signal_in2",
+   "label": "Input 2 Source connected",
+   "kind": "led",
+   "key": "signal",
+   "idx": 2
+  },
+  {
+   "name": "signal_in3",
+   "label": "Input 3 Source connected",
+   "kind": "led",
+   "key": "signal",
+   "idx": 3
+  },
+  {
+   "name": "signal_in4",
+   "label": "Input 4 Source connected",
+   "kind": "led",
+   "key": "signal",
+   "idx": 4
+  },
+  {
+   "name": "connected_out1",
+   "label": "Output 1 Screen connected",
+   "kind": "led",
+   "key": "connected",
+   "idx": 1
+  },
+  {
+   "name": "connected_out2",
+   "label": "Output 2 Screen connected",
+   "kind": "led",
+   "key": "connected",
+   "idx": 2
+  },
+  {
+   "name": "version",
+   "label": "Firmware",
+   "kind": "text",
+   "key": "version",
+   "group": "Readings"
+  }
+ ],
+ "qs": [
+  {
+   "key": "power",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "^[pP][oO][wW][eE][rR]\\s+([oO][nN]|[oO][fF][fF])",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "routes",
+   "kind": "each",
+   "as": "int",
+   "re": {
+    "re": "[iI][nN][pP][uU][tT]\\s*(\\d)\\s*->",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "signal",
+   "kind": "each",
+   "as": "bool",
+   "re": {
+    "re": ":\\s*(\\w+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^[cC][oO][nN][nN][eE][cC][tT]"
+  },
+  {
+   "key": "connected",
+   "kind": "each",
+   "as": "bool",
+   "re": {
+    "re": ":\\s*(\\w+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^[cC][oO][nN][nN][eE][cC][tT]"
+  },
+  {
+   "key": "hdcp",
+   "kind": "each",
+   "as": "choice",
+   "re": {
+    "re": "[oO][uU][tT][pP][uU][tT]\\s*\\d\\s+(?:[hH][dD][cC][pP]\\s+)?(.+?)\\s*$",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": true
+   },
+   "first": "#1",
+   "choices": [
+    "follow sink",
+    "follow source",
+    "1.4",
+    "2.2",
+    "off"
+   ],
+   "base": 1
+  },
+  {
+   "key": "scaler",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "[sS][eE][tT] [tT][oO]\\s+(\\S+)\\s+[mM][oO][dD][eE]",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "choices": [
+    "bypass",
+    "4k->1080p"
+   ],
+   "base": 1
+  },
+  {
+   "key": "arc",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "[aA][rR][cC]\\s+([oO][nN]|[oO][fF][fF])",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "version",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "[mM][cC][uU]\\s*:\\s*[vV]?([\\d.]+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  }
+ ],
+ "asks": [
+  {
+   "cmd": "r power",
+   "keys": [
+    "power"
+   ],
+   "qs": [
+    {
+     "q": 1,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r av out 1",
+   "keys": [
+    "routes"
+   ],
+   "qs": [
+    {
+     "q": 2,
+     "n": 1
+    }
+   ]
+  },
+  {
+   "cmd": "r av out 2",
+   "keys": [
+    "routes"
+   ],
+   "qs": [
+    {
+     "q": 2,
+     "n": 2
+    }
+   ]
+  },
+  {
+   "cmd": "r link in 1",
+   "keys": [
+    "signal"
+   ],
+   "qs": [
+    {
+     "q": 3,
+     "n": 1
+    }
+   ]
+  },
+  {
+   "cmd": "r link in 2",
+   "keys": [
+    "signal"
+   ],
+   "qs": [
+    {
+     "q": 3,
+     "n": 2
+    }
+   ]
+  },
+  {
+   "cmd": "r link in 3",
+   "keys": [
+    "signal"
+   ],
+   "qs": [
+    {
+     "q": 3,
+     "n": 3
+    }
+   ]
+  },
+  {
+   "cmd": "r link in 4",
+   "keys": [
+    "signal"
+   ],
+   "qs": [
+    {
+     "q": 3,
+     "n": 4
+    }
+   ]
+  },
+  {
+   "cmd": "r link out 1",
+   "keys": [
+    "connected"
+   ],
+   "qs": [
+    {
+     "q": 4,
+     "n": 1
+    }
+   ]
+  },
+  {
+   "cmd": "r link out 2",
+   "keys": [
+    "connected"
+   ],
+   "qs": [
+    {
+     "q": 4,
+     "n": 2
+    }
+   ]
+  },
+  {
+   "cmd": "r hdmi 1 hdcp",
+   "keys": [
+    "hdcp"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 1
+    }
+   ]
+  },
+  {
+   "cmd": "r hdmi 2 hdcp",
+   "keys": [
+    "hdcp"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 2
+    }
+   ]
+  },
+  {
+   "cmd": "r hdmi 1 scaler",
+   "keys": [
+    "scaler"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r hdmi 1 arc",
+   "keys": [
+    "arc"
+   ],
+   "qs": [
+    {
+     "q": 7,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r fw version",
+   "keys": [
+    "version"
+   ],
+   "qs": [
+    {
+     "q": 8,
+     "n": 0
+    }
+   ]
+  }
+ ],
+ "events": [],
+ "zones": [
+  {
+   "name": "zone_out1",
+   "label": "Output 1",
+   "source": "route_out1",
+   "power": "stream_out1"
+  },
+  {
+   "name": "zone_out2",
+   "label": "Output 2",
+   "source": "route_out2",
+   "power": "stream_out2"
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 {
  "model": "SP-HDPOC1X4",
- "version": "1.0.35",
+ "version": "1.0.38",
  "wire": {
   "end": "!",
   "port": 8001,
@@ -9,14 +9,13 @@
   "via": "RS-232 only: through a KanexPro control expander's serial port wired to it: the expander's IP address and that port's TCP port."
  },
  "refuse": {
-  "re": "(\\b[eE][rR][rR][oO][rR]\\b|\\b[eE][rR][rR]\\b|[uU][nN][kK][nN][oO][wW][nN]|[iI][nN][vV][aA][lL][iI][dD]|[iI][lL][lL][eE][gG][aA][lL]|\\b[fF][aA][iI][lL]([eE][dD]|[uU][rR][eE])?\\b|[nN][oO][tT] [sS][uU][pP][pP][oO][rR][tT]|[uU][nN][sS][uU][pP][pP][oO][rR][tT][eE][dD]|[wW][rR][oO][nN][gG]|[oO][uU][tT] [oO][fF] [rR][aA][nN][gG][eE]|[cC][oO][mM][mM][aA][nN][dD] [nN][oO][tT] [fF][oO][uU][nN][dD])",
+  "re": "^\\s*([cC][mM][dD] [oO][uU][tT] [oO][fF] [rR][aA][nN][gG][eE]\\s*!?|[pP][lL][eE][aA][sS][eE] [tT][oO][gG][gG][lL][eE] [eE][dD][iI][dD] [dD][iI][pP] [sS][wW][iI][tT][cC][hH].*)\\s*$",
   "names": [
-   null,
    null
   ],
-  "m": false,
-  "a0": false,
-  "a1": false
+  "m": true,
+  "a0": true,
+  "a1": true
  },
  "inputs": [
   "HDMI in"
@@ -60,6 +59,38 @@
     }
    ]
   },
+  "hdcp": {
+   "Cmd": "s cat {out} hdcp {on}",
+   "Args": [
+    {
+     "Name": "out",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 4
+    },
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "1",
+     "Off": "0",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
+  "loop_hdcp": {
+   "Cmd": "s hdmi hdcp {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "1",
+     "Off": "0",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
   "cat_dsc": {
    "Cmd": "s cat {out} dsc mode {x}",
    "Args": [
@@ -89,19 +120,6 @@
      "Hi": 0
     }
    ]
-  },
-  "power": {
-   "Cmd": "s power {on}",
-   "Args": [
-    {
-     "Name": "on",
-     "Bool": true,
-     "On": "1",
-     "Off": "0",
-     "Lo": 0,
-     "Hi": 0
-    }
-   ]
   }
  },
  "ctls": [
@@ -114,7 +132,6 @@
     "out": 1
    },
    "value": "on",
-   "key": "stream",
    "idx": 1,
    "group": "Picture"
   },
@@ -127,7 +144,6 @@
     "out": 2
    },
    "value": "on",
-   "key": "stream",
    "idx": 2,
    "group": "Picture"
   },
@@ -140,7 +156,6 @@
     "out": 3
    },
    "value": "on",
-   "key": "stream",
    "idx": 3,
    "group": "Picture"
   },
@@ -153,7 +168,6 @@
     "out": 4
    },
    "value": "on",
-   "key": "stream",
    "idx": 4,
    "group": "Picture"
   },
@@ -168,6 +182,64 @@
    "group": "Picture"
   },
   {
+   "name": "hdcp_out1",
+   "label": "CAT out 1 HDCP",
+   "kind": "toggle",
+   "op": "hdcp",
+   "fixed": {
+    "out": 1
+   },
+   "value": "on",
+   "idx": 1,
+   "group": "Picture"
+  },
+  {
+   "name": "hdcp_out2",
+   "label": "CAT out 2 HDCP",
+   "kind": "toggle",
+   "op": "hdcp",
+   "fixed": {
+    "out": 2
+   },
+   "value": "on",
+   "idx": 2,
+   "group": "Picture"
+  },
+  {
+   "name": "hdcp_out3",
+   "label": "CAT out 3 HDCP",
+   "kind": "toggle",
+   "op": "hdcp",
+   "fixed": {
+    "out": 3
+   },
+   "value": "on",
+   "idx": 3,
+   "group": "Picture"
+  },
+  {
+   "name": "hdcp_out4",
+   "label": "CAT out 4 HDCP",
+   "kind": "toggle",
+   "op": "hdcp",
+   "fixed": {
+    "out": 4
+   },
+   "value": "on",
+   "idx": 4,
+   "group": "Picture"
+  },
+  {
+   "name": "loop_hdcp",
+   "label": "HDMI loop out HDCP",
+   "kind": "toggle",
+   "op": "loop_hdcp",
+   "fixed": {},
+   "value": "on",
+   "key": "loop_hdcp",
+   "group": "Picture"
+  },
+  {
    "name": "cat_dsc_out1",
    "label": "CAT out 1 Cable length mode",
    "kind": "combo",
@@ -177,7 +249,7 @@
    },
    "value": "x",
    "choices": [
-    "Normal (default)",
+    "Normal",
     "35 m cable",
     "70 m cable"
    ],
@@ -196,7 +268,7 @@
    },
    "value": "x",
    "choices": [
-    "Normal (default)",
+    "Normal",
     "35 m cable",
     "70 m cable"
    ],
@@ -215,7 +287,7 @@
    },
    "value": "x",
    "choices": [
-    "Normal (default)",
+    "Normal",
     "35 m cable",
     "70 m cable"
    ],
@@ -234,7 +306,7 @@
    },
    "value": "x",
    "choices": [
-    "Normal (default)",
+    "Normal",
     "35 m cable",
     "70 m cable"
    ],
@@ -254,26 +326,6 @@
    "group": "Sound"
   },
   {
-   "name": "power_on",
-   "label": "Power On",
-   "kind": "trigger",
-   "op": "power",
-   "fixed": {
-    "on": true
-   },
-   "group": "Power"
-  },
-  {
-   "name": "power_standby",
-   "label": "Power Standby",
-   "kind": "trigger",
-   "op": "power",
-   "fixed": {
-    "on": false
-   },
-   "group": "Power"
-  },
-  {
    "name": "power",
    "label": "Power",
    "kind": "led",
@@ -285,6 +337,20 @@
    "label": "Source connected",
    "kind": "led",
    "key": "signal",
+   "group": "Readings"
+  },
+  {
+   "name": "loop_link",
+   "label": "Loop out screen connected",
+   "kind": "led",
+   "key": "loop_link",
+   "group": "Readings"
+  },
+  {
+   "name": "edid_now",
+   "label": "Input EDID",
+   "kind": "text",
+   "key": "edid_now",
    "group": "Readings"
   },
   {
@@ -301,12 +367,12 @@
    "kind": "scalar",
    "as": "bool",
    "re": {
-    "re": "[pP][oO][wW][eE][rR]\\s+([oO][nN]|[oO][fF][fF])",
+    "re": "^[pP][oO][wW][eE][rR]\\s+([oO][nN]|[oO][fF][fF])",
     "names": [
      null
     ],
-    "m": false,
-    "a0": false,
+    "m": true,
+    "a0": true,
     "a1": false
    },
    "first": "#1",
@@ -317,39 +383,23 @@
    "kind": "scalar",
    "as": "bool",
    "re": {
-    "re": "[hH][dD][mM][iI]\\s+[iI][nN]\\s*:\\s*(\\w+)",
+    "re": "^[hH][dD][mM][iI]\\s+[iI][nN]\\s*:\\s*(\\w+)",
     "names": [
      null
     ],
-    "m": false,
-    "a0": false,
+    "m": true,
+    "a0": true,
     "a1": false
    },
    "first": "#1",
    "on": "^[cC][oO][nN][nN][eE][cC][tT]"
   },
   {
-   "key": "stream",
-   "kind": "each",
-   "as": "bool",
-   "re": {
-    "re": "\\b([eE][nN][aA][bB][lL][eE]|[dD][iI][sS][aA][bB][lL][eE])",
-    "names": [
-     null
-    ],
-    "m": false,
-    "a0": false,
-    "a1": false
-   },
-   "first": "#1",
-   "on": "^[eE][nN][aA][bB][lL][eE]"
-  },
-  {
    "key": "loop_stream",
    "kind": "scalar",
    "as": "bool",
    "re": {
-    "re": "\\b([eE][nN][aA][bB][lL][eE]|[dD][iI][sS][aA][bB][lL][eE])",
+    "re": "\\b([eE][nN][aA][bB][lL][eE]|[dD][iI][sS][aA][bB][lL][eE])\\s+[hH][dD][mM][iI]\\s+[lL][oO][oO][pP]\\s+[oO][uU][tT]\\s+[sS][tT][rR][eE][aA][mM]",
     "names": [
      null
     ],
@@ -358,22 +408,7 @@
     "a1": false
    },
    "first": "#1",
-   "on": "^[eE][nN][aA][bB][lL][eE]"
-  },
-  {
-   "key": "cat_dsc",
-   "kind": "each",
-   "as": "int",
-   "re": {
-    "re": "[dD][sS][cC]\\s+[mM][oO][dD][eE]\\s+(\\d)",
-    "names": [
-     null
-    ],
-    "m": false,
-    "a0": false,
-    "a1": false
-   },
-   "first": "#1"
+   "on": "^([eE][nN][aA][bB][lL][eE]|[oO][nN])"
   },
   {
    "key": "audio_mute",
@@ -390,6 +425,69 @@
    },
    "first": "#1",
    "on": "^1"
+  },
+  {
+   "key": "loop_link",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "^[hH][dD][mM][iI]\\s+[lL][oO][oO][pP]\\s+[oO][uU][tT]\\s*:\\s*(\\w+)",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^[cC][oO][nN][nN][eE][cC][tT]"
+  },
+  {
+   "key": "loop_hdcp",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "[lL][oO][oO][pP]\\s+[oO][uU][tT]\\s+[hH][dD][cC][pP]\\s+(\\w+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([eE][nN][aA][bB][lL][eE]|[oO][nN])"
+  },
+  {
+   "key": "cat_dsc",
+   "kind": "iv",
+   "as": "int",
+   "re": {
+    "re": "[cC][aA][tT]\\s+[oO][uU][tT][pP][uU][tT]\\s+(\\d)\\s+[dD][sS][cC]\\s+[mM][oO][dD][eE]\\s+(\\d)",
+    "names": [
+     "i",
+     "v"
+    ],
+    "m": true,
+    "a0": false,
+    "a1": false
+   },
+   "first": "i"
+  },
+  {
+   "key": "edid_now",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "[iI][nN][pP][uU][tT]\\s+[eE][dD][iI][dD]\\s*:\\s*(.+?)\\s*$",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": true
+   },
+   "first": "#1"
   },
   {
    "key": "version",
@@ -433,110 +531,14 @@
    ]
   },
   {
-   "cmd": "r cat 1 stream",
-   "keys": [
-    "stream"
-   ],
-   "qs": [
-    {
-     "q": 3,
-     "n": 1
-    }
-   ]
-  },
-  {
-   "cmd": "r cat 2 stream",
-   "keys": [
-    "stream"
-   ],
-   "qs": [
-    {
-     "q": 3,
-     "n": 2
-    }
-   ]
-  },
-  {
-   "cmd": "r cat 3 stream",
-   "keys": [
-    "stream"
-   ],
-   "qs": [
-    {
-     "q": 3,
-     "n": 3
-    }
-   ]
-  },
-  {
-   "cmd": "r cat 4 stream",
-   "keys": [
-    "stream"
-   ],
-   "qs": [
-    {
-     "q": 3,
-     "n": 4
-    }
-   ]
-  },
-  {
    "cmd": "r hdmi stream",
    "keys": [
     "loop_stream"
    ],
    "qs": [
     {
-     "q": 4,
+     "q": 3,
      "n": 0
-    }
-   ]
-  },
-  {
-   "cmd": "r cat 1 dsc mode",
-   "keys": [
-    "cat_dsc"
-   ],
-   "qs": [
-    {
-     "q": 5,
-     "n": 1
-    }
-   ]
-  },
-  {
-   "cmd": "r cat 2 dsc mode",
-   "keys": [
-    "cat_dsc"
-   ],
-   "qs": [
-    {
-     "q": 5,
-     "n": 2
-    }
-   ]
-  },
-  {
-   "cmd": "r cat 3 dsc mode",
-   "keys": [
-    "cat_dsc"
-   ],
-   "qs": [
-    {
-     "q": 5,
-     "n": 3
-    }
-   ]
-  },
-  {
-   "cmd": "r cat 4 dsc mode",
-   "keys": [
-    "cat_dsc"
-   ],
-   "qs": [
-    {
-     "q": 5,
-     "n": 4
     }
    ]
   },
@@ -547,7 +549,55 @@
    ],
    "qs": [
     {
+     "q": 4,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r link loop out 1",
+   "keys": [
+    "loop_link"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r hdmi hdcp",
+   "keys": [
+    "loop_hdcp"
+   ],
+   "qs": [
+    {
      "q": 6,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r cat 0 dsc mode",
+   "keys": [
+    "cat_dsc"
+   ],
+   "qs": [
+    {
+     "q": 7,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r edid in",
+   "keys": [
+    "edid_now"
+   ],
+   "qs": [
+    {
+     "q": 8,
      "n": 0
     }
    ]
@@ -559,7 +609,7 @@
    ],
    "qs": [
     {
-     "q": 7,
+     "q": 9,
      "n": 0
     }
    ]

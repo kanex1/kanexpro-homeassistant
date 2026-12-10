@@ -1438,6 +1438,10 @@ const HCSS = `
 .hm .rh b{font-size:17px}
 .hm .rh span,.hint{font-size:14px;color:var(--mut)}
 .hint{margin:-4px 2px 10px;line-height:1.4}
+.qp{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.qp .chip{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px;min-height:36px;padding:6px 12px}
+.qpe .chip[disabled]{opacity:.45;cursor:default}
+.qpe .chip .st{color:var(--or);margin-right:4px}
 .hm .src,.hm .so{width:auto}
 .hm .so .nm,.hm .dt .nm{font-size:15px}
 .hm .so .sl{font-size:13.5px;color:var(--ink2)}
@@ -1581,7 +1585,41 @@ const kxBoxName = (b) => (b.title && b.title !== b.model && !/\d+\.\d+\.\d+\.\d+
 
 class KanexProHome extends KanexProRouting {
   getCardSize() { return 12; }
-  _sigOf(h) { return [super._sigOf(h), this._htab || "", (h.config && h.config.location_name) || "", this._ren ? JSON.stringify(this._ren) : "", this._htab === "network" ? `${this._patAt || ""}|${this._patErr || ""}` : ""].join("^"); }
+  _loadAll() { super._loadAll(); this._loadPicks(); }
+  // quick picks (parity R5a): up to 4 sources per display, kept by Home Assistant (websocket kanexpro/picks)
+  _loadPicks() {
+    if (!this._hass || !this._hass.callWS) return;
+    Promise.resolve(this._hass.callWS({ type: "kanexpro/picks" })).then((r) => { this._picks = (r && r.picks) || {}; this._sig = null; this._render(); }, () => {});
+  }
+  _picksOf(d) { const ch = this._choices(d); return ((this._picks || {})[d.zone] || []).filter((x) => ch.includes(x)); }
+  // a display's quick picks as chips on its card: one tap routes (kanexpro.route, read back like any route)
+  _qpicks(d, st) {
+    const ps = this._picksOf(d);
+    if (!ps.length || st.na || this._armed()) return "";
+    return `<div class="qp" role="group" aria-label="${esc(d.name)} quick picks">` + ps.map((x) => {
+      const on = st.cur === x;   // what the box routes to it, screen or not
+      return `<button class="chip${on ? " on" : ""}" data-act="qpick" data-d="${d.i}" data-v="${esc(x)}" aria-pressed="${on}">${esc(this._lab(d, x))}</button>`;
+    }).join("") + `</div>`;
+  }
+  // in a display's sheet: star up to 4 of its sources as its quick picks
+  _qpEdit(d) {
+    const ch = this._choices(d);
+    if (!d.zone || ch.length < 2) return "";
+    const ps = this._picksOf(d), full = ps.length >= 4;
+    let o = `<div class="lab">Quick picks on its card · ${ps.length} of 4</div><div class="qp qpe" role="group" aria-label="${esc(d.name)} quick picks">`;
+    for (const x of ch) {
+      const on = ps.includes(x);
+      o += `<button class="chip${on ? " on" : ""}" data-act="qpedit" data-d="${d.i}" data-v="${esc(x)}" aria-pressed="${on}"${!on && full ? " disabled" : ""}><span class="st">${on ? "★" : "☆"}</span>${esc(this._lab(d, x))}</button>`;
+    }
+    return o + `</div>`;
+  }
+  _sheetHTML() {
+    const o = super._sheetHTML(), sh = this._sheet;
+    if (!o || !sh || sh.kind !== "open") return o;
+    const d = this._site.video[sh.d];
+    return d ? o.slice(0, -12) + this._qpEdit(d) + o.slice(-12) : o;
+  }
+  _sigOf(h) { return [super._sigOf(h), JSON.stringify(this._picks || {}), this._htab || "", (h.config && h.config.location_name) || "", this._ren ? JSON.stringify(this._ren) : "", this._htab === "network" ? `${this._patAt || ""}|${this._patErr || ""}` : ""].join("^"); }
 
   // a display whose controller reads no screen on its output is "off" to Home Assistant: say which it is
   _dec(d) {
@@ -1676,6 +1714,7 @@ class KanexProHome extends KanexProRouting {
       if (t && !st.na) o += `<dt>Box says</dt><dd>${esc(st.none ? "Nothing" : this._lab(d, st.cur))} · ${esc(t)}</dd>`;
     }
     o += `</dl>`;
+    o += this._qpicks(d, st);
     if (full) o += this._power(d, st);
     return o + `</div></div>`;
   }
@@ -2186,6 +2225,26 @@ class KanexProHome extends KanexProRouting {
       if (tv.length) said.push(`${tv.length} screen${tv.length > 1 ? "s" : ""} ${on ? "on" : "off"}`);
       if (pic.length + zn.length) said.push(`${pic.length + zn.length} picture${pic.length + zn.length > 1 ? "s" : ""} ${on ? "on" : "off"}`);
       this._say(`${r.name}: ${said.join(" · ")}`); this._sig = null; this._render(); return;
+    }
+    if (ds.act === "qpick") {
+      if (e) e.stopPropagation();
+      const d = this._site.video[+ds.d];
+      if (!d) return;
+      const s = this._site.srcs.find((x) => x.box === d.box && x.name === ds.v) || { name: ds.v, show: this._lab(d, ds.v), box: d.box };
+      this._route([d], s); return;
+    }
+    if (ds.act === "qpedit") {
+      if (e) e.stopPropagation();
+      const d = this._site.video[+ds.d];
+      if (!d || !d.zone) return;
+      const was = this._picksOf(d), on = was.includes(ds.v);
+      if (!on && was.length >= 4) { this._say("Up to 4 quick picks"); return; }
+      const now = on ? was.filter((x) => x !== ds.v) : was.concat([ds.v]);
+      this._picks = { ...(this._picks || {}), [d.zone]: now };
+      Promise.resolve(this._hass.callWS({ type: "kanexpro/picks/set", entity_id: d.zone, sources: now }))
+        .then(() => this._loadPicks(), (err) => { this._picks = { ...(this._picks || {}), [d.zone]: was }; this._say((err && err.message) || "Not kept"); this._sig = null; this._render(); });
+      this._say(on ? `${this._lab(d, ds.v)} off ${d.name}'s quick picks` : `${this._lab(d, ds.v)} on ${d.name}'s quick picks`);
+      this._sig = null; this._render(); return;
     }
     if (ds.act === "pset") {
       e.stopPropagation();

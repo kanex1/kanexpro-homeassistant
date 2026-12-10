@@ -18,6 +18,7 @@
 - kanexpro.rename_preset: a saved preset under a new name (same displays, same sources); save_preset same_displays: true
   saves over a preset keeping only the displays it already holds (the page's Update).
 - websocket kanexpro/presets: the saved presets, for the card.
+- websocket kanexpro/picks, kanexpro/picks/set: each display's quick picks (picks.py, parity R5a).
 - kanexpro.rename (and websocket kanexpro/rename, the page's pencil): a box, a source or a display renamed the way the
   KanexPro app does; written into the box where it keeps its own name, read back, and set as Home Assistant's name
   (rename.py). Target one entity or one device; source / display pick that one on a controller ("Encoder 2", 2).
@@ -41,6 +42,7 @@ except ImportError:
     from homeassistant.helpers.service import async_extract_referenced_entity_ids as _extract_referenced
 from homeassistant.helpers.storage import Store
 
+from . import picks as pk
 from . import rename as rn
 from . import room as rm
 from .const import DOMAIN
@@ -417,6 +419,7 @@ async def async_setup_services(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_presets)
     websocket_api.async_register_command(hass, ws_rename)
     websocket_api.async_register_command(hass, ws_room)
+    pk.async_register(hass)
 
 
 def _box_buttons(hass: HomeAssistant, call: ServiceCall) -> List[str]:
