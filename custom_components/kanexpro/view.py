@@ -101,6 +101,21 @@ def extra_ctls(box: Any) -> List[Dict[str, Any]]:
     return out
 
 
+PAGE_PARTS = (("audio", "_audio_out%d"), ("usb", "_usb_out%d"))
+
+
+def parts_of(box: Any, src: Dict[str, Any]) -> List[str]:
+    """The signals a controller's decoder can take from another encoder on their own (kanexpro.route signals): its
+    Sound from and USB from part-routes, where the controller has them. Only a controller's own decoder (the box's own
+    breakaway); they read nothing back, so the page says what it last sent, not what the box plays."""
+    end = endpoint_of(box.p, src)
+    if not end or end[0] != "dec":
+        return []
+    n = int(end[1])
+    names = {c["name"] for c in box.ctls() if c.get("op") in BREAKAWAY_OPS}
+    return [sig for sig, tail in PAGE_PARTS if any(x.endswith(tail % n) for x in names)]
+
+
 def row_value(box: Any, ctl: Dict[str, Any]) -> Any:
     role, n, f = ctl["ctlrow"]
     row = ((getattr(box, "ctl_seen", None) or {}).get(role) or {}).get(n)
@@ -172,6 +187,9 @@ def layout(box: Any, zones: List[Tuple[Dict[str, Any], Dict[str, Any]]]) -> Dict
         elif tv and tv.get("kind") == "toggle":
             d["tv"] = tv["name"]
         if src:
+            pa = parts_of(box, src)
+            if pa:
+                d["parts"] = pa
             scr = "screen_out%d" % ((src.get("fixed") or {}).get("out") or 0)
             if now is not None and ("dec", _num(scr)) in now:
                 d["screen"] = scr

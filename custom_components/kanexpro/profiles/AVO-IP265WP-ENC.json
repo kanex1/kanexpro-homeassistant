@@ -1,6 +1,6 @@
 {
  "model": "AVO-IP265WP-ENC",
- "version": "1.0.38",
+ "version": "1.0.39",
  "wire": {
   "end": "\r\n",
   "port": 23,

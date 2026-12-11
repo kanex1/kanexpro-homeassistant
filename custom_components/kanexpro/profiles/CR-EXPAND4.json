@@ -1,6 +1,6 @@
 {
  "model": "CR-EXPAND4",
- "version": "1.0.50",
+ "version": "1.0.52",
  "wire": {
   "end": "!",
   "port": 8005,

@@ -1,6 +1,6 @@
 {
  "model": "SP-1X8HD150M",
- "version": "1.0.38",
+ "version": "1.0.44",
  "wire": {
   "end": "!",
   "port": 8001,
@@ -64,28 +64,15 @@
     }
    ]
   },
-  "downscale": {
-   "Cmd": "s hdbt {out} downscale mode {on}",
+  "hdcp": {
+   "Cmd": "s hdbt {out} hdcp {on}",
    "Args": [
     {
      "Name": "out",
      "Bool": false,
-     "Lo": 1,
+     "Lo": 0,
      "Hi": 8
     },
-    {
-     "Name": "on",
-     "Bool": true,
-     "On": "1",
-     "Off": "0",
-     "Lo": 0,
-     "Hi": 0
-    }
-   ]
-  },
-  "loop_downscale": {
-   "Cmd": "s loopout downscale mode {on}",
-   "Args": [
     {
      "Name": "on",
      "Bool": true,
@@ -131,7 +118,6 @@
     "out": 1
    },
    "value": "on",
-   "key": "stream",
    "idx": 1,
    "group": "Picture"
   },
@@ -144,7 +130,6 @@
     "out": 2
    },
    "value": "on",
-   "key": "stream",
    "idx": 2,
    "group": "Picture"
   },
@@ -157,7 +142,6 @@
     "out": 3
    },
    "value": "on",
-   "key": "stream",
    "idx": 3,
    "group": "Picture"
   },
@@ -170,7 +154,6 @@
     "out": 4
    },
    "value": "on",
-   "key": "stream",
    "idx": 4,
    "group": "Picture"
   },
@@ -183,7 +166,6 @@
     "out": 5
    },
    "value": "on",
-   "key": "stream",
    "idx": 5,
    "group": "Picture"
   },
@@ -196,7 +178,6 @@
     "out": 6
    },
    "value": "on",
-   "key": "stream",
    "idx": 6,
    "group": "Picture"
   },
@@ -209,7 +190,6 @@
     "out": 7
    },
    "value": "on",
-   "key": "stream",
    "idx": 7,
    "group": "Picture"
   },
@@ -222,7 +202,6 @@
     "out": 8
    },
    "value": "on",
-   "key": "stream",
    "idx": 8,
    "group": "Picture"
   },
@@ -237,117 +216,107 @@
    "group": "Picture"
   },
   {
-   "name": "downscale_out1",
-   "label": "HDBaseT out 1 Scale down",
+   "name": "hdcp_out1",
+   "label": "HDBaseT out 1 HDCP",
    "kind": "toggle",
-   "op": "downscale",
+   "op": "hdcp",
    "fixed": {
     "out": 1
    },
    "value": "on",
-   "key": "downscale",
+   "key": "hdcp",
    "idx": 1,
    "group": "Picture"
   },
   {
-   "name": "downscale_out2",
-   "label": "HDBaseT out 2 Scale down",
+   "name": "hdcp_out2",
+   "label": "HDBaseT out 2 HDCP",
    "kind": "toggle",
-   "op": "downscale",
+   "op": "hdcp",
    "fixed": {
     "out": 2
    },
    "value": "on",
-   "key": "downscale",
+   "key": "hdcp",
    "idx": 2,
    "group": "Picture"
   },
   {
-   "name": "downscale_out3",
-   "label": "HDBaseT out 3 Scale down",
+   "name": "hdcp_out3",
+   "label": "HDBaseT out 3 HDCP",
    "kind": "toggle",
-   "op": "downscale",
+   "op": "hdcp",
    "fixed": {
     "out": 3
    },
    "value": "on",
-   "key": "downscale",
+   "key": "hdcp",
    "idx": 3,
    "group": "Picture"
   },
   {
-   "name": "downscale_out4",
-   "label": "HDBaseT out 4 Scale down",
+   "name": "hdcp_out4",
+   "label": "HDBaseT out 4 HDCP",
    "kind": "toggle",
-   "op": "downscale",
+   "op": "hdcp",
    "fixed": {
     "out": 4
    },
    "value": "on",
-   "key": "downscale",
+   "key": "hdcp",
    "idx": 4,
    "group": "Picture"
   },
   {
-   "name": "downscale_out5",
-   "label": "HDBaseT out 5 Scale down",
+   "name": "hdcp_out5",
+   "label": "HDBaseT out 5 HDCP",
    "kind": "toggle",
-   "op": "downscale",
+   "op": "hdcp",
    "fixed": {
     "out": 5
    },
    "value": "on",
-   "key": "downscale",
+   "key": "hdcp",
    "idx": 5,
    "group": "Picture"
   },
   {
-   "name": "downscale_out6",
-   "label": "HDBaseT out 6 Scale down",
+   "name": "hdcp_out6",
+   "label": "HDBaseT out 6 HDCP",
    "kind": "toggle",
-   "op": "downscale",
+   "op": "hdcp",
    "fixed": {
     "out": 6
    },
    "value": "on",
-   "key": "downscale",
+   "key": "hdcp",
    "idx": 6,
    "group": "Picture"
   },
   {
-   "name": "downscale_out7",
-   "label": "HDBaseT out 7 Scale down",
+   "name": "hdcp_out7",
+   "label": "HDBaseT out 7 HDCP",
    "kind": "toggle",
-   "op": "downscale",
+   "op": "hdcp",
    "fixed": {
     "out": 7
    },
    "value": "on",
-   "key": "downscale",
+   "key": "hdcp",
    "idx": 7,
    "group": "Picture"
   },
   {
-   "name": "downscale_out8",
-   "label": "HDBaseT out 8 Scale down",
+   "name": "hdcp_out8",
+   "label": "HDBaseT out 8 HDCP",
    "kind": "toggle",
-   "op": "downscale",
+   "op": "hdcp",
    "fixed": {
     "out": 8
    },
    "value": "on",
-   "key": "downscale",
+   "key": "hdcp",
    "idx": 8,
-   "group": "Picture"
-  },
-  {
-   "name": "loop_downscale",
-   "label": "Scale down the HDMI loop out",
-   "kind": "toggle",
-   "op": "loop_downscale",
-   "fixed": {},
-   "value": "on",
-   "key": "loop_downscale",
    "group": "Picture"
   },
   {
@@ -443,7 +412,7 @@
    "kind": "scalar",
    "as": "bool",
    "re": {
-    "re": "(?:[hH][dD][mM][iI]\\s+[iI][nN]|[iI][nN][pP][uU][tT])\\s*:\\s*(\\w+)",
+    "re": "[hH][dD][mM][iI]\\s+[iI][nN]\\s*:\\s*(\\w+)",
     "names": [
      null
     ],
@@ -453,38 +422,6 @@
    },
    "first": "#1",
    "on": "^[cC][oO][nN][nN][eE][cC][tT]"
-  },
-  {
-   "key": "loop_connected",
-   "kind": "scalar",
-   "as": "bool",
-   "re": {
-    "re": "[lL][oO][oO][pP]\\s*[oO][uU][tT]\\s*:\\s*(\\w+)",
-    "names": [
-     null
-    ],
-    "m": false,
-    "a0": false,
-    "a1": false
-   },
-   "first": "#1",
-   "on": "^[cC][oO][nN][nN][eE][cC][tT]"
-  },
-  {
-   "key": "stream",
-   "kind": "each",
-   "as": "bool",
-   "re": {
-    "re": "\\b([eE][nN][aA][bB][lL][eE]|[dD][iI][sS][aA][bB][lL][eE])",
-    "names": [
-     null
-    ],
-    "m": false,
-    "a0": false,
-    "a1": false
-   },
-   "first": "#1",
-   "on": "^[eE][nN][aA][bB][lL][eE]"
   },
   {
    "key": "loop_stream",
@@ -503,27 +440,11 @@
    "on": "^[eE][nN][aA][bB][lL][eE]"
   },
   {
-   "key": "downscale",
-   "kind": "each",
-   "as": "bool",
-   "re": {
-    "re": "[dD][oO][wW][nN][sS][cC][aA][lL][eE]\\s+([oO][nN]|[oO][fF][fF])",
-    "names": [
-     null
-    ],
-    "m": false,
-    "a0": false,
-    "a1": false
-   },
-   "first": "#1",
-   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
-  },
-  {
-   "key": "loop_downscale",
+   "key": "loop_connected",
    "kind": "scalar",
    "as": "bool",
    "re": {
-    "re": "[dD][oO][wW][nN][sS][cC][aA][lL][eE]\\s+([oO][nN]|[oO][fF][fF])",
+    "re": "[lL][oO][oO][pP]\\s*[oO][uU][tT]\\s*:\\s*(\\w+)",
     "names": [
      null
     ],
@@ -532,14 +453,30 @@
     "a1": false
    },
    "first": "#1",
-   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+   "on": "^[cC][oO][nN][nN][eE][cC][tT]"
+  },
+  {
+   "key": "hdcp",
+   "kind": "each",
+   "as": "bool",
+   "re": {
+    "re": "\\b([eE][nN][aA][bB][lL][eE]|[dD][iI][sS][aA][bB][lL][eE])",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^[eE][nN][aA][bB][lL][eE]"
   },
   {
    "key": "version",
    "kind": "scalar",
    "as": "str",
    "re": {
-    "re": "[aA][pP][pP]\\s*:\\s*[vV]?([\\d.]+)",
+    "re": "[mM][cC][uU]\\s+[aA][pP][pP]\\s*:\\s*[vV]?([\\d.]+)",
     "names": [
      null
     ],
@@ -576,9 +513,9 @@
    ]
   },
   {
-   "cmd": "r link out 0",
+   "cmd": "r hdmi stream",
    "keys": [
-    "loop_connected"
+    "loop_stream"
    ],
    "qs": [
     {
@@ -588,218 +525,110 @@
    ]
   },
   {
-   "cmd": "r hdbt 1 stream",
+   "cmd": "r link loop out 1",
    "keys": [
-    "stream"
+    "loop_connected"
    ],
    "qs": [
     {
      "q": 4,
-     "n": 1
+     "n": 0
     }
    ]
   },
   {
-   "cmd": "r hdbt 2 stream",
+   "cmd": "r hdbt 1 hdcp",
    "keys": [
-    "stream"
-   ],
-   "qs": [
-    {
-     "q": 4,
-     "n": 2
-    }
-   ]
-  },
-  {
-   "cmd": "r hdbt 3 stream",
-   "keys": [
-    "stream"
-   ],
-   "qs": [
-    {
-     "q": 4,
-     "n": 3
-    }
-   ]
-  },
-  {
-   "cmd": "r hdbt 4 stream",
-   "keys": [
-    "stream"
-   ],
-   "qs": [
-    {
-     "q": 4,
-     "n": 4
-    }
-   ]
-  },
-  {
-   "cmd": "r hdbt 5 stream",
-   "keys": [
-    "stream"
-   ],
-   "qs": [
-    {
-     "q": 4,
-     "n": 5
-    }
-   ]
-  },
-  {
-   "cmd": "r hdbt 6 stream",
-   "keys": [
-    "stream"
-   ],
-   "qs": [
-    {
-     "q": 4,
-     "n": 6
-    }
-   ]
-  },
-  {
-   "cmd": "r hdbt 7 stream",
-   "keys": [
-    "stream"
-   ],
-   "qs": [
-    {
-     "q": 4,
-     "n": 7
-    }
-   ]
-  },
-  {
-   "cmd": "r hdbt 8 stream",
-   "keys": [
-    "stream"
-   ],
-   "qs": [
-    {
-     "q": 4,
-     "n": 8
-    }
-   ]
-  },
-  {
-   "cmd": "r hdmi stream",
-   "keys": [
-    "loop_stream"
+    "hdcp"
    ],
    "qs": [
     {
      "q": 5,
-     "n": 0
-    }
-   ]
-  },
-  {
-   "cmd": "r hdbt 1 downscale mode",
-   "keys": [
-    "downscale"
-   ],
-   "qs": [
-    {
-     "q": 6,
      "n": 1
     }
    ]
   },
   {
-   "cmd": "r hdbt 2 downscale mode",
+   "cmd": "r hdbt 2 hdcp",
    "keys": [
-    "downscale"
+    "hdcp"
    ],
    "qs": [
     {
-     "q": 6,
+     "q": 5,
      "n": 2
     }
    ]
   },
   {
-   "cmd": "r hdbt 3 downscale mode",
+   "cmd": "r hdbt 3 hdcp",
    "keys": [
-    "downscale"
+    "hdcp"
    ],
    "qs": [
     {
-     "q": 6,
+     "q": 5,
      "n": 3
     }
    ]
   },
   {
-   "cmd": "r hdbt 4 downscale mode",
+   "cmd": "r hdbt 4 hdcp",
    "keys": [
-    "downscale"
+    "hdcp"
    ],
    "qs": [
     {
-     "q": 6,
+     "q": 5,
      "n": 4
     }
    ]
   },
   {
-   "cmd": "r hdbt 5 downscale mode",
+   "cmd": "r hdbt 5 hdcp",
    "keys": [
-    "downscale"
+    "hdcp"
    ],
    "qs": [
     {
-     "q": 6,
+     "q": 5,
      "n": 5
     }
    ]
   },
   {
-   "cmd": "r hdbt 6 downscale mode",
+   "cmd": "r hdbt 6 hdcp",
    "keys": [
-    "downscale"
+    "hdcp"
    ],
    "qs": [
     {
-     "q": 6,
+     "q": 5,
      "n": 6
     }
    ]
   },
   {
-   "cmd": "r hdbt 7 downscale mode",
+   "cmd": "r hdbt 7 hdcp",
    "keys": [
-    "downscale"
+    "hdcp"
    ],
    "qs": [
     {
-     "q": 6,
+     "q": 5,
      "n": 7
     }
    ]
   },
   {
-   "cmd": "r hdbt 8 downscale mode",
+   "cmd": "r hdbt 8 hdcp",
    "keys": [
-    "downscale"
+    "hdcp"
    ],
    "qs": [
     {
-     "q": 6,
+     "q": 5,
      "n": 8
-    }
-   ]
-  },
-  {
-   "cmd": "r loopout downscale mode",
-   "keys": [
-    "loop_downscale"
-   ],
-   "qs": [
-    {
-     "q": 7,
-     "n": 0
     }
    ]
   },
@@ -810,7 +639,7 @@
    ],
    "qs": [
     {
-     "q": 8,
+     "q": 6,
      "n": 0
     }
    ]

@@ -1,6 +1,6 @@
 {
  "model": "SW-4X2PS-70M",
- "version": "1.0.47",
+ "version": "1.0.50",
  "wire": {
   "end": "\r\n",
   "port": 8000,
@@ -8,7 +8,7 @@
   "timeout": 1.5
  },
  "refuse": {
-  "re": "(^[eE]0\\d\\b|\\b[eE][rR][rR][oO][rR]\\b|[uU][nN][kK][nN][oO][wW][nN]|[iI][nN][vV][aA][lL][iI][dD]|[nN][oO][tT] [rR][eE][aA][dD][yY])",
+  "re": "(^[eE]0\\d\\b|\\b[eE][rR][rR][oO][rR]\\b|[uU][nN][kK][nN][oO][wW][nN]|[iI][nN][vV][aA][lL][iI][dD]|[nN][oO][tT] [rR][eE][aA][dD][yY]|[pP][oO][wW][eE][rR] [iI][sS] [oO][fF][fF])",
   "names": [
    null
   ],

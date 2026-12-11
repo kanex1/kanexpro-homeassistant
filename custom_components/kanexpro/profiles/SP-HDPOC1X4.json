@@ -1,6 +1,6 @@
 {
  "model": "SP-HDPOC1X4",
- "version": "1.0.38",
+ "version": "1.0.43",
  "wire": {
   "end": "!",
   "port": 8001,
@@ -60,14 +60,8 @@
    ]
   },
   "hdcp": {
-   "Cmd": "s cat {out} hdcp {on}",
+   "Cmd": "s cat 0 hdcp {on}",
    "Args": [
-    {
-     "Name": "out",
-     "Bool": false,
-     "Lo": 0,
-     "Hi": 4
-    },
     {
      "Name": "on",
      "Bool": true,
@@ -92,14 +86,8 @@
    ]
   },
   "cat_dsc": {
-   "Cmd": "s cat {out} dsc mode {x}",
+   "Cmd": "s cat 0 dsc mode {x}",
    "Args": [
-    {
-     "Name": "out",
-     "Bool": false,
-     "Lo": 0,
-     "Hi": 4
-    },
     {
      "Name": "x",
      "Bool": false,
@@ -182,51 +170,13 @@
    "group": "Picture"
   },
   {
-   "name": "hdcp_out1",
-   "label": "CAT out 1 HDCP",
+   "name": "hdcp",
+   "label": "HDCP on the CAT outs",
    "kind": "toggle",
    "op": "hdcp",
-   "fixed": {
-    "out": 1
-   },
+   "fixed": {},
    "value": "on",
-   "idx": 1,
-   "group": "Picture"
-  },
-  {
-   "name": "hdcp_out2",
-   "label": "CAT out 2 HDCP",
-   "kind": "toggle",
-   "op": "hdcp",
-   "fixed": {
-    "out": 2
-   },
-   "value": "on",
-   "idx": 2,
-   "group": "Picture"
-  },
-  {
-   "name": "hdcp_out3",
-   "label": "CAT out 3 HDCP",
-   "kind": "toggle",
-   "op": "hdcp",
-   "fixed": {
-    "out": 3
-   },
-   "value": "on",
-   "idx": 3,
-   "group": "Picture"
-  },
-  {
-   "name": "hdcp_out4",
-   "label": "CAT out 4 HDCP",
-   "kind": "toggle",
-   "op": "hdcp",
-   "fixed": {
-    "out": 4
-   },
-   "value": "on",
-   "idx": 4,
+   "key": "hdcp",
    "group": "Picture"
   },
   {
@@ -240,13 +190,11 @@
    "group": "Picture"
   },
   {
-   "name": "cat_dsc_out1",
-   "label": "CAT out 1 Cable length mode",
+   "name": "cat_dsc",
+   "label": "Cable length mode (all CAT outs)",
    "kind": "combo",
    "op": "cat_dsc",
-   "fixed": {
-    "out": 1
-   },
+   "fixed": {},
    "value": "x",
    "choices": [
     "Normal",
@@ -255,64 +203,6 @@
    ],
    "lo": 1,
    "key": "cat_dsc",
-   "idx": 1,
-   "group": "Picture"
-  },
-  {
-   "name": "cat_dsc_out2",
-   "label": "CAT out 2 Cable length mode",
-   "kind": "combo",
-   "op": "cat_dsc",
-   "fixed": {
-    "out": 2
-   },
-   "value": "x",
-   "choices": [
-    "Normal",
-    "35 m cable",
-    "70 m cable"
-   ],
-   "lo": 1,
-   "key": "cat_dsc",
-   "idx": 2,
-   "group": "Picture"
-  },
-  {
-   "name": "cat_dsc_out3",
-   "label": "CAT out 3 Cable length mode",
-   "kind": "combo",
-   "op": "cat_dsc",
-   "fixed": {
-    "out": 3
-   },
-   "value": "x",
-   "choices": [
-    "Normal",
-    "35 m cable",
-    "70 m cable"
-   ],
-   "lo": 1,
-   "key": "cat_dsc",
-   "idx": 3,
-   "group": "Picture"
-  },
-  {
-   "name": "cat_dsc_out4",
-   "label": "CAT out 4 Cable length mode",
-   "kind": "combo",
-   "op": "cat_dsc",
-   "fixed": {
-    "out": 4
-   },
-   "value": "x",
-   "choices": [
-    "Normal",
-    "35 m cable",
-    "70 m cable"
-   ],
-   "lo": 1,
-   "key": "cat_dsc",
-   "idx": 4,
    "group": "Picture"
   },
   {
@@ -443,6 +333,22 @@
    "on": "^[cC][oO][nN][nN][eE][cC][tT]"
   },
   {
+   "key": "hdcp",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "[cC][aA][tT]\\s+[oO][uU][tT][pP][uU][tT]\\s+1\\s+[hH][dD][cC][pP]\\s+(\\w+)",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([eE][nN][aA][bB][lL][eE]|[oO][nN])"
+  },
+  {
    "key": "loop_hdcp",
    "kind": "scalar",
    "as": "bool",
@@ -460,19 +366,18 @@
   },
   {
    "key": "cat_dsc",
-   "kind": "iv",
+   "kind": "scalar",
    "as": "int",
    "re": {
-    "re": "[cC][aA][tT]\\s+[oO][uU][tT][pP][uU][tT]\\s+(\\d)\\s+[dD][sS][cC]\\s+[mM][oO][dD][eE]\\s+(\\d)",
+    "re": "[cC][aA][tT]\\s+[oO][uU][tT][pP][uU][tT]\\s+1\\s+[dD][sS][cC]\\s+[mM][oO][dD][eE]\\s+(\\d)",
     "names": [
-     "i",
-     "v"
+     null
     ],
     "m": true,
     "a0": false,
     "a1": false
    },
-   "first": "i"
+   "first": "#1"
   },
   {
    "key": "edid_now",
@@ -567,13 +472,25 @@
    ]
   },
   {
+   "cmd": "r cat 0 hdcp",
+   "keys": [
+    "hdcp"
+   ],
+   "qs": [
+    {
+     "q": 6,
+     "n": 0
+    }
+   ]
+  },
+  {
    "cmd": "r hdmi hdcp",
    "keys": [
     "loop_hdcp"
    ],
    "qs": [
     {
-     "q": 6,
+     "q": 7,
      "n": 0
     }
    ]
@@ -585,7 +502,7 @@
    ],
    "qs": [
     {
-     "q": 7,
+     "q": 8,
      "n": 0
     }
    ]
@@ -597,7 +514,7 @@
    ],
    "qs": [
     {
-     "q": 8,
+     "q": 9,
      "n": 0
     }
    ]
@@ -609,7 +526,7 @@
    ],
    "qs": [
     {
-     "q": 9,
+     "q": 10,
      "n": 0
     }
    ]

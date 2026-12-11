@@ -41,6 +41,9 @@ def load_profile(model: str) -> Dict[str, Any]:
         return json.load(fh)
 
 
+INDEX_TOKENS = ("[0-9]+", "\\d+")
+
+
 class Pattern:
     """A reply pattern, matched line by line: m = any line; a0 = the first line only; a1 = the last line only."""
 
@@ -49,6 +52,10 @@ class Pattern:
         if box is not None:
             src = src.replace("{box}", box)
         self.re = re.compile(src)
+        cut = src.find("(")
+        head = src if cut < 0 else src[:cut]
+        self.src = src if any(t in head for t in INDEX_TOKENS) else None
+        self._by_n: Dict[int, "re.Pattern[str]"] = {}
         self.names: List[Optional[str]] = spec.get("names", [])
         self.m = spec.get("m", True)
         self.a0 = spec.get("a0", False)
@@ -73,6 +80,25 @@ class Pattern:
     def first(self, lines: List[str]) -> Optional[Dict[str, str]]:
         for line in self._lines(lines):
             mt = self.re.search(line)
+            if mt:
+                return self._caps(mt)
+        return None
+
+    def first_for(self, lines: List[str], n: Optional[int]) -> Optional[Dict[str, str]]:
+        """first, but for a numbered read only a line that names n itself (any leading zeros)."""
+        if self.src is None or n is None:
+            return self.first(lines)
+        rx = self._by_n.get(n)
+        if rx is None:
+            src = self.src
+            for t in INDEX_TOKENS:
+                i = src.find(t)
+                if 0 <= i < (src.find("(") if "(" in src else len(src)):
+                    src = src[:i] + "0*%d(?![0-9])" % int(n) + src[i + len(t):]
+                    break
+            rx = self._by_n[n] = re.compile(src)
+        for line in self._lines(lines):
+            mt = rx.search(line)
             if mt:
                 return self._caps(mt)
         return None
@@ -322,7 +348,7 @@ class Box:
             if q["kind"] == "inout":
                 if len(q["pat"].all(lines)) < len(self.p["outputs"]):
                     return False
-            elif q["pat"].first(lines) is None:
+            elif (q["pat"].first_for(lines, qn.get("n")) if q["kind"] == "each" else q["pat"].first(lines)) is None:
                 return False
         return want_join <= got_join
 
@@ -372,7 +398,7 @@ class Box:
         else:
             if q.get("join"):
                 lines = [" ".join(lines)]
-            c = q["pat"].first(lines)
+            c = q["pat"].first_for(lines, n) if kind == "each" else q["pat"].first(lines)
             if c and c.get(q["first"]) is not None:
                 v = self.value(q, c[q["first"]])
                 if v is not None:

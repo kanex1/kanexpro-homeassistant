@@ -100,6 +100,8 @@ input[type=range]{flex:1;min-width:90px;accent-color:var(--or)}
 `;
 
 const NOTHING = new Set(["nothing", "off", "none"]);
+// a display's part-routes on its sheet (parity R6, R7): [the label over its chips, the short word in a toast]
+const PART_WORDS = { audio: ["Sound from", "sound"], usb: ["Keyboard and mouse from", "keyboard and mouse"] };
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const dead = (st) => !st || st.state === "unavailable";
 
@@ -1440,7 +1442,8 @@ const HCSS = `
 .hint{margin:-4px 2px 10px;line-height:1.4}
 .qp{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
 .qp .chip{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px;min-height:36px;padding:6px 12px}
-.qpe .chip[disabled]{opacity:.45;cursor:default}
+.qpe .chip[disabled],.pts .chip[disabled]{opacity:.45;cursor:default}
+.ptn{color:var(--mut);font-size:13px;line-height:1.35;margin:2px 0 0}.ptn.b{color:var(--bad,#c0392b)}
 .qpe .chip .st{color:var(--or);margin-right:4px}
 .hm .src,.hm .so{width:auto}
 .hm .so .nm,.hm .dt .nm{font-size:15px}
@@ -1613,13 +1616,35 @@ class KanexProHome extends KanexProRouting {
     }
     return o + `</div>`;
   }
+  // in a display's sheet: its sound and its keyboard and mouse from another source, apart from the picture (parity R6,
+  // R7; kanexpro.route signals [audio] / [usb]). The box reads neither back, so the page says what it last sent here.
+  _partsEdit(d) {
+    const ps = (d.parts || []).filter((x) => PART_WORDS[x]), ch = this._choices(d);
+    if (!d.zone || !ps.length || ch.length < 2 || this._dec(d).na) return "";
+    let o = "";
+    for (const sig of ps) {
+      const [lab, short] = PART_WORDS[sig], sent = (this._partSent || {})[d.zone + "|" + sig];
+      const said = !sent ? `Not sent from this page yet · the box does not say which it uses`
+        : sent.ok === false ? `${this._lab(d, sent.v)} did not go: ${sent.err || "the box refused"}`
+        : sent.busy ? `Sending ${this._lab(d, sent.v)}…`
+        : `Sent ${this._lab(d, sent.v)} at ${sent.at} · the box does not say which it uses`;
+      o += `<div class="lab">${esc(lab)}</div><div class="ptn${sent && sent.ok === false ? " b" : ""}">${esc(said)}</div>`;
+      o += `<div class="qp pts" role="group" aria-label="${esc(d.name)} ${esc(short)}">`;
+      for (const x of ch) {
+        const on = !!sent && !sent.busy && sent.ok !== false && sent.v === x;
+        o += `<button class="chip${on ? " on" : ""}" data-act="part" data-d="${d.i}" data-sig="${sig}" data-v="${esc(x)}" aria-pressed="${on}"${sent && sent.busy ? " disabled" : ""}>${esc(this._lab(d, x))}</button>`;
+      }
+      o += `</div>`;
+    }
+    return o;
+  }
   _sheetHTML() {
     const o = super._sheetHTML(), sh = this._sheet;
     if (!o || !sh || sh.kind !== "open") return o;
     const d = this._site.video[sh.d];
-    return d ? o.slice(0, -12) + this._qpEdit(d) + o.slice(-12) : o;
+    return d ? o.slice(0, -12) + this._qpEdit(d) + this._partsEdit(d) + o.slice(-12) : o;
   }
-  _sigOf(h) { return [super._sigOf(h), JSON.stringify(this._picks || {}), this._htab || "", (h.config && h.config.location_name) || "", this._ren ? JSON.stringify(this._ren) : "", this._htab === "network" ? `${this._patAt || ""}|${this._patErr || ""}` : ""].join("^"); }
+  _sigOf(h) { return [super._sigOf(h), JSON.stringify(this._picks || {}), JSON.stringify(this._partSent || {}), this._htab || "", (h.config && h.config.location_name) || "", this._ren ? JSON.stringify(this._ren) : "", this._htab === "network" ? `${this._patAt || ""}|${this._patErr || ""}` : ""].join("^"); }
 
   // a display whose controller reads no screen on its output is "off" to Home Assistant: say which it is
   _dec(d) {
@@ -2232,6 +2257,20 @@ class KanexProHome extends KanexProRouting {
       if (!d) return;
       const s = this._site.srcs.find((x) => x.box === d.box && x.name === ds.v) || { name: ds.v, show: this._lab(d, ds.v), box: d.box };
       this._route([d], s); return;
+    }
+    if (ds.act === "part") {
+      if (e) e.stopPropagation();
+      const d = this._site.video[+ds.d], sig = ds.sig;
+      if (!d || !d.zone || !PART_WORDS[sig]) return;
+      const k = d.zone + "|" + sig, put = (x) => { this._partSent = { ...(this._partSent || {}), [k]: x }; this._sig = null; this._render(); };
+      const at = () => { try { return new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); } catch { return ""; } };
+      put({ v: ds.v, busy: true });
+      Promise.resolve(this._hass.callService("kanexpro", "route", { entity_id: d.zone, source: ds.v, signals: [sig] }, undefined, false, true)).then((r) => {
+        const x = ((r && r.response) || r || {}).displays || {}, mine = x[d.zone] || Object.values(x)[0] || {};
+        if (mine.ok === false) { put({ v: ds.v, ok: false, err: mine.error || "" }); this._say(`${PART_WORDS[sig][1]}: did not go`); return; }
+        put({ v: ds.v, at: at() }); this._say(`${d.name} ${PART_WORDS[sig][1]}: ${this._lab(d, ds.v)}`);
+      }, (err) => { put({ v: ds.v, ok: false, err: (err && err.message) || "" }); this._say((err && err.message) || "Did not go"); });
+      return;
     }
     if (ds.act === "qpedit") {
       if (e) e.stopPropagation();

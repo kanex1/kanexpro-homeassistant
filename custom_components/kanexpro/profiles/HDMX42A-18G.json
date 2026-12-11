@@ -1,10 +1,10 @@
 {
  "model": "HDMX42A-18G",
- "version": "1.0.2",
+ "version": "1.0.7",
  "wire": {
   "end": "!",
   "port": 8001,
-  "quiet": 0.3,
+  "quiet": 0.15,
   "timeout": 1.5,
   "via": "RS-232 only: through a KanexPro control expander's serial port wired to it: the expander's IP address and that port's TCP port."
  },

@@ -1,6 +1,6 @@
 {
  "model": "EXT-USBC2XI-100M",
- "version": "1.0.42",
+ "version": "1.0.43",
  "wire": {
   "end": "\r\n",
   "port": 8001,
