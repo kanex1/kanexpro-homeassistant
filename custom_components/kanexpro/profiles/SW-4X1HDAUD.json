@@ -1,6 +1,6 @@
 {
  "model": "SW-4X1HDAUD",
- "version": "1.0.15",
+ "version": "1.0.16",
  "wire": {
   "end": "\r",
   "port": 8001,

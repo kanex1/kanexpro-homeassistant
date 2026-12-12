@@ -1,6 +1,6 @@
 {
  "model": "AVO-IPJP2KD-DEC",
- "version": "1.0.47",
+ "version": "1.0.48",
  "wire": {
   "end": "\r\n",
   "port": 23,

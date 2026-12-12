@@ -2076,11 +2076,23 @@ class KanexProHome extends KanexProRouting {
       lines.push(["ok", `On the network at ${host}${seen ? ` · seen ${this._ago(seen)}` : ""}`]);
       if (dev && dev.link) lines.push([dev.link.up === false || dev.link.errors || dev.link.drops || dev.link.duplex === "half" || (dev.link.speed && dev.link.speed < 1000) ? "w" : "m", this._link(dev.link)]);
       else if (av.switches.length) lines.push(["m", "Its switch port was not found on the switches read"]);
+      const pg = via ? null : this._ping(dev && dev.rtt);   // a box through its controller: the ping is the controller's, said on its row
+      if (pg) lines.push(pg);
     } else if (host) lines.push(["w", `Not seen on the network at ${host} in the last patrol`]);
     for (const f of (dev && dev.findings) || []) lines.push([f.sev === "crit" ? "b" : "w", f.title]);
     const bad = lines.some((l) => l[0] === "b") || sc === "b";
     return `<div class="bx nx${bad ? " off" : ""}"><span class="ic ${ic}">${ic === "enc" ? "IN" : ic === "dec" ? "OUT" : "BOX"}</span><span style="min-width:0"><b>${esc(title)}</b><span class="d">${esc(model)}${host && !via ? ` · ${esc(host)}` : ""}</span></span><span class="s ${sc}">${esc(s)}</span>`
       + lines.map(([c, t]) => `<span class="note ${c}">${esc(t)}</span>`).join("") + `</div>`;
+  }
+  // the patrol's pings to a box in its last full scan (10, 1 s apart; plan §9 M4): a hint, as a box may answer pings last.
+  // Marked when over 5 ms average, 2 ms jitter or any loss short of all; no answer at all is said plainly, not marked.
+  _ping(r) {
+    if (!r || r.loss_pct == null) return null;
+    if (r.avg_ms == null || r.loss_pct >= 100) return ["m", "No answer to pings in the last full scan (some boxes do not answer them)"];
+    const f = (x) => (x < 10 ? Number(x).toFixed(1) : Math.round(x));
+    const lost = r.loss_pct > 0 ? `${Math.round(r.loss_pct)}% lost` : "none lost";
+    const bad = r.loss_pct > 0 || r.avg_ms > 5 || (r.jitter_ms || 0) > 2;
+    return [bad ? "w" : "m", `Ping ${f(r.avg_ms)} ms${r.jitter_ms != null ? `, varies ${f(r.jitter_ms)} ms` : ""}, ${lost} (last full scan)`];
   }
   _igmpCard() {
     const av = this._pat.avoip || { switches: [] };

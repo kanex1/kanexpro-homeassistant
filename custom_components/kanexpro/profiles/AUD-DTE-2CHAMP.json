@@ -1,6 +1,6 @@
 {
  "model": "AUD-DTE-2CHAMP",
- "version": "1.0.52",
+ "version": "1.0.53",
  "wire": {
   "end": "\r\n",
   "port": 8000,
