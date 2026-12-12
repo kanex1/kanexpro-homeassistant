@@ -4,7 +4,7 @@ Works with Home Assistant.
 
 Control KanexPro matrix switchers, presentation switchers, video walls, KVMs, extenders, amplifiers, audio matrices, keypads, touch panels and AV-over-IP controllers with their encoders and decoders from Home Assistant, over your local network. Each box's controls and readings appear as Home Assistant entities: inputs, outputs, volume, mute, power, presets and status.
 
-- 80 KanexPro models in one integration
+- 81 KanexPro models in one integration
 - Set up by IP address in the Home Assistant UI; no cloud, no extra software
 - Polls each box every 15 seconds by default (changeable in the integration's options)
 
