@@ -75,7 +75,7 @@ async def async_search(hass: HomeAssistant, **kw: Any) -> List[Dict[str, Any]]:
     if not hosts:
         return []
     answered = await disc.sweep(hosts, list(d.get("scan_ports") or []))
-    macs = await disc.neighbours() if answered else {}
+    macs = await disc.neighbours(hass) if answered else {}
     order = sorted(answered, key=lambda h: tuple(int(x) for x in h.split(".")))
     seen_mac: set = set()
     hosts_once: List[str] = []

@@ -1,6 +1,6 @@
 {
  "model": "FLEX-MF24X60",
- "version": "1.0.41",
+ "version": "1.0.42",
  "wire": {
   "end": "!\r",
   "port": 5002,

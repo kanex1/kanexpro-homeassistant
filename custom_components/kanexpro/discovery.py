@@ -437,13 +437,25 @@ def parse_neighbours(text: str) -> Dict[str, str]:
     return out
 
 
-async def neighbours() -> Dict[str, str]:
-    """The OS's own address -> MAC table, read only (filled by the sweep's own connects)."""
+def _read_arp() -> Optional[str]:
+    """Linux's neighbour table, or None where there is none (macOS, a container without /proc). A file read, so it
+    runs in the executor, never on the event loop."""
     try:
         with open("/proc/net/arp", encoding="ascii") as fh:
-            return parse_neighbours(fh.read())
+            return fh.read()
     except OSError:
-        pass
+        return None
+
+
+async def neighbours(hass: Any = None) -> Dict[str, str]:
+    """The OS's own address -> MAC table, read only (filled by the sweep's own connects). The file is read in Home
+    Assistant's executor (hass given) or the loop's default one; `arp -an` is an asyncio subprocess."""
+    if hass is not None:
+        text = await hass.async_add_executor_job(_read_arp)
+    else:
+        text = await asyncio.get_running_loop().run_in_executor(None, _read_arp)
+    if text is not None:
+        return parse_neighbours(text)
     try:
         p = await asyncio.create_subprocess_exec("arp", "-an", stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL)
         out, _ = await asyncio.wait_for(p.communicate(), 10)

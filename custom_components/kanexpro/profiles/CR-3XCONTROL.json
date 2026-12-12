@@ -1,6 +1,6 @@
 {
  "model": "CR-3XCONTROL",
- "version": "1.0.52",
+ "version": "1.0.53",
  "wire": {
   "end": "\r",
   "port": 23,

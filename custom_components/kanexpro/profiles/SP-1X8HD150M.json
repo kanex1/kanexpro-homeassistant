@@ -1,6 +1,6 @@
 {
  "model": "SP-1X8HD150M",
- "version": "1.0.44",
+ "version": "1.0.45",
  "wire": {
   "end": "!",
   "port": 8001,
