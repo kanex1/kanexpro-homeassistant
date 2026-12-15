@@ -148,7 +148,7 @@
         },
         "description": "How often the box is read. For a controller, each source can be linked to the remote and the camera picture Home Assistant already has for what is plugged into it (an Apple TV, Roku or Fire TV): the KanexPro dashboard then shows that source's remote keys and its picture.",
         "data_description": {
-          "web_user": "Optional. The login of this controller's own web page, used only to read its encoders' pictures for the KanexPro page. Leave empty for no pictures.",
+          "web_user": "Optional. Sources show their pictures without it. Give the login of this controller's own web page only if a source says its controller's web login is needed; it is used only to read pictures.",
           "web_password": "Left empty, the password given before is kept."
         }
       }

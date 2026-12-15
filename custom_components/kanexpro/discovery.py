@@ -242,7 +242,7 @@ async def probe(host: str, mac: str = "", name: str = "", d: Optional[Dict[str, 
     return obs
 
 
-_PROMPT_NAME = re.compile(r"(?:^|\n)[ \t]*([A-Z][A-Z0-9_-]{3,})>[ \t]*$")
+_PROMPT_NAME = re.compile(r"(?:^|\n)[ \t]*([A-Z][A-Z0-9_-]{3,})>[ \t]*(?=\n|$)")
 GENERIC_PROMPTS = {"CONTROLLER"}
 
 
@@ -250,17 +250,31 @@ def _norm(x: Any) -> str:
     return re.sub(r"[^A-Z0-9]", "", str(x or "").upper())
 
 
-def prompt_name(obs: Dict[str, Any]) -> str:
+def prompt_names(obs: Dict[str, Any]) -> List[str]:
+    """Every name the box's own prompt gave, on any line of any reply. A console that repeats its answers to every
+    client puts other clients' answers after ours, so the prompt is seldom the reply's last line."""
+    out: List[str] = []
     for v in (obs.get("ident") or {}).values():
-        m = _PROMPT_NAME.search(str(v or "").rstrip())
-        if m and m.group(1) not in GENERIC_PROMPTS:
-            return m.group(1)
-    return ""
+        for m in _PROMPT_NAME.finditer(str(v or "")):
+            if m.group(1) not in GENERIC_PROMPTS and m.group(1) not in out:
+                out.append(m.group(1))
+    return out
+
+
+def prompt_name(obs: Dict[str, Any]) -> str:
+    return (prompt_names(obs) or [""])[0]
 
 
 def ruled_out(obs: Dict[str, Any], fp: Dict[str, Any]) -> bool:
-    t, w = _norm(prompt_name(obs)), _norm((fp.get("ident") or {}).get("want"))
-    return bool(t and w and t not in w and w not in t)
+    w = _norm((fp.get("ident") or {}).get("want"))
+    ts = [_norm(t) for t in prompt_names(obs)]
+    return bool(ts and w and not any(t in w or w in t for t in ts))
+
+
+def announced_as(obs: Dict[str, Any], fp: Dict[str, Any]) -> bool:
+    """The name the box announces itself by starts with this model's own identity answer."""
+    w = _norm((fp.get("ident") or {}).get("want"))
+    return bool(len(w) >= 4 and _norm(str(obs.get("inst") or "").split(".")[0]).startswith(w))
 
 
 def score(obs: Dict[str, Any], fp: Dict[str, Any]) -> Dict[str, Any]:
@@ -305,6 +319,8 @@ def score(obs: Dict[str, Any], fp: Dict[str, Any]) -> Dict[str, Any]:
         else:
             s += 2
     if fp.get("name_re") and re.search(fp["name_re"], (obs.get("name") or "").split(".")[0]):
+        s += 3
+    if announced_as(obs, fp):
         s += 3
     return {"sku": fp["sku"], "score": s, "need": bool(fp.get("module") and idf and not said_it)}
 
@@ -373,10 +389,12 @@ def candidates(m: Dict[str, Any], fps: List[Dict[str, Any]], have: List[str], re
     return out
 
 
-async def identify(host: str, mac: str = "", name: str = "", d: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-    """The look and its match: {sku, sure, also, obs}."""
+async def identify(host: str, mac: str = "", name: str = "", d: Optional[Dict[str, Any]] = None, inst: str = "") -> Dict[str, Any]:
+    """The look and its match: {sku, sure, also, obs}. inst: the name the box announced itself by (zeroconf), beside
+    its host name."""
     d = d or data()
     obs = await probe(host, mac, name, d)
+    obs["inst"] = inst or ""
     return dict(match(obs, d["fps"]), obs=obs)
 
 

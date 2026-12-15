@@ -3,9 +3,10 @@
 An encoder gives its picture on its own address:
   - :8080/?action=snapshot   its second stream: a new frame on every request, in under 0.1 s;
   - :80/cap.bmp              its own capture (a JPEG), a new frame every few seconds, when the second stream is off.
-Only an encoder Home Assistant reaches on its own address ("Connect to: The box itself") can be asked: one set up through
-its controller sits on the controller's own video network, which Home Assistant cannot reach, so the page says so in
-words. Only these two requests are ever sent; nothing is set on the box.
+An encoder Home Assistant reaches on its own address ("Connect to: The box itself") is asked there. One behind its
+controller sits on the controller's own video network (169.254.x.x), which Home Assistant cannot reach: its picture is
+read from the controller's own web page (CtlCapture below), which needs no setting up on the Home controllers measured
+2026-12-14 (AVO-IPCTL-265HD 2.03.24, AVO-IPCTL-265 2.01.02, AVO-IPCTL-JP2K 2.00.13). Only reads; nothing is set on a box.
 """
 from __future__ import annotations
 
@@ -28,6 +29,8 @@ SKIP_SNAP_S = 300
 NO_PIC_CONTROLLER = "No picture: behind its controller"
 NO_PIC_BOX = "No picture from this box"
 NO_PIC_LOGIN = "No picture: add the controller's web login in Configure"
+NO_PIC_SIGNAL = "No picture: no signal"
+NO_PIC_OFFLINE = "No picture: offline"
 
 
 def has_preview(itself: bool, role: Optional[str]) -> bool:
@@ -181,7 +184,7 @@ class CtlCapture:
     """One controller's pictures of its encoders: its web session, pacing and last picture of each. http(method, path, body,
     ctype) -> (status, bytes) is the controller's web page (_web_page, or any stand-in)."""
 
-    def __init__(self, host: str, login: Tuple[str, str], http):
+    def __init__(self, host: str, login: Optional[Tuple[str, str]], http):
         self.host, self.login, self.http = host.strip(), login, http
         self.lock = asyncio.Lock()
         self.signed_in = False
@@ -192,7 +195,7 @@ class CtlCapture:
         self.why: Dict[str, str] = {}
 
     async def _sign_in(self) -> bool:
-        if self.refused_at and time.monotonic() - self.refused_at < CAP_NO_LOGIN:
+        if self.login is None or (self.refused_at and time.monotonic() - self.refused_at < CAP_NO_LOGIN):
             return False
         try:
             code, body = await self.http("POST", "/cgi-bin/userauthen.cgi", login_body(*self.login), "text/json")
@@ -240,7 +243,7 @@ class CtlCapture:
             if d > 0:
                 await asyncio.sleep(d)
             self.last = time.monotonic()
-            if not self.signed_in and not await self._sign_in():
+            if self.login is not None and not self.signed_in and not await self._sign_in():
                 self.why[enc] = "login"
                 return None
             mid = await self._mx_id(enc)
@@ -273,10 +276,10 @@ class CtlCapture:
 
 
 def ctl_encoders(entry: Any) -> List[int]:
-    """The encoders of a controller that makes their pictures (a capture model given its web login), as it lists them now."""
+    """The encoders of a controller whose web page makes their pictures, as it lists them now (no login needed to try)."""
     coord = getattr(entry, "runtime_data", None)
     box = getattr(coord, "box", None)
-    if box is None or not can_capture(box.p.get("model")) or web_login(entry.options) is None:
+    if box is None or not can_capture(box.p.get("model")):
         return []
     seen = getattr(box, "ctl_seen", None) or {}
     return sorted(int(n) for n in (seen.get("enc") or {}))
@@ -289,10 +292,15 @@ def camera_names(entry: Any) -> List[str]:
     return out + [CTL_PREVIEW % n for n in ctl_encoders(entry)]
 
 
-_CAPS: Dict[Tuple[str, Tuple[str, str]], CtlCapture] = {}
+_CAPS: Dict[Tuple[str, Optional[Tuple[str, str]]], CtlCapture] = {}
 
 
-def capture_for(hass: Any, host: str, login: Tuple[str, str]) -> CtlCapture:
+def link_local(ip: Any) -> bool:
+    """An address on a controller's own video network (169.254.x.x): nothing off that network reaches it."""
+    return ip_plain(ip).startswith("169.254.")
+
+
+def capture_for(hass: Any, host: str, login: Optional[Tuple[str, str]]) -> CtlCapture:
     """The one CtlCapture of a controller (every camera of it shares its session and its 700 ms pacing)."""
     key = (host, login)
     c = _CAPS.get(key)
@@ -303,16 +311,18 @@ def capture_for(hass: Any, host: str, login: Tuple[str, str]) -> CtlCapture:
     return c
 
 
-def _web_page(host: str, login: Tuple[str, str], port: int = 80):
+def _web_page(host: str, login: Optional[Tuple[str, str]], port: int = 80):
     """The controller's web page over plain HTTP/1.0 (asyncio streams): its session cookie kept, the login sent as the page
     expects it, at most CAP_MAX bytes read, CAP_TIMEOUT for the whole request."""
     jar: Dict[str, str] = {}
-    auth = "Basic " + base64.b64encode(("%s:%s" % login).encode()).decode()
+    auth = "Basic " + base64.b64encode(("%s:%s" % login).encode()).decode() if login else None
 
     async def one(method: str, path: str, body: Optional[bytes], ctype: Optional[str]) -> Tuple[int, bytes]:
         reader, writer = await asyncio.open_connection(host, port)
         try:
-            head = ["%s %s HTTP/1.0" % (method, path), "Host: %s" % host, "Authorization: %s" % auth, "Connection: close"]
+            head = ["%s %s HTTP/1.0" % (method, path), "Host: %s" % host, "Connection: close"]
+            if auth:
+                head.append("Authorization: %s" % auth)
             if jar:
                 head.append("Cookie: " + "; ".join("%s=%s" % kv for kv in jar.items()))
             if body is not None:

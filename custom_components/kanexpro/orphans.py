@@ -76,8 +76,8 @@ def drop_orphans(hass: HomeAssistant, entry: ConfigEntry) -> int:
     keep = made_names(entry) | unlisted_names(entry)
     ctl = is_controller(box.p)
 
-    from .preview import can_capture, web_login
-    pictures = can_capture(box.p.get("model")) and web_login(entry.options) is not None
+    from .preview import can_capture
+    pictures = can_capture(box.p.get("model"))
 
     def kept(name: str) -> bool:
         if name in keep:

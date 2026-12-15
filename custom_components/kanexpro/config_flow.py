@@ -178,9 +178,9 @@ class KanexProFlow(config_entries.ConfigFlow, domain=DOMAIN):
         hostname = (discovery_info.hostname or "").rstrip(".")
         if hostname.lower().endswith(".local"):
             hostname = hostname[:-6]
-        return await self._discovered(host, mac_of(inst) or mac_of(hostname), hostname or inst)
+        return await self._discovered(host, mac_of(inst) or mac_of(hostname), hostname or inst, inst)
 
-    async def _discovered(self, host: str, mac: str, name: str):
+    async def _discovered(self, host: str, mac: str, name: str, inst: str = ""):
         """A box seen on the network: identify it read-only, then a card only for one of our models."""
         if not host or ":" in host or host.startswith("169.254."):
             return self.async_abort(reason="not_kanexpro")
@@ -198,7 +198,7 @@ class KanexProFlow(config_entries.ConfigFlow, domain=DOMAIN):
             return self.async_abort(reason="already_in_progress")
         self.context["kanexpro_host"] = host
         d = await self.hass.async_add_executor_job(disc_data)
-        return await self._identified(host, mac, name, d)
+        return await self._identified(host, mac, name, d, inst)
 
     def _moved(self, host: str, mac: str):
         """A box already set up by its MAC: its new address (and every box set up through it); then nothing to add."""
@@ -214,9 +214,9 @@ class KanexProFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     return self.async_abort(reason="already_configured")
         return None
 
-    async def _identified(self, host: str, mac: str, name: str, d: Dict[str, Any]):
+    async def _identified(self, host: str, mac: str, name: str, d: Dict[str, Any], inst: str = ""):
         try:
-            res = await identify(host, mac, name, d)
+            res = await identify(host, mac, name, d, inst)
         except Exception:
             _LOGGER.debug("no answer from %s", host, exc_info=True)
             return self.async_abort(reason="not_kanexpro")

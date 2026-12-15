@@ -1,6 +1,6 @@
 {
  "model": "AVO-IPSDV-4K",
- "version": "1.0.46",
+ "version": "1.0.47",
  "wire": {
   "end": "\r\n",
   "port": 23,
@@ -326,7 +326,7 @@
   },
   {
    "name": "mute_on",
-   "label": "Sound Mute",
+   "label": "Video mute Mute video",
    "kind": "trigger",
    "op": "mute",
    "fixed": {
@@ -337,7 +337,7 @@
   },
   {
    "name": "mute_off",
-   "label": "Sound Sound on",
+   "label": "Video mute Video on",
    "kind": "trigger",
    "op": "mute",
    "fixed": {

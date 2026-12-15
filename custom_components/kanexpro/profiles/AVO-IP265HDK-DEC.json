@@ -1,6 +1,6 @@
 {
  "model": "AVO-IP265HDK-DEC",
- "version": "1.0.55",
+ "version": "1.0.56",
  "wire": {
   "end": "\r\n",
   "port": 23,
@@ -254,7 +254,7 @@
   },
   {
    "name": "mute_on",
-   "label": "Sound Mute",
+   "label": "Video mute Mute video",
    "kind": "trigger",
    "op": "mute",
    "fixed": {
@@ -264,7 +264,7 @@
   },
   {
    "name": "mute_off",
-   "label": "Sound Sound on",
+   "label": "Video mute Video on",
    "kind": "trigger",
    "op": "mute",
    "fixed": {

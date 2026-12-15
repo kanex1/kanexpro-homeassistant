@@ -241,10 +241,14 @@ def _names_rooms_links(hass: HomeAssistant, out: List[Dict[str, Any]]) -> None:
             elif b.get("_cam") and len(b["sources"]) == 1:
                 s["preview"], s["live"] = b["_cam"], True
             elif n and (b.get("_ctlcams") or {}).get(n):
-                s["preview"], s["live"] = b["_ctlcams"][n], True
-            if "preview" not in s and b["kind"] in ("controller", "avoip"):
-                if b.get("_cancap") and not b.get("_ctlcams"):
+                cam = hass.states.get(b["_ctlcams"][n])
+                if cam is not None and cam.attributes.get("why") == "login":
                     s["nopic"] = NO_PIC_LOGIN
+                else:
+                    s["preview"], s["live"] = b["_ctlcams"][n], True
+            if "preview" not in s and "nopic" not in s and b["kind"] in ("controller", "avoip"):
+                if b.get("_cancap") and not b.get("_ctlcams"):
+                    s["nopic"] = NO_PIC_BOX
                 else:
                     s["nopic"] = NO_PIC_CONTROLLER if (b["kind"] == "controller" or b.get("parent")) else NO_PIC_BOX
         if b.get("_cam") and not b["sources"] and not b.get("parent"):
