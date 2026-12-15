@@ -3,7 +3,7 @@ from __future__ import annotations
 from homeassistant.components.select import SelectEntity
 
 from .entity import KanexProEntity, ctls_for
-from .view import listed
+from .view import listed_encoders
 
 PARALLEL_UPDATES = 1
 
@@ -17,14 +17,14 @@ class KanexProSelect(KanexProEntity, SelectEntity):
         super().__init__(*a)
         self._attr_options = list(self.ctl["choices"])
         self._sent = None
-        self._pick_listed = listed(self.coordinator.box) is not None and any(str(c).startswith("Encoder ") for c in self._attr_options)
+        self._pick_listed = any(str(c).startswith("Encoder ") for c in self._attr_options)
 
     @property
     def options(self):
-        if not self._pick_listed:
+        now = listed_encoders(self.coordinator.box) if self._pick_listed else None
+        if now is None:
             return self._attr_options
-        now = listed(self.coordinator.box) or set()
-        encs = {"Encoder %d" % n for r, n in now if r == "enc"}
+        encs = {"Encoder %d" % n for n in now}
         cur = self.current_option
         out = [c for c in self._attr_options if c in encs or c == cur or c.lower() in ("nothing", "off", "none")]
         return out or self._attr_options

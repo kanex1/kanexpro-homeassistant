@@ -5,7 +5,7 @@ names (manifest dhcp / zeroconf). Where it cannot see DHCP (Home Assistant Core 
 networking) and a box announces nothing, this finds it: Home Assistant's own networks (a /22 at most around its own
 address), a connect check on our control ports (open and close, nothing sent; a few at a time), then the same read-only
 look a DHCP card gets (discovery.identify). Each box it names becomes a Discovered card, as if Home Assistant had found
-it. Runs when someone picks Search the network, and once any box is set up, 5 minutes later and every 6 hours.
+it. Runs when someone picks Search the network, and once any box is set up, 30 seconds later and every 6 hours.
 
 A box on a control expander's serial port has no network of its own: a set-up CR-EXPAND asks each of its serial ports
 the identity questions (reads only) and offers a card for the box that answers.
@@ -31,7 +31,7 @@ from .discovery import data as disc_data
 
 _LOGGER = logging.getLogger(__name__)
 
-FIRST = 300
+FIRST = 30
 EVERY = timedelta(hours=6)
 LOOKS_AT_ONCE = 4
 _KEY = "kanexpro_search"
@@ -126,7 +126,7 @@ async def _run(hass: HomeAssistant) -> None:
 
 @callback
 def async_start(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """The background search, once for all KanexPro entries: 5 minutes after the first is set up, then every 6 hours;
+    """The background search, once for all KanexPro entries: 30 seconds after the first is set up, then every 6 hours;
     stopped with the last one (or when Home Assistant stops)."""
     st = hass.data.get(_KEY)
     if st is None:

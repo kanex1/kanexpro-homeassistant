@@ -11,6 +11,9 @@ the entry. A controller, once set up, offers each encoder and decoder in its lis
 Add integration -> KanexPro first offers Search the network (search.py: Home Assistant's own networks, a connect check,
 then the same read-only look): each box it names is a Discovered card. Type an IP address is the model form as before.
 A control expander, once set up, offers the box on each of its serial ports that answers as one of our models.
+
+Reconfigure (the entry's menu): a box's new IP address, for that entry and every entry set up at its old address, with the
+unique ids and entity ids kept (a controller that moved to a new DHCP address, ).
 """
 from __future__ import annotations
 
@@ -28,9 +31,11 @@ from homeassistant.helpers import selector
 from .const import CONF_BOX, CONF_CONNECT, CONF_MODEL, CONF_POLL, CONF_ROLE, DEFAULT_POLL, DOMAIN, entry_role
 from .core import CONNECT_BOX, CONNECT_CONTROLLER, load_profile, make_box, models
 from .discovery import data as disc_data, identify, mac_of, norm_mac
+from .keep import NoProfile, async_profile
+from .preview import CONF_WEB_PASSWORD, CONF_WEB_USER, can_capture
 from .link import LinkError, link_for
 from .search import _found_models, async_offer, async_search
-from .view import listed
+from .view import is_controller, listed
 
 _LOGGER = logging.getLogger(__name__)
 ROLE_WORD = {"enc": "encoder", "dec": "decoder"}
@@ -328,6 +333,42 @@ class KanexProFlow(config_entries.ConfigFlow, domain=DOMAIN):
         return self.async_show_form(step_id="discovery_confirm", data_schema=vol.Schema(schema), errors=errors,
                                     description_placeholders={"name": f["name"], "models": ", ".join(cands)})
 
+    async def async_step_reconfigure(self, user_input: Optional[Dict[str, Any]] = None):
+        """Reconfigure: the box's new IP address. That entry and every entry set up at the old address (a controller's
+        encoders and decoders) move to it, as a box found again by its MAC does (_moved). The unique ids are kept, so every
+        entity id, its history and its room stay. Only a connect + one read at the new address is sent; nothing is set."""
+        entry = self._get_reconfigure_entry()
+        old = entry.data.get(CONF_HOST) or ""
+        with_it = [e for e in self._async_current_entries(include_ignore=False) if e.entry_id != entry.entry_id and e.data.get(CONF_HOST) == old]
+        errors: Dict[str, str] = {}
+        if user_input is not None:
+            host = (user_input.get(CONF_HOST) or "").strip()
+            if not host:
+                errors["base"] = "cannot_connect"
+            elif host != old and any(e.data.get(CONF_HOST) == host and e.data.get(CONF_MODEL) == entry.data.get(CONF_MODEL)
+                                     and (e.data.get(CONF_BOX) or None) == (entry.data.get(CONF_BOX) or None)
+                                     for e in self._async_current_entries(include_ignore=False)):
+                return self.async_abort(reason="already_configured")
+            else:
+                self.model = entry.data[CONF_MODEL]
+                try:
+                    self.profile = await async_profile(self.hass, self.model, load_profile)
+                    await _try(self.profile, dict(entry.data, **{CONF_HOST: host}))
+                except (LinkError, NoProfile):
+                    errors["base"] = "cannot_connect"
+            if not errors:
+                def title(e: Any) -> str:
+                    return e.title.replace(old, host) if old and old in (e.title or "").split() else e.title
+                for e2 in with_it:
+                    self.hass.config_entries.async_update_entry(e2, title=title(e2), data=dict(e2.data, **{CONF_HOST: host}))
+                    self.hass.config_entries.async_schedule_reload(e2.entry_id)
+                for f in self._async_in_progress(include_uninitialized=True):
+                    if f["flow_id"] != self.flow_id and (f.get("context") or {}).get("kanexpro_host") == host:
+                        self.hass.config_entries.flow.async_abort(f["flow_id"])
+                return self.async_update_reload_and_abort(entry, title=title(entry), data_updates={CONF_HOST: host})
+        return self.async_show_form(step_id="reconfigure", data_schema=vol.Schema({vol.Required(CONF_HOST, default=old): str}), errors=errors,
+                                    description_placeholders={"model": entry.data.get(CONF_MODEL) or "", "old": old, "with": str(len(with_it))})
+
     @staticmethod
     @callback
     def async_get_options_flow(entry):
@@ -347,10 +388,38 @@ def _encoders(entry: Any) -> List[int]:
 class KanexProOptions(config_entries.OptionsFlow):
     async def async_step_init(self, user_input: Optional[Dict[str, Any]] = None):
         if user_input is not None:
-            return self.async_create_entry(title="", data=user_input)
+            return self.async_create_entry(title="", data=_keep_login(self.config_entry.options, user_input))
         opts = self.config_entry.options
         schema: Dict[Any, Any] = {vol.Required(CONF_POLL, default=opts.get(CONF_POLL, DEFAULT_POLL)): vol.All(int, vol.Range(min=2, max=3600))}
         for n in _encoders(self.config_entry):
             for key, dom in (("remote_%d" % n, ["remote"]), ("picture_%d" % n, ["camera", "image"])):
                 schema[vol.Optional(key, description={"suggested_value": opts.get(key)})] = selector.EntitySelector(selector.EntitySelectorConfig(domain=dom))
+        if _captures(self.config_entry):
+            schema[vol.Optional(CONF_WEB_USER, description={"suggested_value": opts.get(CONF_WEB_USER)})] = selector.TextSelector()
+            schema[vol.Optional(CONF_WEB_PASSWORD)] = selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD))
         return self.async_show_form(step_id="init", data_schema=vol.Schema(schema))
+
+
+def _captures(entry: Any) -> bool:
+    """A controller whose web page makes its encoders' pictures (Configure offers its web login)."""
+    if entry.data.get(CONF_CONNECT) == CONNECT_BOX or entry.data.get(CONF_BOX):
+        return False
+    coord = getattr(entry, "runtime_data", None)
+    return can_capture(entry.data.get(CONF_MODEL)) and (coord is None or is_controller(coord.box.p))
+
+
+def _keep_login(old: Any, new: Dict[str, Any]) -> Dict[str, Any]:
+    """Configure's answer to keep: an empty password keeps the one given before (same user); an empty user clears both."""
+    out = dict(new)
+    user = str(out.get(CONF_WEB_USER) or "").strip()
+    if not user:
+        out.pop(CONF_WEB_USER, None)
+        out.pop(CONF_WEB_PASSWORD, None)
+        return out
+    out[CONF_WEB_USER] = user
+    if not out.get(CONF_WEB_PASSWORD):
+        if (old or {}).get(CONF_WEB_PASSWORD) and (old or {}).get(CONF_WEB_USER) == user:
+            out[CONF_WEB_PASSWORD] = old[CONF_WEB_PASSWORD]
+        else:
+            out.pop(CONF_WEB_PASSWORD, None)
+    return out

@@ -11,14 +11,16 @@ from homeassistant.core import HomeAssistant
 
 from .health import hide
 from .health_entity import addresses, health_dump
+from .preview import CONF_WEB_PASSWORD, CONF_WEB_USER
 
 TO_REDACT = {CONF_HOST}
+LOGIN = {CONF_WEB_USER, CONF_WEB_PASSWORD}
 
 
 async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigEntry) -> Dict[str, Any]:
     coord = entry.runtime_data
     return hide({
-        "entry": {"title": entry.title, "data": async_redact_data(dict(entry.data), TO_REDACT), "options": dict(entry.options)},
+        "entry": {"title": entry.title, "data": async_redact_data(dict(entry.data), TO_REDACT), "options": async_redact_data(dict(entry.options), LOGIN)},
         "last_update_success": coord.last_update_success,
         "box": health_dump(coord, entry),
     }, addresses(coord, entry))

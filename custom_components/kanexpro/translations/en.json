@@ -47,6 +47,13 @@
         "data": {
           "model": "Model"
         }
+      },
+      "reconfigure": {
+        "title": "KanexPro {model}: new IP address",
+        "description": "The {model}'s new IP address (it was {old}). The {with} other boxes set up through it at {old} move with it. Names, rooms and history stay as they are.",
+        "data": {
+          "host": "IP address"
+        }
       }
     },
     "error": {
@@ -59,7 +66,8 @@
       "not_kanexpro": "Not a KanexPro box.",
       "through_controller": "This box is set up through its controller.",
       "already_in_progress": "This box is already being set up.",
-      "search_done": "Found {found} KanexPro boxes. Each one is under Discovered on this page: press Add on each."
+      "search_done": "Found {found} KanexPro boxes. Each one is under Discovered on this page: press Add on each.",
+      "reconfigure_successful": "Moved to the new address."
     },
     "progress": {
       "search": "Looking for KanexPro boxes on this network. This takes up to a minute; nothing on any box is changed."
@@ -134,9 +142,15 @@
           "remote_31": "Source 31 remote",
           "picture_31": "Source 31 picture",
           "remote_32": "Source 32 remote",
-          "picture_32": "Source 32 picture"
+          "picture_32": "Source 32 picture",
+          "web_user": "Controller web login: user",
+          "web_password": "Controller web login: password"
         },
-        "description": "How often the box is read. For a controller, each source can be linked to the remote and the camera picture Home Assistant already has for what is plugged into it (an Apple TV, Roku or Fire TV): the KanexPro dashboard then shows that source's remote keys and its picture."
+        "description": "How often the box is read. For a controller, each source can be linked to the remote and the camera picture Home Assistant already has for what is plugged into it (an Apple TV, Roku or Fire TV): the KanexPro dashboard then shows that source's remote keys and its picture.",
+        "data_description": {
+          "web_user": "Optional. The login of this controller's own web page, used only to read its encoders' pictures for the KanexPro page. Leave empty for no pictures.",
+          "web_password": "Left empty, the password given before is kept."
+        }
       }
     }
   },
@@ -147,7 +161,7 @@
       "fields": {
         "source": {
           "name": "Source",
-          "description": "The source as the box names it (Encoder 2), or Input 2, or Source 2."
+          "description": "The source as the box names it (Encoder 2), or Input 2, or Source 2, or its name on the KanexPro page. Only a source on the display's own controller is sent."
         },
         "signals": {
           "name": "Signals",

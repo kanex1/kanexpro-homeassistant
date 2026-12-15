@@ -60,7 +60,6 @@ async def set_room(hass: HomeAssistant, t: Thing, room: str) -> Dict[str, Any]:
         for e in er.async_entries_for_device(ents, did):
             if e.platform == DOMAIN and e.domain == "media_player" and e.area_id and e.area_id != aid and e.entity_id not in t.entities:
                 ents.async_update_entity(e.entity_id, area_id=None)
-    await hass.async_block_till_done()
     for eid in t.entities:
         e = ents.async_get(eid)
         now = e.area_id if e else None

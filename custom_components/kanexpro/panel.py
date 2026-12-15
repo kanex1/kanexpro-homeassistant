@@ -13,7 +13,10 @@
   remote and picture entities linked to it in the box's options (Configure);
 - a source's live picture : the picture linked in Configure, else the encoder's own preview camera
   (camera.py) when it is set up on its own address; an AV-over-IP source with neither says why in "nopic" (behind its
-  controller: Home Assistant cannot reach the controller's video network, nor can the KanexPro app).
+  controller: Home Assistant cannot reach the controller's video network, nor can the KanexPro app);
+- "found": the KanexPro boxes waiting under Discovered (not added yet), named on the Boxes tab (1.4.19);
+- each box's video format (1.4.20, H.265 1080p, H.265 4K, JPEG 2000, SDVoE, by its model's controller;
+  None for a box that is not AV over IP), so the page groups sources and displays by format.
 """
 from __future__ import annotations
 
@@ -33,9 +36,9 @@ from homeassistant.const import CONF_HOST
 
 from .const import CONF_BOX, DOMAIN, PLATFORMS, entry_role
 from .media_player import zones_for
-from .preview import NO_PIC_BOX, NO_PIC_CONTROLLER, PREVIEW
+from .preview import CONF_WEB_PASSWORD, CONF_WEB_USER, CTL_PREVIEW, ctl_encoders, NO_PIC_BOX, NO_PIC_CONTROLLER, NO_PIC_LOGIN, PREVIEW, can_capture
 from .rename import own_names
-from .view import is_controller, layout
+from .view import FORMAT_ORDER, is_controller, layout, video_format
 
 _LOGGER = logging.getLogger(__name__)
 URL_BASE = "/kanexpro_files"
@@ -150,10 +153,14 @@ def boxes(hass: HomeAssistant) -> List[Dict[str, Any]]:
         b = dict(lay, entry_id=entry.entry_id, title=(dev.name_by_user if dev and dev.name_by_user else entry.title),
                  area=area.name if area else None, online=bool(coord.last_update_success),
                  host=entry.data.get(CONF_HOST))
+        b["format"] = video_format(b["model"])
         b["_cam"] = ids.get(PREVIEW)
         b["_named"] = dev.name_by_user if dev and dev.name_by_user else None
         b["own_names"] = own_names(entry)
-        b["_links"] = dict(entry.options)
+        b["_links"] = {k: v for k, v in entry.options.items() if k not in (CONF_WEB_USER, CONF_WEB_PASSWORD)}
+        b["_boxnames"] = getattr(coord.box, "box_names", None) or {}
+        b["_ctlcams"] = {n: ids.get(CTL_PREVIEW % n) for n in ctl_encoders(entry) if ids.get(CTL_PREVIEW % n)}
+        b["_cancap"] = can_capture(b["model"]) and is_controller(coord.box.p)
         par = _parent_of(entry, ctls)
         if par is not None:
             b.update(parent=par.entry_id, role=entry_role(entry.data, entry.unique_id),
@@ -167,7 +174,7 @@ def boxes(hass: HomeAssistant) -> List[Dict[str, Any]]:
         if not top:
             continue
         b["group"] = top["group"]
-        top.setdefault("endpoints", []).append({"title": b["title"], "model": b["model"], "role": b["role"], "number": b["number"], "own_names": b["own_names"],
+        top.setdefault("endpoints", []).append({"title": b["title"], "model": b["model"], "format": b["format"], "role": b["role"], "number": b["number"], "own_names": b["own_names"],
                                                 "area": b["area"], "online": b["online"], "entry_id": b["entry_id"], "host": b["host"]})
         if b["role"] == "dec" and b["area"]:
             for d in top["displays"]:
@@ -208,7 +215,8 @@ def _names_rooms_links(hass: HomeAssistant, out: List[Dict[str, Any]]) -> None:
             ent = ents.async_get(d["zone"]) if d.get("zone") else None
             kid = kids.get(("dec", d.get("n")))
             n = _num(d["name"], "Decoder")
-            d["name"] = user(d.get("zone")) or (kid or {}).get("_named") or ("Display %d" % n if n else d["name"])
+            kept = (b.get("_boxnames") or {}).get("dec", {}).get(n) if n else None
+            d["name"] = user(d.get("zone")) or (kid or {}).get("_named") or kept or ("Display %d" % n if n else d["name"])
             if ent is not None and ent.area_id:
                 a = areas.async_get_area(ent.area_id)
                 if a:
@@ -217,7 +225,8 @@ def _names_rooms_links(hass: HomeAssistant, out: List[Dict[str, Any]]) -> None:
         for i, s in enumerate(b["sources"]):
             n = _num(s["name"], "Encoder")
             kid = kids.get(("enc", n)) if n else None
-            label = user(s.get("state")) or (kid or {}).get("_named") or ("Source %d" % n if n else None)
+            kept = (b.get("_boxnames") or {}).get("enc", {}).get(n) if n else None
+            label = user(s.get("state")) or (kid or {}).get("_named") or kept or ("Source %d" % n if n else None)
             if label and label != s["name"]:
                 s["label"] = label
             k = n or (i + 1)
@@ -231,17 +240,40 @@ def _names_rooms_links(hass: HomeAssistant, out: List[Dict[str, Any]]) -> None:
                 s["preview"], s["live"] = kid["_cam"], True
             elif b.get("_cam") and len(b["sources"]) == 1:
                 s["preview"], s["live"] = b["_cam"], True
+            elif n and (b.get("_ctlcams") or {}).get(n):
+                s["preview"], s["live"] = b["_ctlcams"][n], True
             if "preview" not in s and b["kind"] in ("controller", "avoip"):
-                s["nopic"] = NO_PIC_CONTROLLER if (b["kind"] == "controller" or b.get("parent")) else NO_PIC_BOX
+                if b.get("_cancap") and not b.get("_ctlcams"):
+                    s["nopic"] = NO_PIC_LOGIN
+                else:
+                    s["nopic"] = NO_PIC_CONTROLLER if (b["kind"] == "controller" or b.get("parent")) else NO_PIC_BOX
         if b.get("_cam") and not b["sources"] and not b.get("parent"):
             b["sources"].append({"name": b["title"], "preview": b["_cam"], "live": True})
     for b in out:
         b.pop("_named", None)
         b.pop("_links", None)
         b.pop("_cam", None)
+        for k in ("_boxnames", "_ctlcams", "_cancap"):
+            b.pop(k, None)
 
 
 @websocket_api.websocket_command({vol.Required("type"): WS_BOXES})
 @callback
 def ws_boxes(hass: HomeAssistant, connection: Any, msg: Dict[str, Any]) -> None:
-    connection.send_result(msg["id"], {"boxes": boxes(hass)})
+    connection.send_result(msg["id"], {"boxes": boxes(hass), "found": found(hass), "formats": FORMAT_ORDER})
+
+
+_FOUND_RE = re.compile(r"^KanexPro (\S+) \(([^)]+)\)$")
+
+
+def found(hass: HomeAssistant) -> List[Dict[str, str]]:
+    """The KanexPro boxes Home Assistant found and offers under Discovered, not added yet: model and address, from each
+    card's own title. A controller's encoder or decoder card ("<model> encoder 1 (<ip>)") is left out: its controller's
+    Boxes card already lists it as paired, not set up."""
+    out: List[Dict[str, str]] = []
+    for f in hass.config_entries.flow.async_progress_by_handler(DOMAIN):
+        name = ((f.get("context") or {}).get("title_placeholders") or {}).get("name") or ""
+        m = _FOUND_RE.match(name)
+        if m and {"model": m.group(1), "host": m.group(2)} not in out:
+            out.append({"model": m.group(1), "host": m.group(2)})
+    return sorted(out, key=lambda x: (x["model"], x["host"]))

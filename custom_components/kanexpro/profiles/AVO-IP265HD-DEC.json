@@ -1,6 +1,6 @@
 {
  "model": "AVO-IP265HD-DEC",
- "version": "1.0.45",
+ "version": "1.0.54",
  "wire": {
   "end": "\r\n",
   "port": 23,

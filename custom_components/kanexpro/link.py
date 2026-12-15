@@ -16,6 +16,7 @@ from .health import Health
 
 SLOW_LINE, SLOW_CAP = 1.0, 12.0
 WALL_EVERY = 600.0
+NAMES_EVERY = 300.0
 WALL_FIRST = 4.0
 SETTLE, BUSY_RETRY = 0.5, 0.5
 BUSY_RE = re.compile(r"^\s*E00\s*$")
@@ -260,6 +261,35 @@ class Link:
             raise LinkError("no answer to %s" % ", ".join(a["cmd"] for a in asks))
         if keys is None:
             await self.read_walls()
+            await self.read_names()
+
+    async def read_names(self, force: bool = False) -> None:
+        """(a): the names an H.265 controller keeps for the encoders and decoders it lists (GET ENC|DEC n
+        STATUS, its Name column), every NAMES_EVERY; a box that answers none keeps the names last read."""
+        box = self.box
+        seen = getattr(box, "ctl_seen", None)
+        if not box.names_spec() or not seen or box.boxn is not None:
+            return
+        at = box.names_at
+        if not force and at is not None and time.monotonic() - at < NAMES_EVERY:
+            return
+        box.names_at = time.monotonic()
+        got: Dict[str, Dict[int, str]] = {"enc": {}, "dec": {}}
+        answered = 0
+        for role in ("enc", "dec"):
+            for n in sorted(seen.get(role) or {}):
+                try:
+                    nm = await self.read_name(role, int(n))
+                except (LinkError, ValueError):
+                    continue
+                if nm is None:
+                    continue
+                answered += 1
+                given = box.given_name(role, int(n), nm)
+                if given:
+                    got[role][int(n)] = given
+        if answered:
+            box.box_names = {r: v for r, v in got.items() if v}
 
     async def read_walls(self, force: bool = False) -> None:
         """The controller's own word on each video wall (Box.wall_read); a wall it cannot tell about is not shown."""

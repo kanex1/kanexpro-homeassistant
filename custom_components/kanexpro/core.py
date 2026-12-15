@@ -176,6 +176,8 @@ class Box:
         self.ctl_seen: Optional[Dict[str, Any]] = None
         self.walls: Dict[int, bool] = {}
         self.walls_at: Optional[float] = None
+        self.box_names: Dict[str, Dict[int, str]] = {}
+        self.names_at: Optional[float] = None
         self.ebuf = ""
         self.listeners: List[Callable[[str], None]] = []
 
@@ -224,6 +226,15 @@ class Box:
         word = "ENC" if role == "enc" else "DEC"
         return (spec["set"].replace("{role}", word).replace("{n}", num).replace("{name}", nm),
                 spec["get"].replace("{role}", word).replace("{n}", num))
+
+    def given_name(self, role: str, n: int, name: Optional[str]) -> Optional[str]:
+        """A name the box keeps that someone gave it: None for none, or for its own default (Encoder 001 / Decoder 001)."""
+        spec = self.names_spec() or {}
+        nm = " ".join(str(name or "").split())
+        dflt = (spec.get("defaults") or {}).get(role)
+        if not nm or (dflt and nm.lower() == (dflt % int(n)).lower()):
+            return None
+        return nm
 
     def name_of(self, cmd: str, raw: str) -> Optional[str]:
         """The Name its STATUS row ends with ("In Net Sig ... Name" / "Out Net HPD ... Name", then the row), or None."""
@@ -462,13 +473,17 @@ class Box:
                 sec = ""
             elif sec in ("enc", "in"):
                 if sec == "enc":
-                    mt = re.match(r"(\d\d\d)\s+[gG][eE][nN]\s*\d\s+\S+\s+[\d.]+\s+([A-Za-z]+)\s*/\s*([A-Za-z]+)", ln)
+                    mt = re.match(r"(\d\d\d)\s+[gG][eE][nN]\s*\d\s+\S+\s+([\d.]+)\s+([A-Za-z]+)\s*/\s*([A-Za-z]+)", ln)
                 else:
-                    mt = re.match(r"(\d\d\d)\s+\S+\s+[\d.]+\s+([A-Za-z]+)\s*/\s*([A-Za-z]+)", ln)
+                    mt = re.match(r"(\d\d\d)\s+\S+\s+([\d.]+)\s+([A-Za-z]+)\s*/\s*([A-Za-z]+)", ln)
                 if mt:
-                    on, sig = cls._on_off(mt.group(2), mt.group(3))
+                    on, sig = cls._on_off(mt.group(3), mt.group(4))
                     if on is not None and sig is not None:
-                        R["enc"][int(mt.group(1))] = {"online": on, "signal": sig}
+                        row = {"online": on, "signal": sig, "ip": mt.group(2)}
+                        snap = re.search(r"\s(\d{1,3}(?:\.\d{1,3}){3})\s*$", ln[mt.end():])
+                        if snap:
+                            row["snap"] = snap.group(1)
+                        R["enc"][int(mt.group(1))] = row
                         R["ne"] += 1
             elif sec in ("dec", "out"):
                 ident = frm = a = b = None

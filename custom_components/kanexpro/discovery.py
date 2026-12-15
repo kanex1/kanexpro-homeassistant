@@ -212,6 +212,9 @@ async def probe(host: str, mac: str = "", name: str = "", d: Optional[Dict[str, 
     d = d or data()
     ports_all: List[int] = d["ports"]
     first = dict(zip(ports_all, await asyncio.gather(*(_try(host, p) for p in ports_all))))
+    if all(v == "timeout" for v in first.values()):
+        await asyncio.sleep(1)
+        first = dict(zip(ports_all, await asyncio.gather(*(_try(host, p, 2.0) for p in ports_all))))
     ports = [p for p in ports_all if first[p] == "open"]
     for p in [p for p in ports_all if first[p] == "refused"]:
         await asyncio.sleep(0.25)

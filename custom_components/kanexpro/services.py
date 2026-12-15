@@ -8,7 +8,10 @@
   (Nothing + signals [video] on an AVO-IP265HDK-DEC's own entity, 1.3.2), whether or not the controller is set up in Home Assistant too.
   Each display is switched and then read back; the answer (a service response) is {"displays": {entity_id: {"asked",
   "now", "ok"}}}: ok is False when the box reads back something else, None when the box has no reading for that route.
-  Called without asking for the answer, a display that did not switch fails the call.
+  Called without asking for the answer, a display that did not switch fails the call. The source may also be the name
+  the page shows ("B19 Google TV"); a display is only ever sent a source on its own controller, one video format (1.4.20,
+  ): a source on another controller, or an encoder number its controller does not list, is refused in
+  words ({"ok": False, "refused": True, "error": ...}) and never sent.
 - kanexpro.save_preset / recall_preset / delete_preset: what every display shows (or the targeted ones), saved by name in
   Home Assistant's storage, and replayed with the same read-back (a display already showing it is not sent again). A
   name with no saved preset recalls the box's own preset of that name ("Preset 2") on the targeted device.
@@ -25,6 +28,7 @@
 """
 from __future__ import annotations
 
+import inspect
 import re
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -32,7 +36,7 @@ import voluptuous as vol
 
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse, callback
-from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError, Unauthorized, UnknownUser
 from homeassistant.helpers import config_validation as cv, entity_registry as er
 try:
     from homeassistant.helpers.target import TargetSelection as _TargetSelection
@@ -40,6 +44,8 @@ try:
 except ImportError:
     _TargetSelection = None
     from homeassistant.helpers.service import async_extract_referenced_entity_ids as _extract_referenced
+from homeassistant.helpers.service import async_register_admin_service
+from homeassistant.auth.permissions.const import POLICY_CONTROL
 from homeassistant.helpers.storage import Store
 
 from . import picks as pk
@@ -49,7 +55,7 @@ from .const import DOMAIN
 from .core import Box, load_profile
 from .keep import async_kept_only
 from .media_player import spoken_sources, zones_for
-from .view import BREAKAWAY_OPS, endpoint_of
+from .view import BREAKAWAY_OPS, controller_of, endpoint_of, is_controller, listed_encoders, video_format
 
 SIGNALS = {"video": "video", "audio": "audio", "usb": "usb", "ir": "ir", "rs232": "rs232", "serial": "rs232", "cec": "cec"}
 WS_PRESETS = "kanexpro/presets"
@@ -168,6 +174,55 @@ class Display:
         return {"asked": choice, "now": now, "ok": None if now is None else now == choice}
 
 
+def where_of(d: "Display") -> Tuple[str, Optional[str]]:
+    """(controller address, controller model) a display is on; for a box not on a controller, (its address, None)."""
+    p = d.coord.box.p
+    return str(getattr(d.coord, "host", "") or "").strip().lower(), (p["model"] if is_controller(p) else controller_model(p))
+
+
+def named_sources(hass: HomeAssistant) -> List[Dict[str, Any]]:
+    """Every source by the name the page shows (a person's, or an encoder's own entry's: "B19 Google TV"), with its name
+    on its box ("Encoder 1"), the controller it is on (address, model) and its format (1.4.20, )."""
+    from .panel import boxes as page_boxes
+    out: List[Dict[str, Any]] = []
+    for b in page_boxes(hass):
+        if b.get("parent"):
+            continue
+        ctl = b["model"] if b.get("kind") == "controller" else controller_of(b["model"])
+        for s in b.get("sources") or []:
+            for said in {s.get("label"), s["name"] if not re.fullmatch(r"(?i)(encoder|input|source) \d+", s["name"]) else None} - {None}:
+                out.append({"said": said.strip().lower(), "show": said, "name": s["name"], "host": str(b.get("host") or "").strip().lower(),
+                            "ctl": ctl, "format": video_format(b["model"]), "box": b.get("title") or b["model"]})
+    return out
+
+
+def _display_name(hass: HomeAssistant, d: "Display") -> str:
+    st = hass.states.get(d.entity_id)
+    return st.name if st is not None and st.name else d.entity_id
+
+
+def cross_format(hass: HomeAssistant, src: Dict[str, Any], d: "Display") -> str:
+    """Why a display cannot show a source of another controller: each one's format and controller, in words."""
+    host, ctl = where_of(d)
+    fmt = video_format(ctl or d.coord.box.p["model"])
+    art = "an" if str(src.get("format") or "").startswith("H.") else "a"
+    there = "%s %s source on the %s" % (art, src["format"], src["ctl"]) if src.get("format") else "a source on %s" % src["box"]
+    here = "the %s %s at %s" % (fmt, ctl, host) if fmt and ctl else "%s" % d.coord.box.p["model"]
+    return ("%s is %s; %s is on %s. A display shows only sources on its own controller (one video format), so it was "
+            "not sent." % (src["show"], there, _display_name(hass, d), here))
+
+
+def unpaired(hass: HomeAssistant, d: "Display", choice: str) -> Optional[str]:
+    """Why an encoder number the display's controller does not list now cannot be shown (None: it can)."""
+    m = re.fullmatch(r"Encoder (\d+)", choice or "")
+    now = listed_encoders(d.coord.box)
+    if not m or now is None or int(m.group(1)) in now:
+        return None
+    host, ctl = where_of(d)
+    has = ", ".join("Encoder %d" % n for n in sorted(now)) or "no encoder"
+    return "%s is not paired with the %s at %s (it lists %s), so %s was not sent." % (choice, ctl or "controller", host, has, _display_name(hass, d))
+
+
 def output_key(d: "Display") -> Tuple[Any, ...]:
     """The physical output a display drives: (controller address, port, 'dec', n) for a controller's decoder n, whether
     the entity is the controller's own zone or the decoder's own entry reached through it (a decoder added through its
@@ -268,7 +323,7 @@ def _answer(call: ServiceCall, res: Dict[str, Dict[str, Any]]) -> ServiceRespons
         return {"displays": res}
     bad = [e for e, r in res.items() if r.get("ok") is False]
     if bad:
-        raise HomeAssistantError("Did not switch: %s" % ", ".join("%s (still %s)" % (e, res[e].get("now")) for e in bad))
+        raise HomeAssistantError("Did not switch: %s" % ", ".join("%s (%s)" % (e, res[e]["error"] if res[e].get("refused") else "still %s" % res[e].get("now")) for e in bad))
     return None
 
 
@@ -288,6 +343,8 @@ async def async_setup_services(hass: HomeAssistant) -> None:
             raise ServiceValidationError("No KanexPro display in what was picked")
         said, sigs = call.data["source"], call.data.get("signals") or []
         plan: List[Tuple[Display, List[Tuple[Dict[str, Any], Optional[Box]]], str]] = []
+        refused: Dict[str, str] = {}
+        named: Optional[List[Dict[str, Any]]] = None
         for d in ds:
             model = controller_model(d.coord.box.p) if sigs else None
             if model:
@@ -295,11 +352,24 @@ async def async_setup_services(hass: HomeAssistant) -> None:
             parts = [d.signal_part(s) for s in sigs] if sigs else [(d.src, None)]
             parts = [p for p in parts if p]
             ch = d.choice(said, parts[0][0]) if parts else None
+            if ch is None and parts:
+                named = named_sources(hass) if named is None else named
+                hits = [x for x in named if x["said"] == said.strip().lower()]
+                same = [x for x in hits if (x["host"], x["ctl"]) == where_of(d)]
+                if same:
+                    ch = d.choice(same[0]["name"], parts[0][0])
+                elif hits:
+                    refused[d.entity_id] = cross_format(hass, hits[0], d)
+            why = unpaired(hass, d, ch) if ch is not None else None
+            if why:
+                refused[d.entity_id], ch = why, None
             if ch is not None:
                 plan.append((d, parts, ch))
         if not plan:
+            if refused:
+                raise ServiceValidationError(" ".join(dict.fromkeys(refused.values())))
             raise ServiceValidationError("No display picked can show %s" % said)
-        res: Dict[str, Dict[str, Any]] = {}
+        res: Dict[str, Dict[str, Any]] = {e: {"asked": said, "now": None, "ok": False, "error": w, "refused": True} for e, w in refused.items()}
         planned = {d.entity_id: (parts, ch) for d, parts, ch in plan}
         for group in by_output([d for d, _, _ in plan]):
             lead = group[0]
@@ -415,11 +485,31 @@ async def async_setup_services(hass: HomeAssistant) -> None:
             raise HomeAssistantError("Not renamed: the box %s" % ((r["box"] or {}).get("error") or "reads back %s" % (r["box"] or {}).get("now")))
         return r if call.return_response else None
 
-    hass.services.async_register(DOMAIN, "rename", rename_call, RENAME_SCHEMA, supports_response=SupportsResponse.OPTIONAL)
+    _register_admin(hass, "rename", rename_call, RENAME_SCHEMA, SupportsResponse.OPTIONAL)
     websocket_api.async_register_command(hass, ws_presets)
     websocket_api.async_register_command(hass, ws_rename)
     websocket_api.async_register_command(hass, ws_room)
     pk.async_register(hass)
+
+
+def _register_admin(hass: HomeAssistant, name: str, func: Any, schema: Any, supports: Any) -> None:
+    """An administrator-only service. Home Assistant 2025.8+ takes supports_response in async_register_admin_service;
+    before that (hacs.json's minimum is older) the same check is made here: a call by a user who is not an
+    administrator is refused with Unauthorized, as async_register_admin_service does."""
+    if "supports_response" in inspect.signature(async_register_admin_service).parameters:
+        async_register_admin_service(hass, DOMAIN, name, func, schema, supports_response=supports)
+        return
+
+    async def admin_only(call: ServiceCall) -> Any:
+        if call.context.user_id:
+            user = await hass.auth.async_get_user(call.context.user_id)
+            if user is None:
+                raise UnknownUser(context=call.context, permission=POLICY_CONTROL, user_id=call.context.user_id)
+            if not user.is_admin:
+                raise Unauthorized(context=call.context)
+        return await func(call)
+
+    hass.services.async_register(DOMAIN, name, admin_only, schema, supports_response=supports)
 
 
 def _box_buttons(hass: HomeAssistant, call: ServiceCall) -> List[str]:
@@ -466,6 +556,7 @@ def ws_presets(hass: HomeAssistant, connection: Any, msg: Dict[str, Any]) -> Non
 @websocket_api.websocket_command({vol.Required("type"): WS_RENAME, vol.Optional("entry_id"): str, vol.Optional("entity_id"): str,
                                   vol.Optional("what", default="box"): vol.In(["box", "display", "source"]),
                                   vol.Optional("n"): vol.Any(None, int), vol.Required("name"): vol.Any(None, str)})
+@websocket_api.require_admin
 @websocket_api.async_response
 async def ws_rename(hass: HomeAssistant, connection: Any, msg: Dict[str, Any]) -> None:
     """The page's rename: one box, or display / source n of a controller, by its entry; or one entity (a matrix's output)."""
@@ -486,6 +577,7 @@ async def ws_rename(hass: HomeAssistant, connection: Any, msg: Dict[str, Any]) -
 @websocket_api.websocket_command({vol.Required("type"): WS_ROOM, vol.Optional("entry_id"): str, vol.Optional("entity_id"): str,
                                   vol.Optional("what", default="box"): vol.In(["box", "display"]),
                                   vol.Optional("n"): vol.Any(None, int), vol.Required("room"): vol.Any(None, str)})
+@websocket_api.require_admin
 @websocket_api.async_response
 async def ws_room(hass: HomeAssistant, connection: Any, msg: Dict[str, Any]) -> None:
     """The page's room picker: the same display the rename box names (room.py); an empty room takes it out of its room."""

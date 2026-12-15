@@ -228,7 +228,9 @@ class KanexProZone(CoordinatorEntity[KanexProCoordinator], MediaPlayerEntity):
     async def _step(self, sign: int) -> None:
         c = self.parts["volume"]
         now = self._read("volume")
-        now = c["min"] if now is None else now
+        if now is None:
+            raise HomeAssistantError("The volume of %s has not been read, so it cannot be stepped up or down: set a level instead"
+                                     % (self.zone.get("label") or self.zone["name"]))
         step = max(1, int(round((c["max"] - c["min"]) / 20)))
         v = max(c["min"], min(c["max"], int(now) + sign * step))
         await self.coordinator.async_set(c, v)

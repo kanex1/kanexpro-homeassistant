@@ -10,8 +10,14 @@ words. Only these two requests are ever sent; nothing is set on the box.
 from __future__ import annotations
 
 import asyncio
+import base64
+import json
+import logging
+import re
 import time
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional, Tuple
+
+_LOGGER = logging.getLogger(__name__)
 
 PREVIEW = "preview"
 SNAP = (8080, "/?action=snapshot", 2.5)
@@ -21,6 +27,7 @@ SKIP_SNAP_S = 300
 
 NO_PIC_CONTROLLER = "No picture: behind its controller"
 NO_PIC_BOX = "No picture from this box"
+NO_PIC_LOGIN = "No picture: add the controller's web login in Configure"
 
 
 def has_preview(itself: bool, role: Optional[str]) -> bool:
@@ -105,3 +112,236 @@ class Preview:
 
     def state(self) -> Dict[str, Any]:
         return {"stream": "second stream" if time.time() >= self.no_snap_until else "capture", "fails": self.fails}
+
+
+CONF_WEB_USER = "web_user"
+CONF_WEB_PASSWORD = "web_password"
+CAP_MODELS = ("AVO-IPCTL-JP2K", "AVO-IPCTL-265HD", "AVO-IPCTL-265")
+CAP_GAP = 0.7
+CAP_TIMEOUT = 6.0
+CAP_MAX = 256 * 1024
+CAP_NO_LOGIN = 600
+MX_EVERY = 30.0
+CTL_PREVIEW = "preview_enc%d"
+_URI_SAFE = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789;,/?:@&=+$-_.!~*'()#"
+_COMP_SAFE = "-_.!~*'()"
+
+
+def can_capture(model: Optional[str]) -> bool:
+    return str(model or "").upper() in CAP_MODELS
+
+
+def web_login(opts: Any) -> Optional[Tuple[str, str]]:
+    """The controller web login given in Configure, or None."""
+    user, pw = str((opts or {}).get(CONF_WEB_USER) or "").strip(), str((opts or {}).get(CONF_WEB_PASSWORD) or "")
+    return (user, pw) if user and pw else None
+
+
+def quote(text: str, safe: str = "") -> str:
+    """Percent-encode text's UTF-8 bytes, letters, digits and safe left as they are (encodeURI / encodeURIComponent)."""
+    keep = set(b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_.-~" + safe.encode())
+    return "".join(chr(b) if b in keep else "%%%02X" % b for b in str(text).encode("utf-8"))
+
+
+def login_body(user: str, pw: str) -> bytes:
+    """The controller page's own sign-in: a form string (posted as text/json), the password encodeURI'd and base64'd."""
+    b64 = base64.b64encode(quote(pw, safe=_URI_SAFE).encode()).decode()
+    return ("action=login&user=%s&passwd=%s" % (quote(user, safe=_COMP_SAFE), quote(b64, safe=_COMP_SAFE))).encode()
+
+
+def ip_plain(ip: Any) -> str:
+    """'169.254.010.001' -> '169.254.10.1' (GET STATUS pads each part); "" for anything else."""
+    t = str(ip or "").strip()
+    if not re.fullmatch(r"\d{1,3}(\.\d{1,3}){3}", t):
+        return ""
+    parts = [int(x) for x in t.split(".")]
+    return ".".join(str(x) for x in parts) if all(x <= 255 for x in parts) else ""
+
+
+def cap_id(m: Any) -> str:
+    """An encoder's id as the controller's media server keys it ('6c-df-fb-02-3a-c4-00-01'), from that id or a MAC."""
+    t = str(m or "").strip()
+    if re.fullmatch(r"[0-9A-Fa-f]{2}(-[0-9A-Fa-f]{2}){7}", t):
+        return t.lower()
+    h = re.sub(r"[^0-9A-Fa-f]", "", t).lower()
+    return "-".join(h[i:i + 2] for i in range(0, 12, 2)) + "-00-01" if len(h) == 12 and len(t) <= 17 else ""
+
+
+def capture_path(enc: str, mid: str, w: int = 240) -> str:
+    p = "/cgi-bin/capture.cgi?hostip=%s&capwidth=%d" % (quote(enc, safe=""), w)
+    return p + ("&hostmacaddress=" + quote(mid, safe="") if mid else "")
+
+
+def _no_pic13(b: bytes) -> bool:
+    t = (b or b"")[:512].lower()
+    return b"resource not exist" in t or re.search(rb'"result_val"\s*:\s*13\b', t) is not None
+
+
+class CtlCapture:
+    """One controller's pictures of its encoders: its web session, pacing and last picture of each. http(method, path, body,
+    ctype) -> (status, bytes) is the controller's web page (_web_page, or any stand-in)."""
+
+    def __init__(self, host: str, login: Tuple[str, str], http):
+        self.host, self.login, self.http = host.strip(), login, http
+        self.lock = asyncio.Lock()
+        self.signed_in = False
+        self.last = 0.0
+        self.refused_at = 0.0
+        self.mx: Tuple[float, list] = (0.0, [])
+        self.frames: Dict[str, Tuple[float, bytes]] = {}
+        self.why: Dict[str, str] = {}
+
+    async def _sign_in(self) -> bool:
+        if self.refused_at and time.monotonic() - self.refused_at < CAP_NO_LOGIN:
+            return False
+        try:
+            code, body = await self.http("POST", "/cgi-bin/userauthen.cgi", login_body(*self.login), "text/json")
+        except (OSError, asyncio.TimeoutError):
+            return False
+        if code == 200 and b"ok" in body[:4096]:
+            self.signed_in, self.refused_at = True, 0.0
+            return True
+        if code < 500:
+            self.refused_at = time.monotonic()
+            _LOGGER.warning("%s: the controller did not accept the web login given in Configure", self.host)
+        return False
+
+    async def _mx_id(self, enc: str) -> str:
+        at, ins = self.mx
+        if time.monotonic() - at > MX_EVERY or not at:
+            try:
+                code, body = await self.http("GET", "/cgi-bin/getjson.cgi?json=mxsta", None, None)
+                j = json.loads(body.decode("utf-8", "replace")) if code == 200 else {}
+                ins = [x for x in (j.get("in") or []) if isinstance(x, dict)] if isinstance(j, dict) else []
+            except (OSError, ValueError, asyncio.TimeoutError):
+                ins = []
+            self.mx = (time.monotonic(), ins)
+        row = next((x for x in ins if ip_plain(x.get("ip")) == enc), {})
+        return cap_id(row.get("macAddress"))
+
+    async def _get(self, path: str) -> Tuple[int, bytes]:
+        try:
+            code, body = await self.http("GET", path, None, None)
+        except (OSError, asyncio.TimeoutError):
+            return -1, b""
+        return code, body[:CAP_MAX + 1]
+
+    async def picture(self, enc: str, alt: str = "") -> Optional[bytes]:
+        """A picture of the encoder at enc (the controller's video network address), or None; alt: a second address the
+        controller lists for it (the 4K H.265 one's SNAPURL), asked once when the first gives none."""
+        enc = ip_plain(enc)
+        if not enc:
+            return None
+        async with self.lock:
+            f = self.frames.get(enc)
+            if f and time.monotonic() - f[0] < CAP_GAP:
+                return f[1]
+            d = CAP_GAP - (time.monotonic() - self.last)
+            if d > 0:
+                await asyncio.sleep(d)
+            self.last = time.monotonic()
+            if not self.signed_in and not await self._sign_in():
+                self.why[enc] = "login"
+                return None
+            mid = await self._mx_id(enc)
+            ids = [i for i in dict.fromkeys([mid, ""]) if i is not None]
+            addrs = [enc] + ([ip_plain(alt)] if ip_plain(alt) and ip_plain(alt) != enc else [])
+            for addr in addrs:
+                for i in ids:
+                    for again in (False, True):
+                        code, body = await self._get(capture_path(addr, i))
+                        if code == 200 and body[:2] == b"\xff\xd8" and len(body) <= CAP_MAX:
+                            self.frames[enc] = (time.monotonic(), body)
+                            self.why.pop(enc, None)
+                            return body
+                        if code == 200 and _no_pic13(body):
+                            self.why[enc] = "none"
+                            break
+                        signed_out = code in (401, 403) or 300 <= code < 400 or (code == 200 and (not body.strip() or b"login" in body.lower()))
+                        if signed_out and not again:
+                            self.signed_in = False
+                            if await self._sign_in():
+                                continue
+                        self.why[enc] = "login" if signed_out else "error"
+                        break
+            return None
+
+    def state(self, enc: str) -> Dict[str, Any]:
+        f = self.frames.get(ip_plain(enc))
+        return {"via": "controller", "last_picture_age": None if f is None else round(time.monotonic() - f[0], 1),
+                "why": self.why.get(ip_plain(enc))}
+
+
+def ctl_encoders(entry: Any) -> List[int]:
+    """The encoders of a controller that makes their pictures (a capture model given its web login), as it lists them now."""
+    coord = getattr(entry, "runtime_data", None)
+    box = getattr(coord, "box", None)
+    if box is None or not can_capture(box.p.get("model")) or web_login(entry.options) is None:
+        return []
+    seen = getattr(box, "ctl_seen", None) or {}
+    return sorted(int(n) for n in (seen.get("enc") or {}))
+
+
+def camera_names(entry: Any) -> List[str]:
+    """The name part ("<entry uid>-<name>") of every camera this entry makes (orphans.py, platforms_of)."""
+    box = entry.runtime_data.box
+    out = [PREVIEW] if has_preview(getattr(box, "itself", False), _role(entry)) else []
+    return out + [CTL_PREVIEW % n for n in ctl_encoders(entry)]
+
+
+_CAPS: Dict[Tuple[str, Tuple[str, str]], CtlCapture] = {}
+
+
+def capture_for(hass: Any, host: str, login: Tuple[str, str]) -> CtlCapture:
+    """The one CtlCapture of a controller (every camera of it shares its session and its 700 ms pacing)."""
+    key = (host, login)
+    c = _CAPS.get(key)
+    if c is None:
+        for k in [k for k in _CAPS if k[0] == host]:
+            _CAPS.pop(k)
+        c = _CAPS[key] = CtlCapture(host, login, _web_page(host, login))
+    return c
+
+
+def _web_page(host: str, login: Tuple[str, str], port: int = 80):
+    """The controller's web page over plain HTTP/1.0 (asyncio streams): its session cookie kept, the login sent as the page
+    expects it, at most CAP_MAX bytes read, CAP_TIMEOUT for the whole request."""
+    jar: Dict[str, str] = {}
+    auth = "Basic " + base64.b64encode(("%s:%s" % login).encode()).decode()
+
+    async def one(method: str, path: str, body: Optional[bytes], ctype: Optional[str]) -> Tuple[int, bytes]:
+        reader, writer = await asyncio.open_connection(host, port)
+        try:
+            head = ["%s %s HTTP/1.0" % (method, path), "Host: %s" % host, "Authorization: %s" % auth, "Connection: close"]
+            if jar:
+                head.append("Cookie: " + "; ".join("%s=%s" % kv for kv in jar.items()))
+            if body is not None:
+                head += ["Content-Type: %s" % (ctype or "application/octet-stream"), "Content-Length: %d" % len(body)]
+            writer.write(("\r\n".join(head) + "\r\n\r\n").encode("latin-1") + (body or b""))
+            await writer.drain()
+            buf = b""
+            while len(buf) <= CAP_MAX + 8192:
+                chunk = await reader.read(16384)
+                if not chunk:
+                    break
+                buf += chunk
+        finally:
+            writer.close()
+        top, _, rest = buf.partition(b"\r\n\r\n")
+        lines = top.decode("latin-1", "replace").split("\r\n")
+        m = re.match(r"HTTP/\d\.\d\s+(\d{3})", lines[0] if lines else "")
+        for ln in lines[1:]:
+            k, _, v = ln.partition(":")
+            if k.strip().lower() == "set-cookie":
+                name, _, val = v.strip().split(";", 1)[0].partition("=")
+                if name:
+                    jar[name.strip()] = val.strip()
+        return (int(m.group(1)) if m else -1), rest[:CAP_MAX + 1]
+
+    async def http(method: str, path: str, body: Optional[bytes], ctype: Optional[str]) -> Tuple[int, bytes]:
+        return await asyncio.wait_for(one(method, path, body, ctype), CAP_TIMEOUT)
+    return http
+
+def _role(entry: Any) -> Optional[str]:
+    from .const import entry_role
+    return entry_role(entry.data, entry.unique_id)

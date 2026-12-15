@@ -56,6 +56,35 @@ def through_listed(box: Any) -> Optional[bool]:
     return int(boxn) in (seen.get(side) or {})
 
 
+def listed_encoders(box: Any) -> Optional[Set[int]]:
+    """The encoder numbers the controller lists now, for a controller or a box reached through one (both read the
+    controller's GET STATUS); None before the first read, or for any other box."""
+    seen = getattr(box, "ctl_seen", None)
+    if seen is None or not (is_controller(box.p) or box.p["wire"].get("box")):
+        return None
+    return {int(n) for n in seen.get("enc") or {}}
+
+
+CONTROLLER_FORMAT = {"AVO-IPCTL-265HD": "H.265 1080p", "AVO-IPCTL-265": "H.265 4K", "AVO-IPCTL-JP2K": "JPEG 2000", "AVO-IPCTL-SDV": "SDVoE"}
+FORMAT_ORDER = ["H.265 1080p", "H.265 4K", "JPEG 2000", "SDVoE"]
+_FAMILY = [(re.compile(r"^AVO-IP(CTL-)?265HDK?(-|$)"), "AVO-IPCTL-265HD"),
+           (re.compile(r"^AVO-IP(CTL-265$|265(-4K|MR-4K|WP-ENC)$)"), "AVO-IPCTL-265"),
+           (re.compile(r"^AVO-IP(CTL-)?JP2K"), "AVO-IPCTL-JP2K"),
+           (re.compile(r"^AVO-IP(CTL-)?SDV"), "AVO-IPCTL-SDV")]
+
+
+def controller_of(model: str) -> Optional[str]:
+    """The controller model an AV-over-IP box is on (a controller: itself); None for any other box."""
+    m = str(model or "").upper()
+    return next((c for rx, c in _FAMILY if rx.match(m)), None)
+
+
+def video_format(model: str) -> Optional[str]:
+    """'H.265 1080p' / 'H.265 4K' / 'JPEG 2000' / 'SDVoE' for an AV-over-IP box, by its model; None for any other box."""
+    c = controller_of(model)
+    return CONTROLLER_FORMAT.get(c) if c else None
+
+
 def shown(box: Any, ctl: Dict[str, Any], now: Optional[Set[Tuple[str, int]]] = None) -> bool:
     """Is this control of an endpoint the controller lists? (Always, for a box's own controls.)"""
     end = endpoint_of(box.p, ctl)

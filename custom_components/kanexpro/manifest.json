@@ -28,7 +28,7 @@
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/kanex1/kanexpro-homeassistant/issues",
   "requirements": [],
-  "version": "1.4.17",
+  "version": "1.4.21",
   "zeroconf": [
     {
       "type": "_http._tcp.local.",
@@ -59,6 +59,10 @@
       "name": "*webui on controller-*"
     },
     {
+      "type": "_http._tcp.local.",
+      "name": "controller._*"
+    },
+    {
       "type": "_netaudio-arc._udp.local."
     },
     {
@@ -80,6 +84,10 @@
     {
       "type": "_workstation._tcp.local.",
       "name": "streamer-*"
+    },
+    {
+      "type": "_workstation._tcp.local.",
+      "name": "* [[]6c:df:fb:*"
     }
   ]
 }

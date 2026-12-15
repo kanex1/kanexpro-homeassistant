@@ -176,6 +176,9 @@ async def rename(hass: HomeAssistant, t: Thing, name: str) -> Dict[str, Any]:
             return out
         asked = name or box.name_cmds(t.role, t.n, "")[0].split(" NAME ", 1)[1]
         out["box"] = {"asked": asked, "now": now, "ok": now == asked, "was": was}
+        for e in _loaded(hass):
+            if _same_controller(e, t.entry):
+                e.runtime_data.box.names_at = None
         if now != asked:
             out["ok"] = False
             return out
@@ -188,7 +191,6 @@ async def rename(hass: HomeAssistant, t: Thing, name: str) -> Dict[str, Any]:
         devs.async_update_device(did, name_by_user=name or None)
         d = devs.async_get(did)
         out["ha"].append({"device_id": did, "now": d.name_by_user if d else None})
-    await hass.async_block_till_done()
     return out
 
 

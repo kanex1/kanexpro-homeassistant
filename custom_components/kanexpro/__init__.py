@@ -9,7 +9,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryError
 from homeassistant.helpers import config_validation as cv, device_registry as dr, discovery_flow
 
-from .const import CONF_BOX, CONF_CONNECT, CONF_MODEL, CONF_POLL, CONF_ROLE, DEFAULT_POLL, DOMAIN, PLATFORMS, entry_role
+from .const import CONF_BOX, CONF_CONNECT, CONF_MODEL, CONF_POLL, CONF_ROLE, DEFAULT_POLL, DOMAIN, PLATFORMS
 from .coordinator import KanexProCoordinator
 from .core import CONNECT_BOX, load_profile, make_box
 from .discovery import data as disc_data
@@ -17,7 +17,6 @@ from .health import firmware_text
 from .keep import NoProfile, async_profile
 from .orphans import drop_orphans
 from .panel import async_setup_frontend
-from .preview import has_preview
 from .search import async_start as start_search, async_start_serial
 from .services import async_setup_services
 from .view import listed
@@ -78,7 +77,8 @@ def _watch_firmware(hass: HomeAssistant, entry: ConfigEntry, coord) -> None:
 def platforms_of(entry: ConfigEntry):
     """The platforms this entry uses: the camera only for an encoder that gives a picture (camera.py), so Home Assistant's
     camera integration is not loaded for every other box."""
-    if has_preview(getattr(entry.runtime_data.box, "itself", False), entry_role(entry.data, entry.unique_id)):
+    from .preview import camera_names
+    if camera_names(entry):
         return PLATFORMS
     return [p for p in PLATFORMS if p != "camera"]
 
