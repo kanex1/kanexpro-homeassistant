@@ -16,7 +16,14 @@
   controller: Home Assistant cannot reach the controller's video network, nor can the KanexPro app);
 - "found": the KanexPro boxes waiting under Discovered (not added yet), named on the Boxes tab (1.4.19);
 - each box's video format (1.4.20, H.265 1080p, H.265 4K, JPEG 2000, SDVoE, by its model's controller;
-  None for a box that is not AV over IP), so the page groups sources and displays by format.
+  None for a box that is not AV over IP), so the page groups sources and displays by format;
+- two sidebar pages (1.4.24, AV-over-IP routing apart from the other boxes):
+  "KanexPro AVOIP" (/kanexpro-avoip: routing, sources, displays and how each AV-over-IP box is doing) and "KanexPro"
+  (/kanexpro: every other box). Each is in the sidebar only while a box of its kind is set up; both addresses always
+  answer (a saved link to the page with nothing on it explains, /kanexpro opens AVOIP on a site with only AV over IP).
+  One integration: the domain, entity ids, services and dashboard cards do not change. kanexpro/boxes also returns
+  "down" (entries Home Assistant is retrying: a box not answering at start has no entities, and the page said "all
+  answering" without it) and "pages" (which of the two pages has boxes, and whether KanexPro Patrol is set up).
 """
 from __future__ import annotations
 
@@ -34,7 +41,7 @@ from homeassistant.helpers import area_registry as ar, device_registry as dr, en
 
 from homeassistant.const import CONF_HOST
 
-from .const import CONF_BOX, DOMAIN, PLATFORMS, entry_role
+from .const import CONF_BOX, CONF_MODEL, DOMAIN, PLATFORMS, entry_role
 from .media_player import zones_for
 from .preview import CONF_WEB_PASSWORD, CONF_WEB_USER, CTL_PREVIEW, ctl_encoders, NO_PIC_BOX, NO_PIC_CONTROLLER, NO_PIC_LOGIN, PREVIEW, can_capture
 from .rename import own_names
@@ -47,6 +54,8 @@ CARD = "kanexpro-card.js"
 REMOTE_KIND = {"apple_tv": "appletv", "roku": "roku", "androidtv_remote": "firetv", "androidtv": "firetv", "firetv": "firetv"}
 LINK_REMOTE, LINK_PICTURE = "remote_%d", "picture_%d"
 PANEL_URL = "kanexpro"
+PANEL_AVOIP = "kanexpro-avoip"
+PATROL_DOMAIN = "kanexpro_patrol"
 WS_BOXES = "kanexpro/boxes"
 _DONE = DOMAIN + "_frontend"
 
@@ -68,12 +77,49 @@ async def async_setup_frontend(hass: HomeAssistant, version: str) -> None:
                                                      StaticPathConfig(URL_BRAND, os.path.join(here, "brand"), True)])
         url = "%s/%s?v=%s" % (URL_BASE, CARD, version)
         frontend.add_extra_js_url(hass, url)
-        frontend.async_register_built_in_panel(
-            hass, component_name="custom", sidebar_title="KanexPro", sidebar_icon="mdi:television-guide",
-            frontend_url_path=PANEL_URL, require_admin=False,
-            config={"_panel_custom": {"name": "kanexpro-panel", "module_url": url, "embed_iframe": False, "trust_external": False}})
+        hass.data[_URL] = url
+        sync_panels(hass)
     except Exception as err:
         _LOGGER.warning("KanexPro card not added to the frontend: %s", err)
+
+
+_URL = DOMAIN + "_frontend_url"
+_PANELS = DOMAIN + "_panels"
+
+
+def is_av(model: Any) -> bool:
+    """An AV-over-IP box (a controller, an encoder or a decoder), by its model: these are on the KanexPro AVOIP page."""
+    m = str(model or "").upper()
+    return bool(video_format(m)) or m.startswith("AVO-")
+
+
+def pages(hass: HomeAssistant, without: Optional[str] = None) -> Dict[str, bool]:
+    """Which of the two pages has a box: every entry counts, loaded or not (a controller that is not answering is
+    still an AV-over-IP box of this site). without: an entry being removed."""
+    models = [e.data.get(CONF_MODEL) for e in hass.config_entries.async_entries(DOMAIN) if e.entry_id != without and not e.disabled_by]
+    return {"av": any(is_av(m) for m in models), "lan": any(not is_av(m) for m in models)}
+
+
+@callback
+def sync_panels(hass: HomeAssistant, without: Optional[str] = None) -> None:
+    """The two sidebar pages, each with its sidebar item only while a box of its kind is set up. Called at each entry's
+    setup and removal; a change of what is shown registers the panel again (update)."""
+    url = hass.data.get(_URL)
+    if not url:
+        return
+    from homeassistant.components import frontend
+    has = pages(hass, without)
+    want = (has["av"], has["lan"])
+    if hass.data.get(_PANELS) == want:
+        return
+    first = _PANELS not in hass.data
+    hass.data[_PANELS] = want
+    for path, title, icon, page, on in ((PANEL_AVOIP, "KanexPro AVOIP", "mdi:television-guide", "avoip", has["av"]),
+                                        (PANEL_URL, "KanexPro", "mdi:tune-variant", "lan", has["lan"])):
+        frontend.async_register_built_in_panel(
+            hass, component_name="custom", sidebar_title=title if on else None, sidebar_icon=icon if on else None,
+            frontend_url_path=path, require_admin=False, update=not first,
+            config={"page": page, "_panel_custom": {"name": "kanexpro-panel", "module_url": url, "embed_iframe": False, "trust_external": False}})
 
 
 def _entity_ids(hass: HomeAssistant, uid: str) -> Dict[str, str]:
@@ -154,6 +200,7 @@ def boxes(hass: HomeAssistant) -> List[Dict[str, Any]]:
                  area=area.name if area else None, online=bool(coord.last_update_success),
                  host=entry.data.get(CONF_HOST))
         b["format"] = video_format(b["model"])
+        b["av"] = is_av(b["model"])
         b["_cam"] = ids.get(PREVIEW)
         b["_named"] = dev.name_by_user if dev and dev.name_by_user else None
         b["own_names"] = own_names(entry)
@@ -264,7 +311,26 @@ def _names_rooms_links(hass: HomeAssistant, out: List[Dict[str, Any]]) -> None:
 @websocket_api.websocket_command({vol.Required("type"): WS_BOXES})
 @callback
 def ws_boxes(hass: HomeAssistant, connection: Any, msg: Dict[str, Any]) -> None:
-    connection.send_result(msg["id"], {"boxes": boxes(hass), "found": found(hass), "formats": FORMAT_ORDER})
+    connection.send_result(msg["id"], {"boxes": boxes(hass), "found": found(hass), "formats": FORMAT_ORDER, "down": down(hass),
+                                       "pages": dict(pages(hass), patrol=bool(hass.config_entries.async_entries(PATROL_DOMAIN)))})
+
+
+_DOWN = (ConfigEntryState.SETUP_RETRY, ConfigEntryState.SETUP_ERROR)
+
+
+def down(hass: HomeAssistant) -> List[Dict[str, Any]]:
+    """The boxes set up in Home Assistant that are not loaded: not answering since the start (Home Assistant keeps
+    retrying), or refused. They have no entities, so nothing else on the page would name them (1.4.24: the header said
+    "all answering" while the AVO-IPCTL-SDV at Home was retrying)."""
+    out: List[Dict[str, Any]] = []
+    for e in hass.config_entries.async_entries(DOMAIN):
+        if e.disabled_by or e.state not in _DOWN:
+            continue
+        model = str(e.data.get(CONF_MODEL) or "")
+        out.append({"entry_id": e.entry_id, "title": e.title, "model": model, "host": e.data.get(CONF_HOST), "format": video_format(model),
+                    "av": is_av(model), "endpoint": bool(e.data.get(CONF_BOX)),
+                    "state": "error" if e.state is ConfigEntryState.SETUP_ERROR else "retrying"})
+    return sorted(out, key=lambda x: (x["model"], x["host"] or ""))
 
 
 _FOUND_RE = re.compile(r"^KanexPro (\S+) \(([^)]+)\)$")

@@ -6,7 +6,7 @@ HomeKit Bridge shows as a TV with an input picker, and the one its Alexa / Googl
 """
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Set
 
 from homeassistant.components.media_player import MediaPlayerDeviceClass, MediaPlayerEntity, MediaPlayerEntityFeature, MediaPlayerState
 from homeassistant.exceptions import HomeAssistantError
@@ -15,7 +15,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
 from .coordinator import KanexProCoordinator
-from .view import endpoint_of, listed, shown, through_listed
+from .view import endpoint_of, listed, listed_encoders, shown, through_listed
 
 PARALLEL_UPDATES = 1
 
@@ -36,6 +36,19 @@ def spoken_sources(choices: List[str]) -> Dict[str, str]:
             n += 1
             out["Input %d" % n] = c
     return out
+
+
+def offered(spoken: Dict[str, str], now: Optional[Set[int]], cur: Any = None) -> Dict[str, str]:
+    """The spoken -> box choices a zone offers (1.4.23): on a controller, or a box reached through one, only the encoders
+    it lists now (and a choice that picks no input, and what it shows now), like the 'Picture from' select; every choice
+    before the first read or on any other box. Each keeps its number ('Input 3' stays Encoder 3), so a scene or a voice
+    command made before an encoder was unplugged still means the same one."""
+    if now is None:
+        return dict(spoken)
+    encs = {"Encoder %d" % n for n in now}
+    out = {k: v for k, v in spoken.items()
+           if not str(v).startswith("Encoder ") or v in encs or v == cur}
+    return out or dict(spoken)
 
 
 def zones_for(entry) -> list:
@@ -139,6 +152,17 @@ class KanexProZone(CoordinatorEntity[KanexProCoordinator], MediaPlayerEntity):
                 return MediaPlayerState.OFF
         return MediaPlayerState.ON
 
+    def _offered(self) -> Dict[str, str]:
+        if not self._spoken:
+            return {}
+        return offered(self._spoken, listed_encoders(self.coordinator.box), self._read("source"))
+
+    @property
+    def source_list(self) -> Optional[List[str]]:
+        """Only the encoders the controller lists (1.4.23, ), so the picker, HomeKit, Alexa and
+        Google never offer one this display cannot show."""
+        return list(self._offered()) if self._spoken else None
+
     @property
     def source(self) -> Optional[str]:
         """The spoken name ('Input 2') of the box's choice it reads ('Dante in 2')."""
@@ -158,7 +182,7 @@ class KanexProZone(CoordinatorEntity[KanexProCoordinator], MediaPlayerEntity):
         if not self._spoken:
             return None
         r = self._read("source")
-        return {"source_name": r, "source_names": dict(self._spoken)}
+        return {"source_name": r, "source_names": self._offered()}
 
     @property
     def volume_level(self) -> Optional[float]:
@@ -208,6 +232,11 @@ class KanexProZone(CoordinatorEntity[KanexProCoordinator], MediaPlayerEntity):
 
     async def async_select_source(self, source: str) -> None:
         choice = self.box_choice(source)
+        now = listed_encoders(self.coordinator.box)
+        if now is not None and str(choice).startswith("Encoder ") and choice not in self._offered().values():
+            has = ", ".join("Encoder %d" % n for n in sorted(now)) or "no encoder"
+            raise HomeAssistantError("%s is not paired with the controller (it lists %s), so %s was not sent."
+                                     % (choice, has, self.zone.get("label") or self.zone["name"]))
         await self.coordinator.async_set(self.parts["source"], choice)
         self._sent["source"] = choice
         self.async_write_ha_state()

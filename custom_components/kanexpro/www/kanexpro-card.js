@@ -114,6 +114,13 @@ function kxNoPic(img) {
   if (img.dataset.k) _kxFrame.delete(img.dataset.k);
   img.replaceWith(sp);
 }
+// is the picture on the screen now (a little above or below counts)? Off screen it is not refreshed
+function kxInView(el) {
+  if (!el.getBoundingClientRect || typeof window === "undefined" || !window.innerHeight) return true;
+  const r = el.getBoundingClientRect();
+  if (!r.width && !r.height) return false;
+  return r.bottom > -200 && r.top < window.innerHeight + 200;
+}
 // load the next frame off screen, then show it; three misses in a row (about 6 s) and the picture says so in words
 function kxSwap(img, want) {
   const pre = new Image();
@@ -128,10 +135,19 @@ function kxSwap(img, want) {
 let _boxes = null, _at = 0, _pending = null;
 // KanexPro boxes Home Assistant found on the network and offers under Discovered, not added yet (1.4.19)
 let _found = [];
+// 1.4.24: boxes set up but not loaded (Home Assistant is retrying one that does not answer), and which pages have boxes
+let _down = [], _pages = { av: true, lan: true, patrol: false };
+// another page of Home Assistant, the way its own links go (no reload)
+function kxGo(path, replace) {
+  try { history[replace ? "replaceState" : "pushState"](null, "", path); const ev = new Event("location-changed", { bubbles: true, composed: true }); ev.detail = { replace: !!replace }; window.dispatchEvent(ev); }
+  catch { window.location.href = path; }
+}
+// AV over IP (controllers, encoders, decoders): the KanexPro AVOIP page; every other box: the KanexPro page
+const kxIsAv = (b) => (b.av != null ? !!b.av : !!b.format || b.kind === "controller" || b.kind === "avoip");
 function kxBoxes(hass, fresh) {
   if (!fresh && _boxes && Date.now() - _at < 20000) return Promise.resolve(_boxes);
   if (_pending) return _pending;
-  _pending = hass.callWS({ type: "kanexpro/boxes" }).then((r) => { _boxes = r.boxes || []; _found = r.found || []; _at = Date.now(); _pending = null; return _boxes; },
+  _pending = hass.callWS({ type: "kanexpro/boxes" }).then((r) => { _boxes = r.boxes || []; _found = r.found || []; _down = r.down || []; _pages = { av: true, lan: true, patrol: false, ...(r.pages || {}) }; _at = Date.now(); _pending = null; return _boxes; },
     (e) => { _pending = null; throw e; });
   return _pending;
 }
@@ -541,8 +557,12 @@ class KanexProPanel extends HTMLElement {
     // the KanexPro app-style page is the panel; panel config design: "cards" keeps a card per box with filters
     if (!(this._panel && this._panel.config && this._panel.config.design === "cards")) {
       this.shadowRoot.innerHTML = "<style>:host{display:block;min-height:100vh}</style>";
-      // the home page; panel config design: "route" keeps the 1.2.2 page of one list by room
-      const r = document.createElement(this._panel.config && this._panel.config.design === "route" ? "kanexpro-route" : "kanexpro-home-card");
+      // 1.4.24: the sidebar's two pages (panel config page: "avoip" | "lan"). /kanexpro, the address every saved link
+      // has, opens KanexPro AVOIP on a site whose boxes are all AV over IP. With no page given: the home page of 1.4;
+      // panel config design: "route" keeps the 1.2.2 page of one list by room
+      const cfg = (this._panel && this._panel.config) || {};
+      if (cfg.page === "lan" && _pages.av && !_pages.lan && (this._all || []).length) { kxGo("/kanexpro-avoip", true); return; }
+      const r = document.createElement(cfg.design === "route" ? "kanexpro-route" : cfg.page === "avoip" ? "kanexpro-avoip-card" : cfg.page === "lan" ? "kanexpro-lan-card" : "kanexpro-home-card");
       r.setConfig(this._panel.config);
       r._menu = !!this._narrow;
       r.boxes = this._all || [];
@@ -830,7 +850,7 @@ class KanexProRoute extends HTMLElement {
   // the <img> of a source's picture: an encoder's own (s.live) is asked again every ~2 s (_liveTick)
   _img(url, s) {
     const want = this._fresh(url, s), k = (s && s.preview) || url, had = _kxFrame.get(k);
-    return `<img src="${esc(had || want)}" alt="" data-k="${esc(k)}"${had && had !== want ? ` data-want="${esc(want)}"` : ""}${s && s.live ? ` data-live="${esc(url)}"` : ""} data-np="No picture right now">`;
+    return `<img src="${esc(had || want)}" alt="" decoding="async" data-k="${esc(k)}"${had && had !== want ? ` data-want="${esc(want)}"` : ""}${s && s.live ? ` data-live="${esc(url)}"` : ""} data-np="No picture right now">`;
   }
   _pic(s, cls, badge, empty) {
     const url = s ? this._picUrl(s) : "";
@@ -872,7 +892,7 @@ class KanexProRoute extends HTMLElement {
     if (!this.shadowRoot || (typeof document !== "undefined" && document.hidden)) return;
     if (this._htab === "network" && this._patLoad) this._patLoad();
     for (const img of this.shadowRoot.querySelectorAll("img[data-live]")) {
-      if (!img.complete || img.dataset.busy) continue;
+      if (!img.complete || img.dataset.busy || !kxInView(img)) continue;   // a picture scrolled off the screen is not asked for (1.4.24)
       const u = img.dataset.live;
       kxSwap(img, u + (u.includes("?") ? "&" : "?") + "kx=" + Date.now());   // the frame on screen stays until this one loads
     }
@@ -1461,7 +1481,7 @@ const HCSS = `
 .hm .top .t{font-size:20px}
 .hm .top .m{font-size:14px;color:var(--ink2)}
 .htabs{display:flex;gap:4px;margin:0 18px 6px;padding:4px;border-radius:14px;background:var(--card);border:1px solid var(--line);position:sticky;top:62px;z-index:3}
-.htab{flex:1;border:1.5px solid transparent;background:none;border-radius:10px;padding:9px 4px;font-weight:650;font-size:14.5px;cursor:pointer;color:var(--ink2);white-space:nowrap;min-height:42px}
+.htab{flex:1;border:1.5px solid transparent;background:none;border-radius:10px;padding:9px 4px;font-weight:650;font-size:14.5px;cursor:pointer;color:var(--ink2);white-space:nowrap;min-height:44px}
 .htab.on{border-color:var(--or);color:var(--ink);background:var(--sel)}
 .hl{padding:8px 18px 32px;max-width:1400px}
 .hm .lab{font-size:13px;color:var(--ink2);margin:18px 0 10px}
@@ -1563,12 +1583,12 @@ const HCSS = `
 .offl summary{cursor:pointer;font-size:14.5px;font-weight:650;color:var(--ink2);padding:6px 0;list-style:none}
 .offl summary::-webkit-details-marker{display:none}
 /* rename: a pencil on each tile, row and box; a small box to type the name in */
-.ren{border:1px solid var(--line2);background:var(--card);color:var(--ink2);border-radius:10px;min-width:40px;min-height:40px;padding:0 10px;font-size:16px;line-height:1;cursor:pointer;flex:none}
+.ren{border:1px solid var(--line2);background:var(--card);color:var(--ink2);border-radius:10px;min-width:44px;min-height:44px;padding:0 10px;font-size:16px;line-height:1;cursor:pointer;flex:none}
 .bx{grid-template-columns:38px minmax(0,1fr) auto auto}
 .card2 h3 .ren{margin-left:auto;font-size:15px}
 .sow{position:relative;min-width:0;display:flex}
 .sow .so{flex:1;min-width:0}
-.sow .ren{position:absolute;right:6px;top:6px;z-index:2;min-width:40px;min-height:40px;background:rgba(255,255,255,.92);color:#0b2a39}
+.sow .ren{position:absolute;right:6px;top:6px;z-index:2;min-width:44px;min-height:44px;background:rgba(255,255,255,.92);color:#0b2a39}
 .rnd{position:fixed;inset:0;z-index:30;background:rgba(6,26,36,.5);display:flex;align-items:center;justify-content:center;padding:16px}
 .rnb{background:var(--card);color:var(--ink);border-radius:16px;padding:16px 18px;width:100%;max-width:420px;box-sizing:border-box;box-shadow:0 10px 40px rgba(0,0,0,.3)}
 .rnb h3{margin:0 0 4px;font-size:17px;font-weight:750}
@@ -1615,8 +1635,8 @@ const HCSS = `
 
 // an encoder or decoder entry's role by its model (an entry set up by hand may not say), else what it says
 const kxRole = (e) => (/-ENC$/i.test(e.model || "") ? "enc" : /-DEC$/i.test(e.model || "") ? "dec" : e.role);
-// a model in a person's words: AVO-IP265HDK-ENC -> 265HDK, AVO-IPSDV-4K -> SDV-4K
-const kxWord = (m) => String(m || "").replace(/^AVO-IP(CTL-)?/i, "").replace(/-(ENC|DEC)$/i, "");
+// a model in a person's words: AVO-IP265HDK-ENC -> 265HDK, AVO-IPSDV-4K -> SDV-4K, AVO-SDVLITE-DEC -> SDVLITE
+const kxWord = (m) => String(m || "").replace(/^AVO-(IP(CTL-)?)?/i, "").replace(/-(ENC|DEC)$/i, "");
 const kxNum = (name) => { const m = /(\d+)$/.exec(name || ""); return m ? +m[1] : null; };
 // a box's name on its Boxes card: the one a person gave it, else its model (an entry title is the model and its address)
 const kxBoxName = (b) => (b.title && b.title !== b.model && !/\d+\.\d+\.\d+\.\d+/.test(b.title) ? b.title : b.model);
@@ -1755,7 +1775,7 @@ class KanexProHome extends KanexProRouting {
 
   _picBig(d, st) {
     const s = st.src;
-    const url = s && !st.off ? this._picUrl(s) : "";
+    const url = s && (!st.off || this._picOff(st)) ? this._picUrl(s) : "";
     let badge = "", bc = "";
     if (st.na) { badge = "NOT ANSWERING"; bc = "w"; }
     else if (st.noscreen) { badge = "NO SCREEN"; bc = "w"; }
@@ -1829,7 +1849,11 @@ class KanexProHome extends KanexProRouting {
     const pw = this._s(d.power), zone = this._s(d.zone);
     if (pw && !st.na) {
       const v = dead(pw) ? null : pw.state === "on" ? true : pw.state === "off" ? false : null;
-      return `<div class="pw"><span class="l">Picture${v == null ? " · not read yet" : ""}</span><span class="seg" role="group" aria-label="${esc(d.name)} picture">`
+      // an assumed switch (the 265HD's "Picture on") is one the box never reports: "not read yet" promised a reading that
+      // never comes (app walk 12-15), so say so, and once set here say the lit button is what was sent, not what it reads
+      const blind = !!(pw.attributes && pw.attributes.assumed_state);
+      const why = v == null ? (blind ? " · the box does not report it" : " · not read yet") : blind ? " · as last set here" : "";
+      return `<div class="pw"><span class="l">Picture${why}</span><span class="seg" role="group" aria-label="${esc(d.name)} picture">`
         + `<button class="${v === true ? "on" : ""}" data-act="pset" data-e="${esc(d.power)}" data-on="1" data-n="${esc(d.name)} picture on" aria-pressed="${v === true}">On</button>`
         + `<button class="${v === false ? "on" : ""}" data-act="pset" data-e="${esc(d.power)}" data-on="0" data-n="${esc(d.name)} picture off" aria-pressed="${v === false}">Off</button></span></div>`;
     }
@@ -1912,6 +1936,97 @@ class KanexProHome extends KanexProRouting {
     const sig = this._sigOf(h);
     if (sig === this._sig) return;
     this._sig = sig;
+    const cx = this._prep();
+    const tabs = this._tabs(cx);
+    const tab = cx.tab = this._htab && tabs.some(([k]) => k === this._htab) ? this._htab : (tabs[0] || [""])[0];
+    let o = `<style>${RCSS}${GCSS}${HCSS}${this._css()}</style><div class="rv hm${this._dark() ? " dark" : ""}${this._pageCls()}">`;
+    o += this._head(cx);
+    if (tabs.length > this._minTabs()) o += `<div class="htabs" role="tablist">${tabs.map(([k, l]) => `<button class="htab${k === tab ? " on" : ""}" role="tab" aria-selected="${k === tab}" data-act="htab" data-v="${k}">${l}</button>`).join("")}</div>`;
+    o += `<div class="hl">` + this._body(tab, cx);
+    o += `</div>`;
+    o += this._sheetHTML();
+    o += this._renHTML();
+    if (this._toast) o += `<div class="toast">${esc(this._toast)}</div>`;
+    o += `</div>`;
+    const rn = this.shadowRoot.querySelector("#rname");
+    if (rn && this._ren && !this._ren.busy) this._ren.typed = rn.value;
+    const rnw = this.shadowRoot.querySelector("#rnew");
+    if (rnw && this._ren && !this._ren.busy) this._ren.newRoom = rnw.value;
+    const name = this.shadowRoot.querySelector("#pname");
+    const typed = name ? name.value : "";
+    const keep = this.shadowRoot.querySelector(".sheet .in");
+    const top = keep ? keep.scrollTop : 0;
+    this.shadowRoot.innerHTML = o;
+    this._after(tab, cx);
+    if (this._wireImgs) this._wireImgs();
+    if (tab === "network") this._patEmbed();
+    const nin = this.shadowRoot.querySelector(".sheet .in");
+    if (nin && top) nin.scrollTop = top;
+    const n2 = this.shadowRoot.querySelector("#pname");
+    if (n2) { n2.value = typed; if (this._saving === 1) { this._saving = 2; n2.focus(); } }
+    const r2 = this.shadowRoot.querySelector("#rname");
+    if (r2 && this._ren) { r2.value = this._ren.typed; if (!this._ren.focused) { this._ren.focused = true; r2.focus(); r2.select(); } }
+    const rr = this.shadowRoot.querySelector("#rroom");
+    if (rr && this._ren) rr.addEventListener("change", () => { const r = this._ren; if (!r) return; r.pick = rr.value; if (r.pick === "#new") r.focusNew = true; this._sig = null; this._render(); });
+    const rw = this.shadowRoot.querySelector("#rnew");
+    if (rw && this._ren) {
+      rw.value = this._ren.newRoom || "";
+      if (this._ren.focusNew) { this._ren.focusNew = false; rw.focus(); }
+      rw.addEventListener("keydown", (e) => { if (e.key === "Enter") this._act({ act: "rensave" }, e, rw); else if (e.key === "Escape") this._act({ act: "rencancel" }, e, rw); });
+    }
+    this.shadowRoot.querySelectorAll("[data-act]").forEach((el) => {
+      if (el.id === "rname") { el.addEventListener("keydown", (e) => { if (e.key === "Enter") this._act({ act: "rensave" }, e, el); else if (e.key === "Escape") this._act({ act: "rencancel" }, e, el); }); return; }
+      if (el.id === "pnew") { this._peditWire(el); return; }
+      if (el.tagName === "INPUT" && el.type !== "range") { el.addEventListener("keydown", (e) => { if (e.key === "Enter") this._act({ act: "save" }, e, el); }); return; }
+      el.addEventListener(el.tagName === "INPUT" ? "change" : "click", (e) => this._act(el.dataset, e, el));
+      if (el.tagName === "INPUT") el.addEventListener("input", () => { const v = el.nextElementSibling; if (v) v.textContent = el.value; el.style.setProperty("--p", ((el.value - el.min) / ((el.max - el.min) || 1)) * 100 + "%"); });
+    });
+  }
+
+
+  // an amplifier's own controls: the whole amplifier, each output by kind, its presets
+  _audioBox(b, bi) {
+    const bx = b.box || {};
+    let o = "";
+        const row = [];
+        if (bx.volume && this._s(bx.volume)) row.push(this._slider(bx.volume, "Whole amplifier volume"));
+        if (bx.mute && this._s(bx.mute)) row.push(this._mute(bx.mute));
+        if (row.length) o += `<div class="og">Whole amplifier</div><div class="ctl">${row.join("")}</div>`;
+        if (bx.on || bx.standby) o += `<div class="pw" style="margin:12px 0 4px"><span class="l">Power · the amplifier does not report it</span><span class="seg">${bx.on ? `<button data-act="press" data-e="${esc(bx.on)}" data-n="${esc(b.model)} on">On</button>` : ""}${bx.standby ? `<button data-act="press" data-e="${esc(bx.standby)}" data-n="${esc(b.model)} to standby">Standby</button>` : ""}</span></div>`;
+        const kinds = {};
+        (b.displays || []).forEach((d, j) => { const g = d.name.replace(/\s*\d+$/, "") || "Outputs"; (kinds[g] = kinds[g] || []).push({ d, j }); });
+        for (const g of Object.keys(kinds).sort((x, y) => (x.startsWith("Speaker") ? -1 : y.startsWith("Speaker") ? 1 : kxSort(x, y)))) {
+          o += `<div class="og">${esc(g)}s</div>`;
+          for (const { d, j } of kinds[g].sort((x, y) => kxSort(x.d.name, y.d.name))) {
+            const sel = this._s(d.source), zone = this._s(d.zone), off = zone && zone.state === "off";
+            o += `<div class="out"><div style="min-width:0"><div class="nm">${esc(d.name)}</div><div class="st ${off ? "m" : ""}"><span class="dot${off ? " off" : ""}"></span><span>${off ? "Off" : sel && !dead(sel) ? `From ${esc(sel.state)}` : "On"}</span></div></div>`;
+            if (d.source && sel && !dead(sel)) o += `<button class="pick" data-act="apick" data-b="${bi}" data-d="${j}"><span class="v">${esc(sel.state)}</span><span class="c">▾</span></button>`;
+            const c = [];
+            if (d.mute && this._s(d.mute)) c.push(this._mute(d.mute));
+            if (d.volume && this._s(d.volume)) c.push(this._slider(d.volume, d.name + " volume"));
+            if (c.length) o += `<div class="ctl">${c.join("")}</div>`;
+            o += `</div>`;
+          }
+        }
+        if ((b.presets || []).length) o += `<div class="og">Presets</div><div class="prs">${b.presets.map((p) => `<button class="chip" data-act="press" data-e="${esc(p.button)}" data-n="${esc(p.name)}">${esc(p.name)}</button>`).join("")}</div>`;
+    return o;
+  }
+
+  // a box set up in Home Assistant that it could not start: named, with why, on Boxes
+  _downCards(downs) {
+    return (downs || []).map((x) => `<div class="card2 dwn"><h3><span class="dot b"></span>${esc(x.model)}<span>${esc(x.host || "")}</span></h3><div class="sub">${x.state === "error" ? "Not started: Home Assistant could not set it up (see Settings › Devices &amp; services)" : "Not answering · Home Assistant keeps trying to reach it"}</div></div>`).join("");
+  }
+  _css() { return ""; }
+  _picOff() { return false; }   // a display that is off shows no picture (the AVOIP page: one with no screen keeps its routed picture, dimmed)
+  _pageCls() { return ""; }
+  _minTabs() { return 0; }
+  _after() {}
+  // the boxes set up but not loaded (not answering since Home Assistant started): this page's own
+  _downs() { const c = this._config || {}; return c.entry_id || c.area ? [] : _down; }
+
+  // the site as this page draws it: rooms, every controller with its boxes, names, and how many boxes answer
+  _prep() {
+    const h = this._hass;
     const site = this._site = kxSite(this._all, h, this._config);
     // rooms: a display's own area, else its box's; the ones in none last, under "Not in a room yet"
     const rm = {};
@@ -1947,15 +2062,29 @@ class KanexProHome extends KanexProRouting {
       for (const k of c.extra) { boxes++; if (k.online) up++; }
     }
     for (const b of sys.other) { boxes++; if (b.online) up++; }
-    const has = { rooms: !!site.video.length, sources: !!site.srcs.length, displays: !!site.video.length, audio: !!site.audio.length, boxes: true, network: true };
-    const tabs = [["rooms", "Rooms"], ["sources", "Sources"], ["displays", "Displays"], ["audio", "Audio"], ["boxes", "Boxes"], ["network", "Network"]].filter(([k]) => has[k]);
-    const tab = this._htab && has[this._htab] ? this._htab : tabs[0][0];
-    const where = (this._config || {}).title || (h.config && h.config.location_name) || "KanexPro";
-    let o = `<style>${RCSS}${GCSS}${HCSS}</style><div class="rv hm${this._dark() ? " dark" : ""}">`;
-    o += `<div class="top">${this._menu ? `<button class="menu" data-act="menu" aria-label="Menu">☰</button>` : ""}<img src="${MARK}" alt="KanexPro"><div class="grow"><div class="t">${esc(where)}</div><div class="m"><span class="dot${up === boxes ? "" : " w"}"></span>${boxes} box${boxes === 1 ? "" : "es"} · ${up === boxes ? "all answering" : `${boxes - up} not answering`}</div></div></div>`;
-    o += `<div class="htabs" role="tablist">${tabs.map(([k, l]) => `<button class="htab${k === tab ? " on" : ""}" role="tab" aria-selected="${k === tab}" data-act="htab" data-v="${k}">${l}</button>`).join("")}</div>`;
-    o += `<div class="hl">`;
+    // a box Home Assistant could not start (not answering: it keeps retrying) has no entities: counted here, or the
+    // header says "all answering" without it (1.4.24: the AVO-IPCTL-SDV at Home)
+    const downs = this._downs();
+    boxes += downs.length;
     const every = site.video.filter((d) => d.source);
+    return { site, sys, every, arm, boxes, up, downs };
+  }
+
+  _tabs(cx) {
+    const site = cx.site;
+    const has = { rooms: !!site.video.length, sources: !!site.srcs.length, displays: !!site.video.length, audio: !!site.audio.length, boxes: true, network: true };
+    return [["rooms", "Rooms"], ["sources", "Sources"], ["displays", "Displays"], ["audio", "Audio"], ["boxes", "Boxes"], ["network", "Network"]].filter(([k]) => has[k]);
+  }
+
+  _head(cx) {
+    const h = this._hass, { boxes, up } = cx;
+    const where = (this._config || {}).title || (h.config && h.config.location_name) || "KanexPro";
+    return `<div class="top">${this._menu ? `<button class="menu" data-act="menu" aria-label="Menu">☰</button>` : ""}<img src="${MARK}" alt="KanexPro"><div class="grow"><div class="t">${esc(where)}</div><div class="m"><span class="dot${up === boxes ? "" : " w"}"></span>${boxes} box${boxes === 1 ? "" : "es"} · ${up === boxes ? "all answering" : `${boxes - up} not answering`}</div></div></div>`;
+  }
+
+  _body(tab, cx) {
+    const h = this._hass, { site, sys, every, arm } = cx;
+    let o = "";
     if (tab === "rooms") {
       const live = site.srcs.filter((s) => this._online(s)), gone = site.srcs.length - live.length;
       o += `<div class="hrl"><div>`;
@@ -1983,38 +2112,15 @@ class KanexProHome extends KanexProRouting {
       if (!live.length) o += `<div class="say empty">No source is answering right now.</div>`;
       if (gone.length) o += `<details class="offl"><summary>▸ Not answering (${gone.length})</summary><div class="sgrid">${gone.map(card).join("")}</div></details>`;
     } else if (tab === "displays") {
-      o += `<div class="lab">Displays<span class="sp"></span>${every.length > 1 ? `<button class="btn" data-act="every">All ${every.length} displays to…</button>` : ""}</div>`;
+      o += `<div class="lab">Displays<span class="sp"></span>${every.length > 1 ? `<button class="btn" data-act="every">One source on all ${every.length}</button>` : ""}</div>`;
       o += this._fmtGroups(site.video.slice().sort((a, b) => kxSort(a.name, b.name)), (d) => d.box, (xs) => `<div class="dg2">${xs.map((d) => this._dcard(d, true)).join("")}</div>`, "display");
     } else if (tab === "audio") {
       site.audio.forEach((b, bi) => {
-        const bx = b.box || {};
-        o += `<div class="card2 au2"><h3>${esc(b.area || "Amplifier")}<span>${esc(b.model)}</span></h3>`;
-        const row = [];
-        if (bx.volume && this._s(bx.volume)) row.push(this._slider(bx.volume, "Whole amplifier volume"));
-        if (bx.mute && this._s(bx.mute)) row.push(this._mute(bx.mute));
-        if (row.length) o += `<div class="og">Whole amplifier</div><div class="ctl">${row.join("")}</div>`;
-        if (bx.on || bx.standby) o += `<div class="pw" style="margin:12px 0 4px"><span class="l">Power · the amplifier does not report it</span><span class="seg">${bx.on ? `<button data-act="press" data-e="${esc(bx.on)}" data-n="${esc(b.model)} on">On</button>` : ""}${bx.standby ? `<button data-act="press" data-e="${esc(bx.standby)}" data-n="${esc(b.model)} to standby">Standby</button>` : ""}</span></div>`;
-        const kinds = {};
-        (b.displays || []).forEach((d, j) => { const g = d.name.replace(/\s*\d+$/, "") || "Outputs"; (kinds[g] = kinds[g] || []).push({ d, j }); });
-        for (const g of Object.keys(kinds).sort((x, y) => (x.startsWith("Speaker") ? -1 : y.startsWith("Speaker") ? 1 : kxSort(x, y)))) {
-          o += `<div class="og">${esc(g)}s</div>`;
-          for (const { d, j } of kinds[g].sort((x, y) => kxSort(x.d.name, y.d.name))) {
-            const sel = this._s(d.source), zone = this._s(d.zone), off = zone && zone.state === "off";
-            o += `<div class="out"><div style="min-width:0"><div class="nm">${esc(d.name)}</div><div class="st ${off ? "m" : ""}"><span class="dot${off ? " off" : ""}"></span><span>${off ? "Off" : sel && !dead(sel) ? `From ${esc(sel.state)}` : "On"}</span></div></div>`;
-            if (d.source && sel && !dead(sel)) o += `<button class="pick" data-act="apick" data-b="${bi}" data-d="${j}"><span class="v">${esc(sel.state)}</span><span class="c">▾</span></button>`;
-            const c = [];
-            if (d.mute && this._s(d.mute)) c.push(this._mute(d.mute));
-            if (d.volume && this._s(d.volume)) c.push(this._slider(d.volume, d.name + " volume"));
-            if (c.length) o += `<div class="ctl">${c.join("")}</div>`;
-            o += `</div>`;
-          }
-        }
-        if ((b.presets || []).length) o += `<div class="og">Presets</div><div class="prs">${b.presets.map((p) => `<button class="chip" data-act="press" data-e="${esc(p.button)}" data-n="${esc(p.name)}">${esc(p.name)}</button>`).join("")}</div>`;
-        o += `</div>`;
+        o += `<div class="card2 au2"><h3>${esc(b.area || "Amplifier")}<span>${esc(b.model)}</span></h3>` + this._audioBox(b, bi) + `</div>`;
       });
     } else if (tab === "network") {
       this._patLoad();
-      o += this._network(sys);
+      o += this._network(sys, cx.downs);
     } else {
       o += `<div class="lab">Every box, by controller</div><div class="bxs">`;
       for (const c of sys.ctls) {
@@ -2033,6 +2139,7 @@ class KanexProHome extends KanexProRouting {
         const n = (b.displays || []).length;
         o += `<div class="card2"><h3><span class="dot${b.online ? "" : " b"}"></span>${esc(kxBoxName(b))}<span>${esc(host)}</span>${this._renBtn("box", b.entry_id, null, kxBoxName(b), false, b.model)}</h3><div class="sub">${b.online ? "Answering" : "Not answering"}${n ? ` · ${n} output${n > 1 ? "s" : ""}` : ""}</div></div>`;
       }
+      o += this._downCards(cx.downs);
       o += `</div>`;
       // boxes Home Assistant found and offers under Discovered (a JPEG 2000 controller that announces nothing, found by our search):
       // named here, so a box missing from this page is not a mystery (1.4.19)
@@ -2042,43 +2149,7 @@ class KanexProHome extends KanexProRouting {
           + _found.map((f) => `<div class="bx"><span style="min-width:0"><b>${esc(f.model)}</b><span class="d">${esc(f.host)}</span></span><span class="s m">Not added</span></div>`).join("") + `</div>`;
       }
     }
-    o += `</div>`;
-    o += this._sheetHTML();
-    o += this._renHTML();
-    if (this._toast) o += `<div class="toast">${esc(this._toast)}</div>`;
-    o += `</div>`;
-    const rn = this.shadowRoot.querySelector("#rname");
-    if (rn && this._ren && !this._ren.busy) this._ren.typed = rn.value;
-    const rnw = this.shadowRoot.querySelector("#rnew");
-    if (rnw && this._ren && !this._ren.busy) this._ren.newRoom = rnw.value;
-    const name = this.shadowRoot.querySelector("#pname");
-    const typed = name ? name.value : "";
-    const keep = this.shadowRoot.querySelector(".sheet .in");
-    const top = keep ? keep.scrollTop : 0;
-    this.shadowRoot.innerHTML = o;
-    if (this._wireImgs) this._wireImgs();
-    if (tab === "network") this._patEmbed();
-    const nin = this.shadowRoot.querySelector(".sheet .in");
-    if (nin && top) nin.scrollTop = top;
-    const n2 = this.shadowRoot.querySelector("#pname");
-    if (n2) { n2.value = typed; if (this._saving === 1) { this._saving = 2; n2.focus(); } }
-    const r2 = this.shadowRoot.querySelector("#rname");
-    if (r2 && this._ren) { r2.value = this._ren.typed; if (!this._ren.focused) { this._ren.focused = true; r2.focus(); r2.select(); } }
-    const rr = this.shadowRoot.querySelector("#rroom");
-    if (rr && this._ren) rr.addEventListener("change", () => { const r = this._ren; if (!r) return; r.pick = rr.value; if (r.pick === "#new") r.focusNew = true; this._sig = null; this._render(); });
-    const rw = this.shadowRoot.querySelector("#rnew");
-    if (rw && this._ren) {
-      rw.value = this._ren.newRoom || "";
-      if (this._ren.focusNew) { this._ren.focusNew = false; rw.focus(); }
-      rw.addEventListener("keydown", (e) => { if (e.key === "Enter") this._act({ act: "rensave" }, e, rw); else if (e.key === "Escape") this._act({ act: "rencancel" }, e, rw); });
-    }
-    this.shadowRoot.querySelectorAll("[data-act]").forEach((el) => {
-      if (el.id === "rname") { el.addEventListener("keydown", (e) => { if (e.key === "Enter") this._act({ act: "rensave" }, e, el); else if (e.key === "Escape") this._act({ act: "rencancel" }, e, el); }); return; }
-      if (el.id === "pnew") { this._peditWire(el); return; }
-      if (el.tagName === "INPUT" && el.type !== "range") { el.addEventListener("keydown", (e) => { if (e.key === "Enter") this._act({ act: "save" }, e, el); }); return; }
-      el.addEventListener(el.tagName === "INPUT" ? "change" : "click", (e) => this._act(el.dataset, e, el));
-      if (el.tagName === "INPUT") el.addEventListener("input", () => { const v = el.nextElementSibling; if (v) v.textContent = el.value; el.style.setProperty("--p", ((el.value - el.min) / ((el.max - el.min) || 1)) * 100 + "%"); });
-    });
+    return o;
   }
 
   // ---- Network: the network patrol nested in this page:
@@ -2162,7 +2233,7 @@ class KanexProHome extends KanexProRouting {
     const av = this._pat.avoip || { switches: [] };
     const yes = (v, on, off) => (v === true ? on : v === false ? off : "not read");
     let o = `<div class="card2"><h3>Multicast (IGMP)</h3><div class="sub">AV-over-IP video is multicast: each switch must send a stream only to the ports that asked for it.</div>`;
-    if (!av.switches.length) o += `<div class="say empty">No switch is read yet, so IGMP snooping, the querier and each box's port are not known. Add your switch's address under Network Patrol › Configure (it is only read).</div>`;
+    if (!av.switches.length) o += `<div class="say empty">No switch is read yet, so IGMP snooping, the querier and each box's port are not known. Add your switch's address under KanexPro Patrol › Configure (it is only read).</div>`;
     for (const sw of av.switches) {
       const g = sw.igmp || {}, snoop = g.snoop_global != null ? g.snoop_global : g.snoop_vlan;
       o += `<div class="og">${esc(sw.name || sw.host)}<span class="d"> · ${esc(sw.host)}</span></div><dl class="fx">`
@@ -2177,11 +2248,18 @@ class KanexProHome extends KanexProRouting {
     if (hm != null) o += `<div class="say">${hm > 2000 ? `<b class="bad">Video is reaching Home Assistant's own port: ${Math.round(hm)} multicast packets a second.</b> Streams are flooding the main network.` : `Home Assistant's own port gets ${Math.round(hm)} multicast packets a second: no video is leaking onto it.`}</div>`;
     return o + `</div>`;
   }
-  _network(sys) {
+  _network(sys, downs) {
     let o = `<div class="lab">AV-over-IP network</div>`;
+    o += this._netTop() + this._netBoxes(sys, downs) + this._netExtra();
+    if (this._pat) o += `<div class="lab">The rest of the network</div><div id="pathost"></div>`;
+    return o;
+  }
+  // what the patrol found on the AV-over-IP network (or why there is no patrol), and multicast
+  _netTop(igmp) {
+    let o = "";
     const err = this._patErr, pat = this._pat;
     if (!pat) {
-      o += `<div class="card2"><h3>Network Patrol</h3><div class="say${err ? " empty" : ""}">${err === "none" ? "KanexPro Network Patrol is not set up in this Home Assistant. Add it (Settings › Devices &amp; services › Add integration › KanexPro Network Patrol) to see multicast, each box's link and the rest of the network here. Each box's own connection is below."
+      o += `<div class="card2"><h3>KanexPro Patrol</h3><div class="say${err ? " empty" : ""}">${err === "none" ? "KanexPro Patrol is not set up in this Home Assistant. Add it (Settings › Devices &amp; services › Add integration › KanexPro Patrol) to see multicast, each box's link and the rest of the network here. Each box's own connection is below."
         : err === "admin" ? "Only a Home Assistant administrator can see the network patrol. Each box's own connection is below."
         : err ? `The network patrol did not answer: ${esc(err)}` : "Reading the network patrol…"}</div></div>`;
     } else {
@@ -2191,8 +2269,12 @@ class KanexProHome extends KanexProRouting {
         + `<div class="sub">Last ${pat.full ? "full scan" : "quick check"} ${esc(this._ago(pat.at))}${pat.scanning ? " · checking now" : ""} · ${(av.boxes || []).length} KanexPro box${(av.boxes || []).length === 1 ? "" : "es"} seen on the network</div>`
         + fs.map((f) => `<div class="fd ${f.sev}"><b>${esc(f.title)}</b><span>${esc(f.detail || "")}</span>${f.fix ? `<span class="fx2">${esc(f.fix)}</span>` : ""}</div>`).join("")
         + `<div class="row"><button class="btn" data-act="patscan">Check now</button></div></div>`;
-      o += this._igmpCard();
+      if (igmp !== false) o += this._igmpCard();
     }
+    return o;
+  }
+  _netBoxes(sys, downs) {
+    let o = "";
     // every box: controllers with what each lists, then the boxes on their own address
     o += `<div class="card2"><h3>Controllers and boxes</h3><div class="sub">Each box's own connection, whether the patrol saw it on the network, and its switch port.</div>`;
     for (const c of sys.ctls) {
@@ -2210,7 +2292,14 @@ class KanexProHome extends KanexProRouting {
     }
     const others = sys.other.slice().sort((x, y) => (["controller", "avoip"].includes(y.kind) - ["controller", "avoip"].includes(x.kind)) || kxSort(kxBoxName(x), kxBoxName(y)));
     for (const b of others) o += this._netRow(kxBoxName(b), b.model, b.host, b.kind === "avoip" ? kxRole(b) : "", b.online);
+    // set up, never started (not answering since Home Assistant began): said here too, so no box is missing (1.4.24)
+    for (const x of downs || []) o += this._netRow(x.model, x.model, x.host, "", false);
     o += `</div>`;
+    return o;
+  }
+  _netExtra() {
+    const pat = this._pat;
+    let o = "";
     // KanexPro boxes the patrol saw that are not set up here (by address): listed, so the count above adds up
     const mine = new Set();
     for (const b of this._all || []) if (b.host) mine.add(b.host);
@@ -2223,7 +2312,6 @@ class KanexProHome extends KanexProRouting {
       }
       o += `<div class="say">Add one in Settings › Devices &amp; services › Add integration › KanexPro to control it here.</div></div></details>`;
     }
-    if (pat) o += `<div class="lab">The rest of the network</div><div id="pathost"></div>`;
     return o;
   }
 
@@ -2373,10 +2461,420 @@ class KanexProHome extends KanexProRouting {
   }
 }
 
+// ---- 1.4.24 (AV-over-IP routing on its own page, KanexPro AVOIP, apart from the other boxes):
+// the sidebar's two pages, both of this one integration.
+//   KanexPro AVOIP (kanexpro-avoip-card): Route, Sources, Displays, Boxes, Network, for the AV-over-IP boxes only. Route
+//     is in the KanexPro app's order: displays first, each with the picture it shows; tap a display, then the source
+//     (two taps); presets one tap at the top; "Show on all" per controller and "Show on several" for one source on many.
+//     Network is how each encoder, decoder and stream is doing; the network itself is KanexPro Patrol's own page.
+//   KanexPro (kanexpro-lan-card): every other box (amplifiers, switchers, control). One box: its controls at once;
+//     several: a list by kind, a tap opens a box's controls.
+// The home card (kanexpro-home-card) stays as it was for dashboards that use it.
+const ACSS = `
+.top .ey{font-size:11.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--or);line-height:1.1;margin:0 0 1px}
+.rv .lk{border:0;background:none;padding:6px 0;min-height:36px;font-weight:700;font-size:14px;color:var(--or);cursor:pointer;text-transform:none;letter-spacing:0;white-space:nowrap}
+.rv .lk.in{display:inline;padding:0;min-height:0;font-size:inherit}
+.say.intro{margin:2px 2px 12px}
+.ban{display:flex;align-items:center;gap:12px;margin:4px 0 6px;padding:12px 14px;border:1.5px solid var(--warn);background:var(--sel);border-radius:16px}
+.ban .grow{flex:1;min-width:0}
+.ban b{display:block;font-size:15.5px;font-weight:750}
+.ban span{display:block;font-size:13.5px;color:var(--ink2);line-height:1.35}
+.fmh.a{align-items:center}
+.fmh.a b{font-size:17px;font-weight:800}
+.fmh.a .sp{flex:1}
+.rds{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin:0 0 6px}
+.rd{position:relative;display:grid;grid-template-columns:42% minmax(0,1fr);align-items:stretch;border:1.5px solid var(--line);background:var(--card);border-radius:16px;overflow:hidden;
+  padding:0;text-align:left;cursor:pointer;min-width:0;min-height:104px}
+.rd:disabled{cursor:default}
+.rd.on{border-color:var(--or);box-shadow:0 0 0 2px rgba(235,99,19,.18)}
+.rd .pic{aspect-ratio:auto;height:100%;min-height:104px;border-radius:0}
+.rd .bign b{font-size:14.5px;white-space:normal;line-height:1.2}
+.rd .bign i{display:none}
+.rd .rb{display:flex;flex-direction:column;justify-content:center;gap:3px;padding:10px 12px;min-width:0}
+.rd .dnm{font-size:16.5px;font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rd .rs{font-size:13.5px;font-weight:650;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rd .rs.ok{color:var(--ok)}.rd .rs.w{color:var(--warn)}.rd .rs.b{color:var(--bad)}
+.rd .rp{display:flex;align-items:center;gap:8px;margin-top:4px;border:1px solid var(--line2);background:var(--card2);border-radius:999px;padding:8px 12px;min-height:40px;min-width:0;font-weight:700;font-size:14.5px}
+.rd .rp .v{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rd .rp .c{color:var(--or);flex:none;font-weight:800}
+.rd .rp.b{border-color:var(--bad);color:var(--bad)}
+.av .sheet .so.on{border-color:var(--or);background:var(--sel)}
+.av .sheet .sgrid{grid-template-columns:1fr 1fr}
+.opt .d{display:block;font-size:13px;font-weight:500;color:var(--mut)}
+.foot{font-size:13.5px;color:var(--mut);margin:12px 2px 0;line-height:1.4}
+.emp{text-align:center;padding:26px 18px}
+.emp h3{justify-content:center;font-size:19px;margin:0 0 8px}
+.emp .row{justify-content:center;margin:16px 0 10px;display:flex}
+.emp .btn.p{border-radius:999px;padding:11px 22px;font-size:15px;min-height:46px}
+.lb{width:100%;border:0;border-top:1px solid var(--line);background:none;text-align:left;cursor:pointer;min-height:60px}
+.lb:first-child{border-top:0}
+.card2.lst{padding:2px 16px}
+.lbh{border-top:0;padding-top:0}
+.back{display:block;margin:0 0 6px}
+@container (max-width:560px){
+  .rds{grid-template-columns:1fr;gap:8px}
+  .lb .s{grid-column:3;text-align:right}
+}
+`;
+const kxPlural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+
+class KanexProAvoip extends KanexProHome {
+  _pickBoxes(all) { return super._pickBoxes(all).filter(kxIsAv); }
+  _downs() { return super._downs().filter((x) => x.av); }
+  _css() { return ACSS; }
+  _pageCls() { return " av"; }
+  _picOff(st) { return !!st.noscreen; }
+  _sigOf(h) { return [super._sigOf(h), this._multi ? [...this._multi].join(",") : "-", JSON.stringify(_down), JSON.stringify(_pages)].join("^"); }
+  // the box list is read again about once a minute while the page is in view: a controller that comes back (or stops
+  // answering at a restart of Home Assistant) changes the page without a reload
+  _liveTick() {
+    super._liveTick();
+    this._ticks = (this._ticks || 0) + 1;
+    if (this._ticks % 30 || !this._hass || (typeof document !== "undefined" && document.hidden)) return;
+    kxBoxes(this._hass, true).then((all) => { this._all = this._pickBoxes(all); this._render(); }, () => {});
+  }
+  _none(cx) { return !(this._all || []).length && !cx.downs.length; }
+
+  _tabs(cx) {
+    if (this._none(cx)) return [];
+    const site = cx.site, t = [["route", "Route"]];
+    if (site.srcs.length) t.push(["sources", "Sources"]);
+    if (site.video.length) t.push(["displays", "Displays"]);
+    t.push(["boxes", "Boxes"], ["network", "Network"]);
+    return t;
+  }
+
+  // controllers that are not answering: set up but never started (Home Assistant keeps trying), or started and gone quiet
+  _badCtls(cx) {
+    const out = cx.downs.filter((x) => !x.endpoint).map((x) => ({ model: x.model, host: x.host || "" }));
+    for (const c of cx.sys.ctls) if (!c.b.online) out.push({ model: c.b.model, host: c.b.host || "" });
+    return out;
+  }
+
+  _head(cx) {
+    const h = this._hass, site = cx.site;
+    const where = (this._config || {}).title || (h.config && h.config.location_name) || "Home";
+    let m;
+    if (this._none(cx)) m = `<span class="dot off"></span>No AV over IP boxes set up`;
+    else {
+      const bad = cx.boxes - cx.up;
+      m = `<span class="dot${bad ? " w" : ""}"></span>AV over IP · ${kxPlural(site.srcs.length, "source")} · ${kxPlural(site.video.length, "display")}${bad ? ` · ${bad} not answering` : ""}`;
+    }
+    return `<div class="top">${this._menu ? `<button class="menu" data-act="menu" aria-label="Menu">☰</button>` : ""}<img src="${MARK}" alt="KanexPro"><div class="grow"><div class="ey">KanexPro AVOIP</div><div class="t">${esc(where)}</div><div class="m">${m}</div></div></div>`;
+  }
+
+  _body(tab, cx) {
+    if (this._none(cx)) {
+      return `<div class="card2 emp"><h3>No AV over IP boxes here yet</h3><div class="say">This page routes KanexPro encoders to decoders and shows how each stream is doing. Add an AV over IP controller, encoder or decoder and it appears here.</div>`
+        + `<div class="row"><button class="btn p" data-act="go" data-v="/config/integrations/dashboard/add?domain=kanexpro">Add a KanexPro box</button></div>`
+        + (_pages.lan ? `<div class="say">Your other KanexPro boxes are on <button class="lk in" data-act="go" data-v="/kanexpro">KanexPro ›</button></div>` : "") + `</div>`;
+    }
+    if (tab === "route") return this._routeTab(cx);
+    if (tab === "network") { this._patLoad(); return this._avNetwork(cx); }
+    return super._body(tab, cx);
+  }
+
+  _banner(cx) {
+    const bad = this._badCtls(cx);
+    if (!bad.length) return "";
+    const one = bad.length === 1;
+    return `<div class="ban" role="status"><div class="grow"><b>${one ? "1 controller is" : `${bad.length} controllers are`} not answering</b>`
+      + `<span>${bad.map((x) => esc(x.model) + (x.host ? ` · ${esc(x.host)}` : "")).join(", ")} · ${one ? "its" : "their"} sources and displays are not shown</span></div>`
+      + `<button class="lk" data-act="htab" data-v="network">Details ›</button></div>`;
+  }
+
+  // presets, one tap each, at the top; the boxes' own preset slots and wall layouts folded under them
+  _presetBar(cx) {
+    const { site, every } = cx;
+    const saved = (this._saved || []).slice().sort((a, b) => kxSort(a.name, b.name));
+    let o = `<div class="lab">Presets<span class="sp"></span>${every.length && !this._saving ? `<button class="lk" data-act="saving">Save what is showing</button>` : ""}</div>`;
+    if (saved.length) o += `<div class="prs">${saved.map((p) => `<button class="chip" data-act="recall" data-v="${esc(p.name)}">${esc(p.name)}<span class="x" data-act="pedit" data-v="${esc(p.name)}" aria-label="Change ${esc(p.name)}" title="Rename, update or delete">⋯</span></button>`).join("")}</div>` + this._peditHTML();
+    else if (!this._saving) o += `<div class="say empty">No presets saved yet. One tap puts every display back the way you saved it.</div>`;
+    if (this._saving) o += `<div class="sv"><input data-act="noop" id="pname" maxlength="40" placeholder="Name, e.g. Game night" aria-label="Preset name"><button class="btn p" data-act="save">Save</button><button class="btn" data-act="unsave">Cancel</button></div>`;
+    for (const b of site.groups) if ((b.displays || []).length) for (const w of b.walls || []) {
+      const st = this._s(w.control);
+      const now = dead(st) ? "" : st.entity_id.startsWith("number.") ? `Preset ${st.state}` : st.state;
+      const opts = st && st.entity_id.startsWith("select.") ? st.attributes.options || [] : [];
+      if (!opts.length) continue;
+      o += `<div class="og">${esc(w.name)}</div><div class="prs">${opts.map((x) => `<button class="chip${x === now ? " on" : ""}" data-act="option" data-e="${esc(w.control)}" data-v="${esc(x)}" data-n="${esc(w.name + ": " + x)}">${esc(x)}</button>`).join("")}</div>`;
+    }
+    return o;
+  }
+
+  // the boxes' own preset slots, folded at the foot of Route (they cannot say which hold anything)
+  _ownPresets(site) {
+    let o = "";
+    const own = [];
+    for (const b of site.groups) if ((b.displays || []).length) for (const p of b.presets || []) own.push({ b, p });
+    if (own.length) {
+      const byBox = {};
+      for (const x of own) (byBox[x.b.entry_id || x.b.title] = byBox[x.b.entry_id || x.b.title] || { b: x.b, ps: [] }).ps.push(x.p);
+      o += `<details class="offl"><summary>▸ Presets stored on the boxes (${own.length})</summary><div class="say">The boxes do not say which of these hold anything; one that is empty does nothing.</div>`;
+      for (const { b, ps } of Object.values(byBox)) o += `<div class="og">${esc(b.area ? b.area + " · " + kxWord(b.model) : kxWord(b.model))}</div><div class="prs">${ps.map((p) => `<button class="chip" data-act="press" data-e="${esc(p.button)}" data-n="${esc(p.name)}"${dead(this._s(p.button)) ? " disabled" : ""}>${esc(p.name)}</button>`).join("")}</div>`;
+      o += `</details>`;
+    }
+    return o;
+  }
+
+  // the displays by video format (a display shows only sources of its own controller), with what else that format has
+  _groups(cx) {
+    const { site, sys, downs } = cx, gs = [];
+    const g = (fmt, b) => {
+      let x = gs.find((y) => y.fmt === (fmt || null));
+      if (!x) gs.push(x = { fmt: fmt || null, models: [], ds: [], notes: [] });
+      if (b && !x.models.includes(b)) x.models.push(b);
+      return x;
+    };
+    for (const d of site.video) g(d.box.format, d.box.model).ds.push(d);
+    for (const c of sys.ctls) {
+      const x = g(c.b.format, c.b.model);
+      if (!c.b.online) continue;
+      if (c.empty) x.notes.push(`Nothing is paired with ${c.b.model} yet, so it has no sources or displays to show.`);
+      else if (c.noDisplay) {
+        const ss = site.srcs.filter((s) => s.box === c.b), live = ss.filter((s) => this._srcState(s)[2] === "Live");
+        const names = ss.map((s) => s.show).join(" and ") || "Its source";
+        x.notes.push(`${names} ${ss.length > 1 ? "are" : "is"} ${live.length === ss.length && ss.length ? "live" : "set up"}, but no decoder is paired with this controller, so ${ss.length > 1 ? "they have" : "it has"} no display to show on yet.`);
+      }
+    }
+    for (const x of downs) if (!x.endpoint) g(x.format, x.model).notes.push(`${x.model}${x.host ? ` (${x.host})` : ""} is not answering, so its sources and displays are not shown.`);
+    const rank = (f) => (f == null ? 99 : KX_FORMATS.includes(f) ? KX_FORMATS.indexOf(f) : 50);
+    gs.sort((a, b) => rank(a.fmt) - rank(b.fmt));
+    return gs;
+  }
+
+  _rcard(d) {
+    const st = this._dec(d), busy = (this._busy || {})[d.zone], said = (this._said || {})[d.zone];
+    const sel = !!(this._multi && this._multi.has(d.i));
+    let line, lc;
+    if (st.na) { line = "Not answering"; lc = "b"; }
+    else if (st.screen === true) { line = "Screen connected"; lc = "ok"; }
+    else if (st.screen === false) { line = "Screen not connected"; lc = "w"; }
+    else if (st.off) { line = "Off"; lc = ""; }
+    else { line = d.area || ""; lc = ""; }
+    let now, dot = "", pc = "";
+    if (busy) { now = `Switching to ${this._lab(d, busy)}…`; dot = "off"; }
+    else if (said) { now = said; pc = " b"; dot = "b"; }
+    else if (st.na) { now = "Cannot be switched now"; dot = "off"; }
+    else if (st.none) { now = "Nothing on · pick a source"; dot = "off"; }
+    else { const w = st.src ? this._srcState(st.src)[2] : ""; now = this._lab(d, st.cur); dot = w === "Offline" ? "b" : w === "No signal" ? "w" : ""; }
+    const can = !!d.source && !st.na;
+    return `<button class="rd${sel ? " on" : ""}" data-act="rpick" data-d="${d.i}" aria-label="${esc(d.name)}: ${this._multi ? "pick it" : "choose what it shows"}"${this._multi ? ` aria-pressed="${sel}"` : ""}${can ? "" : " disabled"}>${this._picBig(d, st)}`
+      + `<span class="rb"><b class="dnm">${esc(d.name)}</b><span class="rs ${lc}">${esc(line)}</span><span class="rp${pc}"><span class="dot ${dot}"></span><span class="v">${esc(now)}</span><span class="c">${this._multi ? (sel ? "✓" : "+") : "›"}</span></span></span></button>`;
+  }
+
+  _routeTab(cx) {
+    const { every } = cx, multi = this._multi;
+    let o = this._banner(cx) + this._presetBar(cx);
+    o += `<div class="lab">Displays<span class="sp"></span>${every.length > 1 ? `<button class="lk" data-act="multi">${multi ? "Cancel" : "Show on several"}</button>` : ""}</div>`;
+    const gs = this._rgroups = this._groups(cx);
+    if (every.length) o += `<div class="hint">${multi ? "Tap each display to pick it, then choose the source." : "Tap a display, then the source to show on it."}</div>`;
+    gs.forEach((g, gi) => {
+      const n = g.ds.filter((d) => d.source && !this._dec(d).na).length;
+      if (gs.length > 1 || g.fmt) o += `<div class="fmh a" data-fmt="${esc(g.fmt || "")}"><b>${esc(g.fmt || "Other displays")}</b><span>${esc(g.models.slice().sort(kxSort).join(", "))}</span><span class="sp"></span>${n > 1 && !multi ? `<button class="lk" data-act="rall" data-v="${gi}">Show on all ${n}</button>` : ""}</div>`;
+      if (g.ds.length) o += `<div class="rds">${g.ds.slice().sort((a, b) => kxSort(a.name, b.name)).map((d) => this._rcard(d)).join("")}</div>`;
+      for (const t of g.notes) o += `<div class="say empty">${esc(t)}</div>`;
+    });
+    o += this._ownPresets(cx.site);
+    if (multi) o += `<div class="armed"><span class="grow">${multi.size ? `${kxPlural(multi.size, "display")} picked` : "Tap the displays"}</span><button class="btn p" data-act="mgo"${multi.size ? "" : " disabled"}>Choose the source</button><button class="btn" data-act="multi">Cancel</button></div>`;
+    return o;
+  }
+
+  // the second tap: the sources these displays can show, each with its live picture
+  _rtiles(ds, cur) {
+    const one = ds.length === 1 ? ds[0] : null;
+    const list = one ? this._choices(one).map((x) => one.srcBy[x] || { name: x, show: x, box: one.box })
+      : this._site.srcs.filter((s) => ds.some((d) => this._can(d, s)));
+    this._rt = list;
+    if (!list.length) return `<div class="say empty">No source can be shown here right now.</div>`;
+    let o = `<div class="sgrid">`;
+    list.forEach((s, i) => {
+      const on = !!one && cur === s.name, w = s.state ? this._srcState(s)[2] : "";
+      const set = this._setTo(s).filter((d) => d !== one);
+      let sub;
+      if (on) sub = "Showing now ✓";
+      else if (!one) { const c = ds.filter((d) => this._can(d, s)).length; sub = c === ds.length ? `On all ${ds.length}` : `On ${c} of ${ds.length}`; }
+      else if (w === "Offline") sub = "Not answering";
+      else if (w === "No signal") sub = "No signal";
+      else sub = set.length ? `On ${set.map((d) => d.name).join(", ")}` : w === "Live" ? "Live" : "Ready";
+      o += `<button class="so${on ? " on" : ""}" data-act="rsrc" data-i="${i}" aria-label="${esc(s.show || s.name)}">${this._pic(s.state || s.preview ? s : null, "", null, s.show || s.name)}<span class="nm">${esc(s.show || s.name)}</span><span class="sl">${esc(sub)}</span></button>`;
+    });
+    return o + `</div>`;
+  }
+
+  _sheetHTML() {
+    const sh = this._sheet;
+    if (!sh || !["rpick", "rall", "rmulti"].includes(sh.kind)) return super._sheetHTML();
+    const site = this._site;
+    let o = `<div class="sheet" data-act="close"><div class="in" data-act="stay"><div class="grab"></div>`;
+    const head = (t, s) => `<div class="sh"><div class="grow"><b>${esc(t)}</b><span>${esc(s)}</span></div><button class="btn" data-act="close">Done</button></div>`;
+    if (sh.kind === "rpick") {
+      const d = site.video[sh.d];
+      if (!d) return "";
+      const st = this._dec(d), sel = this._s(d.source);
+      o += head(d.name, `${d.box.format ? d.box.format + " · " : ""}tap the source to show`);
+      o += this._rtiles([d], st.none ? null : st.cur);
+      const nothing = ((sel && sel.attributes.options) || []).find((x) => NOTHING.has(String(x).toLowerCase()));
+      if (nothing) o += `<button class="opt blank" data-act="option" data-e="${esc(d.source)}" data-v="${esc(nothing)}" data-n="${esc(d.name)}: blank">Nothing (blank the screen)${st.none && st.cur ? '<span class="tk">✓</span>' : ""}</button>`;
+      const parts = (d.parts || []).filter((x) => PART_WORDS[x]);
+      o += `<button class="opt" data-act="open" data-d="${d.i}"><span>${parts.includes("audio") ? "Sound from another source" : "More for this display"}<span class="d">${parts.includes("audio") ? "Also its screen, volume and quick picks" : "Its screen, volume and quick picks"}</span></span></button>`;
+      const others = site.srcs.filter((s) => s.box !== d.box).map((s) => s.show);
+      if (others.length) o += `<div class="foot">${esc(others.join(", ").replace(/, ([^,]*)$/, " and $1"))} ${others.length > 1 ? "are other formats: they" : "is another format: it"} cannot show on this display.</div>`;
+    } else {
+      const ds = this._targets(sh);
+      if (!ds.length) return "";
+      const g = sh.kind === "rall" ? (this._rgroups || [])[sh.g] : null;
+      o += head(g ? `${g.fmt || "Every display"}` : kxPlural(ds.length, "display"), `tap the source to show on ${ds.length === 1 ? "it" : g ? `all ${ds.length}` : "them"}`);
+      o += this._rtiles(ds, null);
+    }
+    return o + `</div></div>`;
+  }
+
+  _targets(sh) {
+    const site = this._site;
+    if (!sh) return [];
+    if (sh.kind === "rpick") return [site.video[sh.d]].filter(Boolean);
+    if (sh.kind === "rall") return (((this._rgroups || [])[sh.g] || {}).ds || []).filter((d) => d.source && !this._dec(d).na);
+    return [...(this._multi || [])].map((i) => site.video[i]).filter(Boolean);
+  }
+
+  // Network: how each encoder, decoder and stream is doing. The network itself is KanexPro Patrol's page.
+  _avNetwork(cx) {
+    const pat = this._pat, patrol = _pages.patrol || !!pat;
+    const link = (t, tab) => `<button class="lk in" data-act="go" data-v="/kanexpro-patrol">${t} ›</button>`;
+    let o = `<div class="say intro"><b>How each encoder, decoder and stream is doing.</b> The network itself (every device, switches, IGMP, security) is on ${patrol ? link("KanexPro Patrol") : "KanexPro Patrol, once it is set up"}</div>`;
+    o += this._banner(cx).replace(/<button class="lk" data-act="htab"[^>]*>[^<]*<\/button>/, "");
+    o += this._netTop(false) + this._netBoxes(cx.sys, cx.downs) + this._netExtra();
+    const sws = (pat && pat.avoip && pat.avoip.switches) || [];
+    let ig;
+    if (!pat) ig = "Not checked: KanexPro Patrol reads the switches.";
+    else if (!sws.length) ig = "Not checked: no switch is read yet.";
+    else ig = sws.map((sw) => { const g = sw.igmp || {}, sn = g.snoop_global != null ? g.snoop_global : g.snoop_vlan; return `${sw.name || sw.host}: snooping ${sn === true ? "on" : sn === false ? "off" : "not read"}, querier ${g.querier_enable === true ? "on" : g.querier_enable === false ? "off" : "not read"}`; }).join(" · ");
+    o += `<div class="card2"><h3>Multicast (IGMP)</h3><div class="say">${esc(ig)} The same reading as on KanexPro Patrol, where the switch is added.</div>${patrol ? `<div class="row">${link("Patrol › IGMP")}</div>` : ""}</div>`;
+    return o;
+  }
+
+  _act(ds, e, el) {
+    const a = ds.act, stop = () => { if (e && e.stopPropagation) e.stopPropagation(); };
+    const draw = () => { this._sig = null; this._render(); };
+    if (a === "go") { stop(); kxGo(ds.v); return; }
+    if (a === "rpick") {
+      stop();
+      const i = +ds.d;
+      if (this._multi) { this._multi.has(i) ? this._multi.delete(i) : this._multi.add(i); this._multi = new Set(this._multi); }
+      else this._sheet = { kind: "rpick", d: i };
+      draw(); return;
+    }
+    if (a === "multi") { stop(); this._multi = this._multi ? null : new Set(); draw(); return; }
+    if (a === "mgo") { stop(); if (this._multi && this._multi.size) this._sheet = { kind: "rmulti" }; draw(); return; }
+    if (a === "rall") { stop(); this._sheet = { kind: "rall", g: +ds.v }; draw(); return; }
+    if (a === "rsrc") {
+      stop();
+      const s = (this._rt || [])[+ds.i], sh = this._sheet, tg = this._targets(sh);
+      this._sheet = null;
+      if (sh && sh.kind === "rmulti") this._multi = null;
+      if (!s || !tg.length) { draw(); return; }
+      if (!tg.some((d) => this._can(d, s))) { this._say("That source cannot show there"); draw(); return; }
+      this._route(tg, s); return;   // kanexpro.route: sent, read back from the box, said on each display's card
+    }
+    if (a === "htab") this._multi = null;
+    super._act(ds, e, el);
+  }
+}
+
+// a box's kind in words, for the KanexPro page's list (the same split as view.py kind_of, by model for a box not started)
+const LAN_KINDS = [["matrix", "Matrix switchers", "MX", "Matrix switcher"], ["switcher", "Switchers", "SW", "Switcher"], ["audio", "Amplifiers and audio", "AMP", "Amplifier"],
+  ["panel", "Control", "CR", "Control"], ["box", "Other boxes", "BOX", "KanexPro box"]];
+function kxLanKind(b) {
+  if (b.kind && LAN_KINDS.some((k) => k[0] === b.kind)) return b.kind;
+  const m = String(b.model || "").toUpperCase();
+  return /^(AUD|DSP|AMP)/.test(m) ? "audio" : /^(MMX|HDMX|MX)/.test(m) ? "matrix" : /^(SW|COL)/.test(m) ? "switcher" : /^CR/.test(m) ? "panel" : "box";
+}
+
+class KanexProLan extends KanexProHome {
+  _pickBoxes(all) { return super._pickBoxes(all).filter((b) => !kxIsAv(b)); }
+  _downs() { return super._downs().filter((x) => !x.av); }
+  _css() { return ACSS; }
+  _pageCls() { return " ln"; }
+  _tabs() { return []; }
+  _sigOf(h) { return [super._sigOf(h), this._lbox || "", this._lkind || "", JSON.stringify(_down), JSON.stringify(_pages), (this._site ? this._site.tops : []).map((b) => b.online).join("")].join("^"); }
+  set hass(h) { super.hass = h; if (this._lel) this._lel.hass = h; }
+
+  _rows(cx) {
+    const rows = cx.site.tops.map((b) => ({ b, id: b.entry_id, name: kxBoxName(b), model: b.model, host: b.host || "", kind: kxLanKind(b), online: !!b.online }));
+    for (const x of cx.downs) rows.push({ b: null, id: x.entry_id, name: x.model, model: x.model, host: x.host || "", kind: kxLanKind(x), online: false, down: x });
+    return rows.sort((p, q) => kxSort(p.name, q.name));
+  }
+
+  _head(cx) {
+    const h = this._hass, rows = this._rows(cx), bad = rows.filter((r) => !r.online).length;
+    const where = (this._config || {}).title || (h.config && h.config.location_name) || "Home";
+    const m = !rows.length ? `<span class="dot off"></span>No boxes set up here` : `<span class="dot${bad ? " w" : ""}"></span>${kxPlural(rows.length, "box").replace("boxs", "boxes")} · ${bad ? `${bad} not answering` : rows.length === 1 ? "answering" : "all answering"}`;
+    return `<div class="top">${this._menu ? `<button class="menu" data-act="menu" aria-label="Menu">☰</button>` : ""}<img src="${MARK}" alt="KanexPro"><div class="grow"><div class="ey">KanexPro</div><div class="t">${esc(where)}</div><div class="m">${m}</div></div></div>`;
+  }
+
+  _body(tab, cx) {
+    const rows = this._rows(cx), av = _pages.av ? ` AV over IP routing is on <button class="lk in" data-act="go" data-v="/kanexpro-avoip">KanexPro AVOIP ›</button>` : "";
+    this._lcur = null;
+    if (!rows.length) {
+      return `<div class="card2 emp"><h3>No other KanexPro boxes here yet</h3><div class="say">This page has your KanexPro switchers, amplifiers and control boxes, each with its own controls. Add one and it appears here.</div>`
+        + `<div class="row"><button class="btn p" data-act="go" data-v="/config/integrations/dashboard/add?domain=kanexpro">Add a KanexPro box</button></div>${av ? `<div class="say">${av}</div>` : ""}</div>`;
+    }
+    const cur = rows.length === 1 ? rows[0] : rows.find((r) => r.id === this._lbox && r.b) || null;
+    let o = `<div class="say intro">Your KanexPro switchers, amplifiers and control boxes.${rows.length > 1 && !cur ? " Tap a box for its controls." : ""}${av}</div>`;
+    if (cur) {
+      if (rows.length > 1) o += `<button class="lk back" data-act="lbox" data-v="">‹ All ${rows.length} boxes</button>`;
+      return o + this._lboxHTML(cur, cx);
+    }
+    const kinds = LAN_KINDS.map(([k, label, ic, one]) => ({ k, label, ic, one, rows: rows.filter((r) => r.kind === k) })).filter((x) => x.rows.length);
+    const pick = kinds.some((x) => x.k === this._lkind) ? this._lkind : "";
+    if (kinds.length > 1) o += `<div class="prs" role="group" aria-label="Kind of box" style="margin:0 0 6px"><button class="chip${pick ? "" : " on"}" data-act="lkind" data-v="" aria-pressed="${!pick}">All ${rows.length}</button>${kinds.map((x) => `<button class="chip${pick === x.k ? " on" : ""}" data-act="lkind" data-v="${x.k}" aria-pressed="${pick === x.k}">${esc(x.label)} ${x.rows.length}</button>`).join("")}</div>`;
+    for (const x of kinds) {
+      if (pick && pick !== x.k) continue;
+      o += `<div class="lab">${esc(x.label)}</div><div class="card2 lst">`;
+      for (const r of x.rows) {
+        const s = r.online ? "Answering" : r.down && r.down.state === "error" ? "Not started" : "Not answering";
+        o += `<button class="bx lb${r.online ? "" : " off"}" data-act="lbox" data-v="${esc(r.id)}"${r.b ? "" : " disabled"} aria-label="${esc(r.name)}"><span class="ic">${x.ic}</span><span style="min-width:0"><b>${esc(r.name)}</b><span class="d">${esc(r.name === r.model ? x.one : r.model)}${r.host ? ` · ${esc(r.host)}` : ""}</span></span><span class="s ${r.online ? "ok" : "b"}">${s}${r.b ? " ›" : ""}</span></button>`;
+      }
+      o += `</div>`;
+    }
+    return o;
+  }
+
+  // one box: who it is, then its own controls (an amplifier's outputs here; any other box's card)
+  _lboxHTML(r, cx) {
+    const k = LAN_KINDS.find((x) => x[0] === r.kind) || LAN_KINDS[4];
+    let o = `<div class="card2 au2"><div class="bx lbh${r.online ? "" : " off"}"><span class="ic">${k[2]}</span><span style="min-width:0"><b>${esc(r.name)}</b><span class="d">${esc(r.name === r.model ? k[3] : r.model)}${r.host ? ` · ${esc(r.host)}` : ""}</span></span><span class="s ${r.online ? "ok" : "b"}">${r.online ? "Answering" : "Not answering"}</span>${r.b ? this._renBtn("box", r.b.entry_id, null, r.name, false, r.model) : ""}</div>`;
+    if (!r.b) return o + `<div class="say">Home Assistant keeps trying to reach it; its controls appear here when it answers.</div></div>`;
+    const bi = cx.site.audio.indexOf(r.b);
+    if (bi >= 0) return o + this._audioBox(r.b, bi) + `</div>`;
+    this._lcur = r.b;
+    return o + `</div><div id="lhost"></div>`;
+  }
+
+  _after() {
+    const host = this.shadowRoot && this.shadowRoot.querySelector("#lhost"), b = this._lcur;
+    if (!host || !b) return;
+    if (!this._lel || this._lelFor !== b.entry_id) { this._lel = document.createElement("kanexpro-card"); this._lel.setConfig({ theme: (this._config || {}).theme }); this._lelFor = b.entry_id; }
+    this._lel.boxes = (this._all || []).filter((x) => x === b || x.parent === b.entry_id);
+    this._lel.hass = this._hass;
+    host.appendChild(this._lel);
+  }
+
+  _act(ds, e, el) {
+    const a = ds.act, stop = () => { if (e && e.stopPropagation) e.stopPropagation(); };
+    if (a === "go") { stop(); kxGo(ds.v); return; }
+    if (a === "lbox") { stop(); this._lbox = ds.v || null; this._sig = null; this._render(); return; }
+    if (a === "lkind") { stop(); this._lkind = ds.v || ""; this._sig = null; this._render(); return; }
+    super._act(ds, e, el);
+  }
+}
+
 if (!customElements.get("kanexpro-route")) customElements.define("kanexpro-route", KanexProRoute);
 if (!customElements.get("kanexpro-routing-card")) customElements.define("kanexpro-routing-card", KanexProRouting);
 if (!customElements.get("kanexpro-card")) customElements.define("kanexpro-card", KanexProCard);
 if (!customElements.get("kanexpro-home-card")) customElements.define("kanexpro-home-card", KanexProHome);
+if (!customElements.get("kanexpro-avoip-card")) customElements.define("kanexpro-avoip-card", KanexProAvoip);
+if (!customElements.get("kanexpro-lan-card")) customElements.define("kanexpro-lan-card", KanexProLan);
 if (!customElements.get("kanexpro-panel")) customElements.define("kanexpro-panel", KanexProPanel);
 window.customCards = window.customCards || [];
 if (!window.customCards.some((c) => c.type === "kanexpro-card")) {
@@ -2384,6 +2882,10 @@ if (!window.customCards.some((c) => c.type === "kanexpro-card")) {
 }
 if (!window.customCards.some((c) => c.type === "kanexpro-routing-card")) {
   window.customCards.push({ type: "kanexpro-routing-card", name: "KanexPro routing", description: "Tap a source, then a display, a room or every display. Presets and video wall layouts.", preview: false });
+}
+if (!window.customCards.some((c) => c.type === "kanexpro-avoip-card")) {
+  window.customCards.push({ type: "kanexpro-avoip-card", name: "KanexPro AVOIP", description: "AV over IP: tap a display, then the source to show on it. Presets, sources, displays, and how each box is doing.", preview: false });
+  window.customCards.push({ type: "kanexpro-lan-card", name: "KanexPro boxes", description: "Your KanexPro amplifiers, switchers and control boxes, each with its own controls.", preview: false });
 }
 if (!window.customCards.some((c) => c.type === "kanexpro-home-card")) {
   window.customCards.push({ type: "kanexpro-home-card", name: "KanexPro home", description: "Rooms, sources, displays, audio and every box by controller: tap a source, then a display or a room.", preview: false });

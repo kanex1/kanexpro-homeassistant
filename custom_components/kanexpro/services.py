@@ -415,13 +415,20 @@ async def async_setup_services(hass: HomeAssistant) -> None:
         for group in by_output([d for d in _every(hass) if d.uid in snap and d.src]):
             lead = group[0]
             want = snap[lead.uid]
+            why = unpaired(hass, lead, want)
+            if why:
+                now = lead.now(lead.src)
+                why = "Preset %s: %s%s Save the preset again to update it." % (key, why, " It stays on %s." % now if now else "")
+                for d in group:
+                    res[d.entity_id] = {"asked": snap[d.uid], "now": d.now(d.src), "ok": False, "error": why, "refused": True}
+                continue
             if all(d.now(d.src) == want for d in group):
                 r = {"asked": want, "now": want, "ok": True}
             else:
                 r = await lead.put(lead.src, want)
             res[lead.entity_id] = r
             res.update(await same_output(lead, group[1:], {d.entity_id: snap[d.uid] for d in group}, r))
-        await reread_others(hass, [d for d in _every(hass) if d.entity_id in res], set(res))
+        await reread_others(hass, [d for d in _every(hass) if d.entity_id in res and not res[d.entity_id].get("refused")], set(res))
         return _answer(call, res)
 
     async def rename_preset(call: ServiceCall) -> None:

@@ -1,6 +1,6 @@
 {
  "model": "CR-KEY8U",
- "version": "1.0.52",
+ "version": "1.0.55",
  "wire": {
   "end": "\r\n",
   "port": 6971,

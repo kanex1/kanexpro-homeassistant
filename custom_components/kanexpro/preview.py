@@ -5,8 +5,8 @@ An encoder gives its picture on its own address:
   - :80/cap.bmp              its own capture (a JPEG), a new frame every few seconds, when the second stream is off.
 An encoder Home Assistant reaches on its own address ("Connect to: The box itself") is asked there. One behind its
 controller sits on the controller's own video network (169.254.x.x), which Home Assistant cannot reach: its picture is
-read from the controller's own web page (CtlCapture below), which needs no setting up on the Home controllers measured
-2026-12-14 (AVO-IPCTL-265HD 2.03.24, AVO-IPCTL-265 2.01.02, AVO-IPCTL-JP2K 2.00.13). Only reads; nothing is set on a box.
+read from the controller's own web page (CtlCapture below), which needs no setting up on the controllers measured
+(AVO-IPCTL-265HD 2.03.24, AVO-IPCTL-265 2.01.02, AVO-IPCTL-JP2K 2.00.13). Only reads; nothing is set on a box.
 """
 from __future__ import annotations
 

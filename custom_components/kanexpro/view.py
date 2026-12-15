@@ -70,7 +70,7 @@ FORMAT_ORDER = ["H.265 1080p", "H.265 4K", "JPEG 2000", "SDVoE"]
 _FAMILY = [(re.compile(r"^AVO-IP(CTL-)?265HDK?(-|$)"), "AVO-IPCTL-265HD"),
            (re.compile(r"^AVO-IP(CTL-265$|265(-4K|MR-4K|WP-ENC)$)"), "AVO-IPCTL-265"),
            (re.compile(r"^AVO-IP(CTL-)?JP2K"), "AVO-IPCTL-JP2K"),
-           (re.compile(r"^AVO-IP(CTL-)?SDV"), "AVO-IPCTL-SDV")]
+           (re.compile(r"^AVO-(IP(CTL-)?SDV|SDVLITE-)"), "AVO-IPCTL-SDV")]
 
 
 def controller_of(model: str) -> Optional[str]:

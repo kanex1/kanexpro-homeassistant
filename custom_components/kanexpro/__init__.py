@@ -16,7 +16,7 @@ from .discovery import data as disc_data
 from .health import firmware_text
 from .keep import NoProfile, async_profile
 from .orphans import drop_orphans
-from .panel import async_setup_frontend
+from .panel import async_setup_frontend, sync_panels
 from .search import async_start as start_search, async_start_serial
 from .services import async_setup_services
 from .view import listed
@@ -35,6 +35,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         profile = await async_profile(hass, entry.data[CONF_MODEL], load_profile)
     except NoProfile as e:
         raise ConfigEntryError(str(e)) from None
+    await async_setup_frontend(hass, await hass.async_add_executor_job(_version))
+    sync_panels(hass)
     box = make_box(profile, entry.data.get(CONF_CONNECT), entry.data[CONF_HOST], entry.data.get(CONF_BOX), entry.data.get(CONF_ROLE))
     poll = entry.options.get(CONF_POLL, DEFAULT_POLL)
     coord = KanexProCoordinator(hass, entry, box, entry.data[CONF_HOST], entry.data[CONF_PORT], poll)
@@ -48,8 +50,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await _offer_listed(hass, entry, box)
     start_search(hass, entry)
     async_start_serial(hass, entry)
-    await async_setup_frontend(hass, await hass.async_add_executor_job(_version))
     return True
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """A box taken out: a sidebar page whose last box it was leaves the sidebar (its address still answers)."""
+    sync_panels(hass, without=entry.entry_id)
 
 
 def _watch_firmware(hass: HomeAssistant, entry: ConfigEntry, coord) -> None:
