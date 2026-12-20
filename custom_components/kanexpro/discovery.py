@@ -424,10 +424,13 @@ def hosts_of(nets: List[Any], own: Any = (), cap: int = CAP) -> List[str]:
     return out
 
 
-async def sweep(hosts: List[str], ports: List[int], limit: int = SWEEP_LIMIT, timeout: float = SWEEP_TIMEOUT) -> Dict[str, List[int]]:
+async def sweep(hosts: List[str], ports: List[int], limit: int = SWEEP_LIMIT, timeout: float = SWEEP_TIMEOUT,
+                every_port: bool = False) -> Dict[str, List[int]]:
     """Which of these addresses answer on which of these ports: a connect check only, at most `limit` at a time. An
-    address whose first port gets no answer at all is empty: its other ports are not tried (a box refuses a closed port
-    at once). A live search of a /22 took 91 s knocking on every port of every address, 12-05."""
+    address whose first port gets no answer at all is empty: its other ports are not tried (most boxes refuse a closed
+    port at once). A live search of a /22 took 91 s knocking on every port of every address, 12-05. every_port: try
+    every port even when the first gets no answer -- for an address the neighbour table says is there (a CR keypad,
+    host or CR-EXPAND1 drops a knock on a closed port with no answer at all: search_quiet_hosts)."""
     sem = asyncio.Semaphore(limit)
     found: Dict[str, set] = {}
 
@@ -437,10 +440,18 @@ async def sweep(hosts: List[str], ports: List[int], limit: int = SWEEP_LIMIT, ti
                 r = await _try(host, port, timeout)
                 if r == "open":
                     found.setdefault(host, set()).add(port)
-                elif r == "timeout" and i == 0:
+                elif r == "timeout" and i == 0 and not every_port:
                     return
     await asyncio.gather(*(one(h) for h in dict.fromkeys(hosts)))
     return {h: sorted(found[h]) for h in dict.fromkeys(hosts) if h in found}
+
+
+def quiet_hosts(hosts: List[str], answered: Dict[str, List[int]], macs: Dict[str, str]) -> List[str]:
+    """The addresses the sweep left as empty that are there all the same: the neighbour table holds their MAC (the
+    knock was answered at the network level, a box sits there). Each gets every port tried once more (sweep every_port).
+    The Office new-user walk, 12-14..12-20: CR-KEY8U, CR-KEY10R, CR-HOST8R and CR-HOST6S answer 6971 only and drop a
+    knock on 23 with no answer at all, so the search never looked at them in 7 nights; CR-EXPAND1 (8000) the same."""
+    return [h for h in hosts if h not in answered and h in macs]
 
 
 _NEIGH_LINUX = re.compile(r"^(\d+\.\d+\.\d+\.\d+)\s+\S+\s+\S+\s+([0-9a-f:]{17})\s", re.I | re.M)

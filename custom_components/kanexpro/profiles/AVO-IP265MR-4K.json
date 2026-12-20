@@ -1,6 +1,6 @@
 {
  "model": "AVO-IP265MR-4K",
- "version": "1.0.56",
+ "version": "1.0.57",
  "wire": {
   "end": "\r\n",
   "port": 23,

@@ -15,7 +15,7 @@ from __future__ import annotations
 import asyncio
 import logging
 from datetime import timedelta
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional
 
 from homeassistant.config_entries import SOURCE_INTEGRATION_DISCOVERY, ConfigEntry
 from homeassistant.const import CONF_HOST, CONF_PORT, EVENT_HOMEASSISTANT_STOP
@@ -33,7 +33,7 @@ _LOGGER = logging.getLogger(__name__)
 
 FIRST = 30
 EVERY = timedelta(hours=6)
-LOOKS_AT_ONCE = 4
+LOOKS_AT_ONCE = 8
 _KEY = "kanexpro_search"
 
 
@@ -66,16 +66,23 @@ def _known_hosts(hass: HomeAssistant) -> List[str]:
     return [h for h in out if h]
 
 
-async def async_search(hass: HomeAssistant, **kw: Any) -> List[Dict[str, Any]]:
-    """Look for KanexPro boxes on Home Assistant's own networks; each one the look names: {host, models, name}."""
+async def async_search(hass: HomeAssistant, on_found: Optional[Callable[[Dict[str, Any]], None]] = None,
+                       **kw: Any) -> List[Dict[str, Any]]:
+    """Look for KanexPro boxes on Home Assistant's own networks; each one the look names: {host, models, name}.
+    on_found: called with each box as soon as its own look names it, not when the whole search ends (a search of the
+    Office /22 takes about 140 s; the 12-20 walk gave it 90 s and saw nothing offered)."""
     d = await hass.async_add_executor_job(disc_data)
     nets = await async_networks(hass)
     own = [a for a, _ in nets]
     hosts = disc.hosts_of(nets, own=own + _known_hosts(hass))
     if not hosts:
         return []
-    answered = await disc.sweep(hosts, list(d.get("scan_ports") or []))
-    macs = await disc.neighbours(hass) if answered else {}
+    ports = list(d.get("scan_ports") or [])
+    answered = await disc.sweep(hosts, ports)
+    macs = await disc.neighbours(hass)
+    again = disc.quiet_hosts(hosts, answered, macs)
+    if again:
+        answered.update(await disc.sweep(again, ports, every_port=True))
     order = sorted(answered, key=lambda h: tuple(int(x) for x in h.split(".")))
     seen_mac: set = set()
     hosts_once: List[str] = []
@@ -97,7 +104,10 @@ async def async_search(hass: HomeAssistant, **kw: Any) -> List[Dict[str, Any]]:
                 return
         cands = await hass.async_add_executor_job(_found_models, res, d["fps"])
         if cands:
-            found.append({"host": host, "models": cands, "mac": macs.get(host, "")})
+            f = {"host": host, "models": cands, "mac": macs.get(host, "")}
+            found.append(f)
+            if on_found is not None:
+                on_found(f)
     await asyncio.gather(*(look(h) for h in hosts_once))
     found.sort(key=lambda f: tuple(int(x) for x in f["host"].split(".")))
     return found
@@ -117,7 +127,7 @@ async def _run(hass: HomeAssistant) -> None:
         return
     st["running"] = True
     try:
-        async_offer(hass, await async_search(hass))
+        await async_search(hass, on_found=lambda f: async_offer(hass, [f]))
     except Exception:
         _LOGGER.debug("search failed", exc_info=True)
     finally:

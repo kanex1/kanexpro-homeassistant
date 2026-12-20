@@ -1,6 +1,6 @@
 {
  "model": "AVO-IPCTL-SDV",
- "version": "1.0.67",
+ "version": "1.0.69",
  "wire": {
   "end": "\r\n",
   "port": 23,

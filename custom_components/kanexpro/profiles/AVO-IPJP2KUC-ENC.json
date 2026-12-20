@@ -1,6 +1,6 @@
 {
  "model": "AVO-IPJP2KUC-ENC",
- "version": "1.0.60",
+ "version": "1.0.62",
  "wire": {
   "end": "\r\n",
   "port": 23,

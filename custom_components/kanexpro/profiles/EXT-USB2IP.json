@@ -1,0 +1,85 @@
+{
+ "model": "EXT-USB2IP",
+ "version": "1.0.3",
+ "box_only": true,
+ "wire": {
+  "port": 80
+ },
+ "inputs": [],
+ "outputs": [],
+ "ops": {},
+ "ctls": [],
+ "qs": [],
+ "asks": [],
+ "events": [],
+ "zones": [],
+ "box_itself": {
+  "api": "cgi",
+  "port": 80,
+  "timeout": 5,
+  "set": "/cgi-bin/e.cgi?",
+  "read_paths": {
+   "CH_SELECT_U": "/cgi-bin/query.cgi?callback=cb&cmd=lmparam%20g%20CH_SELECT_U",
+   "IS_HOST": "/cgi-bin/query.cgi?callback=cb&cmd=lmparam%20g%20IS_HOST",
+   "USB_DISABLE_PORTS": "/cgi-bin/query.cgi?callback=cb&cmd=lmparam%20g%20USB_DISABLE_PORTS"
+  },
+  "ops": {
+   "channel": {
+    "Event": "e_reconnect::",
+    "Args": [
+     "ch"
+    ],
+    "Tail": "::u",
+    "Read": "CH_SELECT_U"
+   }
+  },
+  "reads": [
+   "CH_SELECT_U",
+   "IS_HOST",
+   "USB_DISABLE_PORTS"
+  ],
+  "ctls": [
+   {
+    "name": "usb_channel",
+    "label": "USB channel",
+    "kind": "words",
+    "op": "channel",
+    "arg": "ch",
+    "max": 4,
+    "digits": 4,
+    "read": "CH_SELECT_U",
+    "key": "CH_SELECT_U"
+   },
+   {
+    "name": "role",
+    "label": "Works as",
+    "kind": "text",
+    "read": "IS_HOST",
+    "key": "IS_HOST",
+    "words": [
+     [
+      "y",
+      "Computer end (Host)"
+     ],
+     [
+      "n",
+      "Desk end (Device)"
+     ]
+    ]
+   },
+   {
+    "name": "blocked_ports",
+    "label": "Blocked USB ports",
+    "kind": "text",
+    "read": "USB_DISABLE_PORTS",
+    "key": "USB_DISABLE_PORTS"
+   },
+   {
+    "name": "online",
+    "label": "Online",
+    "kind": "led",
+    "online": true
+   }
+  ]
+ }
+}
