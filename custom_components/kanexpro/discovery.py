@@ -129,29 +129,31 @@ def may_ask(cmd: str, port: int, quiet: List[int], reads: Any = ()) -> bool:
     return bool(re.match(r"(?i)^(r|get)\s", cmd) or cmd in ("cr status", "ID?") or cmd in (reads or ())) and port not in quiet
 
 
-async def ask(host: str, port: int, cmd: str, end: str, quiet: List[int], greets: bool = False, reads: Any = ()) -> str:
-    """One read-only identity question; the reply's text. greets: this port greeted the look (wait for that first)."""
+async def ask(host: str, port: int, cmd: str, end: str, quiet: List[int], greets: bool = False, reads: Any = (),
+              cap: int = 200) -> str:
+    """One read-only identity question; the reply's text. greets: this port greeted the look (wait for that first).
+    cap: how much of the reply is kept (a standby status list is read whole: STANDBY_CAP)."""
     if not may_ask(cmd, port, quiet, reads):
         return ""
-    out = await _ask1(host, port, cmd, end, greets=greets)
+    out = await _ask1(host, port, cmd, end, greets=greets, cap=cap)
     if out in ("<ConnectionResetError>", "<ConnectionRefusedError>", "<BrokenPipeError>"):
         await asyncio.sleep(0.6)
-        out = await _ask1(host, port, cmd, end, greets=greets)
+        out = await _ask1(host, port, cmd, end, greets=greets, cap=cap)
     if end.startswith("!") and re.fullmatch(r"E\d{2}", out.strip()):
         await asyncio.sleep(0.3)
-        out = await _ask1(host, port, cmd, end, flush=True, greets=greets)
+        out = await _ask1(host, port, cmd, end, flush=True, greets=greets, cap=cap)
     return out
 
 
-def _reply(raw: bytes, cmd: str) -> str:
+def _reply(raw: bytes, cmd: str, cap: int = 200) -> str:
     """The reply's text from where the box echoes the question: a greeting that came late is not the answer (it pushed
     a controller's status past the cut and the controller was not found, 12-03)."""
     text = _clean(raw)
     i = text.find(cmd)
-    return (text[i:] if i > 0 else text)[:200]
+    return (text[i:] if i > 0 else text)[:cap]
 
 
-async def _ask1(host: str, port: int, cmd: str, end: str, flush: bool = False, greets: bool = False) -> str:
+async def _ask1(host: str, port: int, cmd: str, end: str, flush: bool = False, greets: bool = False, cap: int = 200) -> str:
     try:
         r, w = await _conn(host, port, 1.5)
     except (OSError, asyncio.TimeoutError) as e:
@@ -164,7 +166,7 @@ async def _ask1(host: str, port: int, cmd: str, end: str, flush: bool = False, g
             await _read(r, 2.0, 0.6)
         w.write((cmd + end).encode())
         await w.drain()
-        out = _reply(await _read(r, 4.0, 1.2), cmd)
+        out = _reply(await _read(r, 4.0, 1.2), cmd, cap)
         if "\r" not in end and "\n" not in end:
             w.write(b"\r\n")
             await w.drain()
@@ -201,6 +203,30 @@ async def web(host: str) -> Dict[str, str]:
 
 
 POWER_OFF = re.compile(r"(?i)power (is )?off")
+_OFF_LINE = re.compile(r"(?i)^power (?:is )?off$")
+_NO_ANSWER = re.compile(r"^(?:E\d{2})?$")
+STANDBY_CAP = 4000
+
+
+def _lines(reply: str) -> List[str]:
+    return [x.strip() for x in str(reply or "").split("\n") if x.strip()]
+
+
+def asleep(reply: str) -> bool:
+    """The reply is the box's power state and nothing else ("Power is Off", "power off" once or more): a box in standby
+    answers every question so, which says it is off, not that it is another model ."""
+    ls = _lines(reply)
+    return bool(ls) and all(_OFF_LINE.match(x) for x in ls)
+
+
+def standby_said(reply: str, rx: str) -> bool:
+    """A standby question's reply (lines trimmed, blank lines dropped) fits the model's standby answer ."""
+    if not reply or reply.startswith("<"):
+        return False
+    try:
+        return bool(re.search(rx, "\n".join(_lines(reply))))
+    except re.error:
+        return False
 
 
 def ident_key(i: Dict[str, Any]) -> str:
@@ -215,6 +241,9 @@ async def probe(host: str, mac: str = "", name: str = "", d: Optional[Dict[str, 
     if all(v == "timeout" for v in first.values()):
         await asyncio.sleep(1)
         first = dict(zip(ports_all, await asyncio.gather(*(_try(host, p, 2.0) for p in ports_all))))
+    slow = [p for p in ports_all if first[p] == "timeout"]
+    if slow and len(slow) < len(ports_all):
+        first.update(dict(zip(slow, await asyncio.gather(*(_try(host, p, 1.5) for p in slow)))))
     ports = [p for p in ports_all if first[p] == "open"]
     for p in [p for p in ports_all if first[p] == "refused"]:
         await asyncio.sleep(0.25)
@@ -239,6 +268,20 @@ async def probe(host: str, mac: str = "", name: str = "", d: Optional[Dict[str, 
                 if POWER_OFF.search(asked[key]):
                     standby.add(i["port"])
     obs["ident"] = asked
+    by_port: Dict[int, List[str]] = {}
+    for i in idents:
+        if ident_key(i) in asked:
+            by_port.setdefault(int(i["port"]), []).append(asked[ident_key(i)])
+    silent = {p for p, rs in by_port.items() if all(_NO_ANSWER.match(r.strip()) for r in rs)}
+    sb: Dict[str, str] = {}
+    for f in d["fps"]:
+        for q in f.get("sb") or []:
+            key = ident_key(q)
+            if (q["port"] in standby or q["port"] in silent) and key not in sb:
+                sb[key] = await ask(host, int(q["port"]), q["cmd"], q.get("end") or "\r\n", d["quiet"],
+                                    reads=d.get("reads") or (), cap=STANDBY_CAP)
+    if sb:
+        obs["sb"] = sb
     return obs
 
 
@@ -304,7 +347,7 @@ def score(obs: Dict[str, Any], fp: Dict[str, Any]) -> Dict[str, Any]:
         reply = (obs.get("ident") or {}).get(ident_key(idf), "")
         if reply and idf["want"] in reply:
             s, said_it = s + IDENT_HIT, True
-        elif reply and not reply.startswith("<"):
+        elif reply and not reply.startswith("<") and not asleep(reply):
             s -= 3
     g = fp.get("greet")
     if g:
@@ -322,11 +365,26 @@ def score(obs: Dict[str, Any], fp: Dict[str, Any]) -> Dict[str, Any]:
         s += 3
     if announced_as(obs, fp):
         s += 3
+    if standby_cue(obs, fp):
+        s += STANDBY_HIT
     return {"sku": fp["sku"], "score": s, "need": bool(fp.get("module") and idf and not said_it)}
 
 
 RID_HIT = 8
 IDENT_HIT = 6
+STANDBY_HIT = 4
+
+
+def standby_cue(obs: Dict[str, Any], fp: Dict[str, Any]) -> bool:
+    """The box said it is off, and every standby question of this model got this model's standby answer; counted only when
+    what shows without asking is exactly this model's (its ports, and its page title where it has one)."""
+    qs = fp.get("sb") or []
+    if not qs or set(obs.get("ports") or []) != set(fp.get("ports") or []):
+        return False
+    if fp.get("title") and (obs.get("web") or {}).get("title") != fp["title"]:
+        return False
+    got = obs.get("sb") or {}
+    return all(standby_said(got.get(ident_key(q), ""), q["re"]) for q in qs)
 
 
 def _want_hit(c: str, w: str) -> bool:
