@@ -1,6 +1,6 @@
 {
  "model": "AVO-IPCTL-SDV",
- "version": "1.0.58",
+ "version": "1.0.67",
  "wire": {
   "end": "\r\n",
   "port": 23,
@@ -209,7 +209,7 @@
     {
      "Name": "in",
      "Bool": false,
-     "Lo": 1,
+     "Lo": 0,
      "Hi": 64
     },
     {
@@ -2702,6 +2702,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -2767,7 +2768,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 1,
    "group": "Breakaway"
   },
@@ -2782,6 +2783,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -2847,7 +2849,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 2,
    "group": "Breakaway"
   },
@@ -2862,6 +2864,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -2927,7 +2930,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 3,
    "group": "Breakaway"
   },
@@ -2942,6 +2945,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -3007,7 +3011,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 4,
    "group": "Breakaway"
   },
@@ -3022,6 +3026,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -3087,7 +3092,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 5,
    "group": "Breakaway"
   },
@@ -3102,6 +3107,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -3167,7 +3173,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 6,
    "group": "Breakaway"
   },
@@ -3182,6 +3188,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -3247,7 +3254,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 7,
    "group": "Breakaway"
   },
@@ -3262,6 +3269,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -3327,7 +3335,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 8,
    "group": "Breakaway"
   },
@@ -3342,6 +3350,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -3407,7 +3416,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 9,
    "group": "Breakaway"
   },
@@ -3422,6 +3431,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -3487,7 +3497,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 10,
    "group": "Breakaway"
   },
@@ -3502,6 +3512,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -3567,7 +3578,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 11,
    "group": "Breakaway"
   },
@@ -3582,6 +3593,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -3647,7 +3659,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 12,
    "group": "Breakaway"
   },
@@ -3662,6 +3674,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -3727,7 +3740,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 13,
    "group": "Breakaway"
   },
@@ -3742,6 +3755,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -3807,7 +3821,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 14,
    "group": "Breakaway"
   },
@@ -3822,6 +3836,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -3887,7 +3902,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 15,
    "group": "Breakaway"
   },
@@ -3902,6 +3917,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -3967,7 +3983,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 16,
    "group": "Breakaway"
   },
@@ -3982,6 +3998,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -4047,7 +4064,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 1,
    "group": "Breakaway"
   },
@@ -4062,6 +4079,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -4127,7 +4145,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 2,
    "group": "Breakaway"
   },
@@ -4142,6 +4160,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -4207,7 +4226,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 3,
    "group": "Breakaway"
   },
@@ -4222,6 +4241,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -4287,7 +4307,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 4,
    "group": "Breakaway"
   },
@@ -4302,6 +4322,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -4367,7 +4388,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 5,
    "group": "Breakaway"
   },
@@ -4382,6 +4403,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -4447,7 +4469,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 6,
    "group": "Breakaway"
   },
@@ -4462,6 +4484,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -4527,7 +4550,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 7,
    "group": "Breakaway"
   },
@@ -4542,6 +4565,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -4607,7 +4631,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 8,
    "group": "Breakaway"
   },
@@ -4622,6 +4646,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -4687,7 +4712,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 9,
    "group": "Breakaway"
   },
@@ -4702,6 +4727,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -4767,7 +4793,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 10,
    "group": "Breakaway"
   },
@@ -4782,6 +4808,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -4847,7 +4874,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 11,
    "group": "Breakaway"
   },
@@ -4862,6 +4889,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -4927,7 +4955,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 12,
    "group": "Breakaway"
   },
@@ -4942,6 +4970,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -5007,7 +5036,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 13,
    "group": "Breakaway"
   },
@@ -5022,6 +5051,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -5087,7 +5117,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 14,
    "group": "Breakaway"
   },
@@ -5102,6 +5132,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -5167,7 +5198,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 15,
    "group": "Breakaway"
   },
@@ -5182,6 +5213,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -5247,7 +5279,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 16,
    "group": "Breakaway"
   },
@@ -5262,6 +5294,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -5327,7 +5360,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 1,
    "group": "Breakaway"
   },
@@ -5342,6 +5375,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -5407,7 +5441,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 2,
    "group": "Breakaway"
   },
@@ -5422,6 +5456,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -5487,7 +5522,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 3,
    "group": "Breakaway"
   },
@@ -5502,6 +5537,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -5567,7 +5603,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 4,
    "group": "Breakaway"
   },
@@ -5582,6 +5618,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -5647,7 +5684,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 5,
    "group": "Breakaway"
   },
@@ -5662,6 +5699,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -5727,7 +5765,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 6,
    "group": "Breakaway"
   },
@@ -5742,6 +5780,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -5807,7 +5846,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 7,
    "group": "Breakaway"
   },
@@ -5822,6 +5861,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -5887,7 +5927,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 8,
    "group": "Breakaway"
   },
@@ -5902,6 +5942,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -5967,7 +6008,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 9,
    "group": "Breakaway"
   },
@@ -5982,6 +6023,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -6047,7 +6089,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 10,
    "group": "Breakaway"
   },
@@ -6062,6 +6104,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -6127,7 +6170,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 11,
    "group": "Breakaway"
   },
@@ -6142,6 +6185,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -6207,7 +6251,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 12,
    "group": "Breakaway"
   },
@@ -6222,6 +6266,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -6287,7 +6332,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 13,
    "group": "Breakaway"
   },
@@ -6302,6 +6347,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -6367,7 +6413,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 14,
    "group": "Breakaway"
   },
@@ -6382,6 +6428,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -6447,7 +6494,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 15,
    "group": "Breakaway"
   },
@@ -6462,6 +6509,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -6527,7 +6575,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 16,
    "group": "Breakaway"
   },
@@ -6542,6 +6590,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -6607,7 +6656,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 1,
    "group": "Breakaway"
   },
@@ -6622,6 +6671,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -6687,7 +6737,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 2,
    "group": "Breakaway"
   },
@@ -6702,6 +6752,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -6767,7 +6818,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 3,
    "group": "Breakaway"
   },
@@ -6782,6 +6833,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -6847,7 +6899,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 4,
    "group": "Breakaway"
   },
@@ -6862,6 +6914,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -6927,7 +6980,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 5,
    "group": "Breakaway"
   },
@@ -6942,6 +6995,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -7007,7 +7061,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 6,
    "group": "Breakaway"
   },
@@ -7022,6 +7076,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -7087,7 +7142,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 7,
    "group": "Breakaway"
   },
@@ -7102,6 +7157,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -7167,7 +7223,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 8,
    "group": "Breakaway"
   },
@@ -7182,6 +7238,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -7247,7 +7304,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 9,
    "group": "Breakaway"
   },
@@ -7262,6 +7319,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -7327,7 +7385,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 10,
    "group": "Breakaway"
   },
@@ -7342,6 +7400,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -7407,7 +7466,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 11,
    "group": "Breakaway"
   },
@@ -7422,6 +7481,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -7487,7 +7547,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 12,
    "group": "Breakaway"
   },
@@ -7502,6 +7562,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -7567,7 +7628,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 13,
    "group": "Breakaway"
   },
@@ -7582,6 +7643,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -7647,7 +7709,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 14,
    "group": "Breakaway"
   },
@@ -7662,6 +7724,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -7727,7 +7790,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 15,
    "group": "Breakaway"
   },
@@ -7742,6 +7805,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -7807,7 +7871,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 16,
    "group": "Breakaway"
   },
@@ -7822,6 +7886,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -7887,7 +7952,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 1,
    "group": "Breakaway"
   },
@@ -7902,6 +7967,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -7967,7 +8033,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 2,
    "group": "Breakaway"
   },
@@ -7982,6 +8048,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -8047,7 +8114,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 3,
    "group": "Breakaway"
   },
@@ -8062,6 +8129,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -8127,7 +8195,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 4,
    "group": "Breakaway"
   },
@@ -8142,6 +8210,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -8207,7 +8276,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 5,
    "group": "Breakaway"
   },
@@ -8222,6 +8291,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -8287,7 +8357,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 6,
    "group": "Breakaway"
   },
@@ -8302,6 +8372,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -8367,7 +8438,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 7,
    "group": "Breakaway"
   },
@@ -8382,6 +8453,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -8447,7 +8519,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 8,
    "group": "Breakaway"
   },
@@ -8462,6 +8534,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -8527,7 +8600,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 9,
    "group": "Breakaway"
   },
@@ -8542,6 +8615,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -8607,7 +8681,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 10,
    "group": "Breakaway"
   },
@@ -8622,6 +8696,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -8687,7 +8762,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 11,
    "group": "Breakaway"
   },
@@ -8702,6 +8777,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -8767,7 +8843,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 12,
    "group": "Breakaway"
   },
@@ -8782,6 +8858,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -8847,7 +8924,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 13,
    "group": "Breakaway"
   },
@@ -8862,6 +8939,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -8927,7 +9005,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 14,
    "group": "Breakaway"
   },
@@ -8942,6 +9020,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -9007,7 +9086,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 15,
    "group": "Breakaway"
   },
@@ -9022,6 +9101,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -9087,7 +9167,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 16,
    "group": "Breakaway"
   },
@@ -9102,6 +9182,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -9167,7 +9248,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 1,
    "group": "Breakaway"
   },
@@ -9182,6 +9263,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -9247,7 +9329,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 2,
    "group": "Breakaway"
   },
@@ -9262,6 +9344,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -9327,7 +9410,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 3,
    "group": "Breakaway"
   },
@@ -9342,6 +9425,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -9407,7 +9491,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 4,
    "group": "Breakaway"
   },
@@ -9422,6 +9506,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -9487,7 +9572,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 5,
    "group": "Breakaway"
   },
@@ -9502,6 +9587,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -9567,7 +9653,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 6,
    "group": "Breakaway"
   },
@@ -9582,6 +9668,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -9647,7 +9734,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 7,
    "group": "Breakaway"
   },
@@ -9662,6 +9749,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -9727,7 +9815,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 8,
    "group": "Breakaway"
   },
@@ -9742,6 +9830,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -9807,7 +9896,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 9,
    "group": "Breakaway"
   },
@@ -9822,6 +9911,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -9887,7 +9977,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 10,
    "group": "Breakaway"
   },
@@ -9902,6 +9992,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -9967,7 +10058,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 11,
    "group": "Breakaway"
   },
@@ -9982,6 +10073,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -10047,7 +10139,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 12,
    "group": "Breakaway"
   },
@@ -10062,6 +10154,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -10127,7 +10220,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 13,
    "group": "Breakaway"
   },
@@ -10142,6 +10235,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -10207,7 +10301,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 14,
    "group": "Breakaway"
   },
@@ -10222,6 +10316,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -10287,7 +10382,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 15,
    "group": "Breakaway"
   },
@@ -10302,6 +10397,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -10367,7 +10463,7 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "idx": 16,
    "group": "Breakaway"
   },

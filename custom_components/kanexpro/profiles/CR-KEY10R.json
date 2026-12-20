@@ -1,6 +1,6 @@
 {
  "model": "CR-KEY10R",
- "version": "1.0.55",
+ "version": "1.0.64",
  "wire": {
   "end": "\r\n",
   "port": 6971,

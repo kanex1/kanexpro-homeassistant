@@ -16,6 +16,10 @@ class KanexProText(KanexProEntity, TextEntity):
         super().__init__(*a)
         self._attr_native_min = 0
         self._attr_native_max = self.ctl.get("max") or 20
+        if self.ctl.get("digits"):
+            n = int(self.ctl["digits"])
+            self._attr_native_min = self._attr_native_max = n
+            self._attr_pattern = r"^[0-9]{%d}$" % n
         self._sent = None
 
     @property

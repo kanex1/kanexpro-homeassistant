@@ -642,6 +642,7 @@ CONNECT_CONTROLLER = "Controller"
 CONNECT_BOX = "The box itself"
 IPV4_RE = re.compile(r"^\s*(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\s*$")
 CGI_ANSWER_RE = re.compile(r"^\s*cb\s*\((.*)\);\s*$", re.S)
+DIGITS_RE = re.compile(r"^[0-9]+\Z")
 
 
 def ipv4(s: Any) -> Optional[str]:
@@ -728,7 +729,13 @@ class BoxItself:
         return True
 
     def _val(self, c: Dict[str, Any], value: Any):
-        """A control's value as it goes out, or ValueError: only a fixed word, a whole number in range, an address."""
+        """A control's value as it goes out, or ValueError: only a fixed word, a whole number in range, an address, or
+        exactly as many digits as the control has (the USB channel: four, 0000 to 9999)."""
+        if c.get("digits"):
+            n = int(c["digits"])
+            if isinstance(value, str) and DIGITS_RE.match(value) and len(value) == n:
+                return value
+            raise ValueError("%s: exactly %d digits" % (c["label"], n))
         if c.get("ipv4"):
             v = ipv4(value)
             if v is None:
@@ -830,6 +837,6 @@ class BoxItself:
 
 def make_box(profile: Dict[str, Any], connect: Optional[str], host: str, box_number: Optional[int] = None, role: Optional[str] = None):
     """The box as set up: on its own address (Connect to = The box itself, a profile with that mode) or as before."""
-    if connect == CONNECT_BOX and profile.get("box_itself"):
+    if profile.get("box_only") or (connect == CONNECT_BOX and profile.get("box_itself")):
         return BoxItself(profile, host)
     return Box(profile, box_number, role)

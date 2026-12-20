@@ -40,10 +40,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     box = make_box(profile, entry.data.get(CONF_CONNECT), entry.data[CONF_HOST], entry.data.get(CONF_BOX), entry.data.get(CONF_ROLE))
     poll = entry.options.get(CONF_POLL, DEFAULT_POLL)
     coord = KanexProCoordinator(hass, entry, box, entry.data[CONF_HOST], entry.data[CONF_PORT], poll)
-    await coord.async_config_entry_first_refresh()
-    entry.runtime_data = coord
-    drop_orphans(hass, entry)
-    await hass.config_entries.async_forward_entry_setups(entry, platforms_of(entry))
+    try:
+        await coord.async_config_entry_first_refresh()
+        entry.runtime_data = coord
+        drop_orphans(hass, entry)
+        await hass.config_entries.async_forward_entry_setups(entry, platforms_of(entry))
+    except BaseException:
+        await coord.link.close()
+        raise
     entry.async_on_unload(entry.add_update_listener(_reload))
     _watch_listed(hass, entry, coord)
     _watch_firmware(hass, entry, coord)

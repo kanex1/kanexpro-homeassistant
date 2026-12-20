@@ -1,7 +1,8 @@
 """Set up a box: its model, then its IP address (and its number, for a box driven through its controller).
 
 A box that also has its own web port (its profile's box_itself) is asked first how to connect: Controller (as before)
-or The box itself (its own address, port 80, no box number). Setting up only reads the box; nothing is changed on it.
+or The box itself (its own address, port 80, no box number). A box controlled only on its own address (box_only: the USB
+extender) is asked its address straight away. Setting up only reads the box; nothing is changed on it.
 
 Found by itself: Home Assistant starts a flow for a DHCP request from our maker prefix or a matching announcement
 (manifest dhcp / zeroconf). The box is identified read-only first (discovery.py); a card shows only when it answers as
@@ -99,6 +100,8 @@ class KanexProFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             self.model = user_input[CONF_MODEL]
             self.profile = await self.hass.async_add_executor_job(load_profile, self.model)
+            if self.profile.get("box_only"):
+                return await self.async_step_box_itself()
             if self.profile.get("box_itself"):
                 return await self.async_step_connect()
             return await self.async_step_box()

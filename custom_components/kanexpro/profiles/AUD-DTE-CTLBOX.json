@@ -1,6 +1,6 @@
 {
  "model": "AUD-DTE-CTLBOX",
- "version": "1.0.49",
+ "version": "1.0.58",
  "wire": {
   "end": "\r\n",
   "port": 23,
@@ -28,6 +28,58 @@
    "Cmd": "SET DANTE EVENT CLEAR",
    "Args": []
   },
+  "gpio_dir": {
+   "Cmd": "SET GPIO {g} DIR {dir}",
+   "Args": [
+    {
+     "Name": "g",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 4,
+     "Words": [
+      "01",
+      "02",
+      "03",
+      "04"
+     ]
+    },
+    {
+     "Name": "dir",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 2,
+     "Words": [
+      "IN",
+      "OUT"
+     ]
+    }
+   ]
+  },
+  "gpio_level": {
+   "Cmd": "SET GPIO {g} LEVEL {on}",
+   "Args": [
+    {
+     "Name": "g",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 4,
+     "Words": [
+      "01",
+      "02",
+      "03",
+      "04"
+     ]
+    },
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "High",
+     "Off": "Low",
+     "Lo": 0,
+     "Hi": 0
+    }
+   ]
+  },
   "gpio_status": {
    "Cmd": "GET GPIO {g} STATUS",
    "Args": [
@@ -49,25 +101,6 @@
   "clock": {
    "Cmd": "GET DATE",
    "Args": []
-  },
-  "dante_preset_apply": {
-   "Cmd": "APPLY DANTE PRESET {p}",
-   "Args": [
-    {
-     "Name": "p",
-     "Bool": false,
-     "Lo": 1,
-     "Hi": 255
-    }
-   ]
-  },
-  "dante_presets": {
-   "Cmd": "GET DANTE PRESET 00 STATUS",
-   "Args": []
-  },
-  "dante_routes": {
-   "Cmd": "GET DANTE PRESET 256 STATUS",
-   "Args": []
   }
  },
  "ctls": [
@@ -86,6 +119,130 @@
    "op": "dante_events_clear",
    "fixed": {},
    "group": "Dante audio"
+  },
+  {
+   "name": "gpio_dir_g1",
+   "label": "Port 1 Port direction",
+   "kind": "combo",
+   "op": "gpio_dir",
+   "fixed": {
+    "g": 1
+   },
+   "value": "dir",
+   "choices": [
+    "Input",
+    "Output"
+   ],
+   "lo": 1,
+   "key": "gpio_dir",
+   "idx": 1,
+   "group": "Controller I/O"
+  },
+  {
+   "name": "gpio_dir_g2",
+   "label": "Port 2 Port direction",
+   "kind": "combo",
+   "op": "gpio_dir",
+   "fixed": {
+    "g": 2
+   },
+   "value": "dir",
+   "choices": [
+    "Input",
+    "Output"
+   ],
+   "lo": 1,
+   "key": "gpio_dir",
+   "idx": 2,
+   "group": "Controller I/O"
+  },
+  {
+   "name": "gpio_dir_g3",
+   "label": "Port 3 Port direction",
+   "kind": "combo",
+   "op": "gpio_dir",
+   "fixed": {
+    "g": 3
+   },
+   "value": "dir",
+   "choices": [
+    "Input",
+    "Output"
+   ],
+   "lo": 1,
+   "key": "gpio_dir",
+   "idx": 3,
+   "group": "Controller I/O"
+  },
+  {
+   "name": "gpio_dir_g4",
+   "label": "Port 4 Port direction",
+   "kind": "combo",
+   "op": "gpio_dir",
+   "fixed": {
+    "g": 4
+   },
+   "value": "dir",
+   "choices": [
+    "Input",
+    "Output"
+   ],
+   "lo": 1,
+   "key": "gpio_dir",
+   "idx": 4,
+   "group": "Controller I/O"
+  },
+  {
+   "name": "gpio_level_g1",
+   "label": "Port 1 Output level",
+   "kind": "toggle",
+   "op": "gpio_level",
+   "fixed": {
+    "g": 1
+   },
+   "value": "on",
+   "key": "gpio_level",
+   "idx": 1,
+   "group": "Controller I/O"
+  },
+  {
+   "name": "gpio_level_g2",
+   "label": "Port 2 Output level",
+   "kind": "toggle",
+   "op": "gpio_level",
+   "fixed": {
+    "g": 2
+   },
+   "value": "on",
+   "key": "gpio_level",
+   "idx": 2,
+   "group": "Controller I/O"
+  },
+  {
+   "name": "gpio_level_g3",
+   "label": "Port 3 Output level",
+   "kind": "toggle",
+   "op": "gpio_level",
+   "fixed": {
+    "g": 3
+   },
+   "value": "on",
+   "key": "gpio_level",
+   "idx": 3,
+   "group": "Controller I/O"
+  },
+  {
+   "name": "gpio_level_g4",
+   "label": "Port 4 Output level",
+   "kind": "toggle",
+   "op": "gpio_level",
+   "fixed": {
+    "g": 4
+   },
+   "value": "on",
+   "key": "gpio_level",
+   "idx": 4,
+   "group": "Controller I/O"
   },
   {
    "name": "gpio_status_0",
@@ -146,35 +303,99 @@
    "group": "Status"
   },
   {
-   "name": "dante_preset_apply",
-   "label": "Recall a Dante preset",
-   "kind": "knob",
-   "op": "dante_preset_apply",
-   "fixed": {},
-   "value": "p",
-   "min": 1,
-   "max": 255,
-   "group": "Dante presets"
-  },
-  {
-   "name": "dante_presets",
-   "label": "List the Dante presets",
-   "kind": "trigger",
-   "op": "dante_presets",
-   "fixed": {},
-   "group": "Dante presets"
-  },
-  {
-   "name": "dante_routes",
-   "label": "Read routes",
-   "kind": "trigger",
-   "op": "dante_routes",
-   "fixed": {},
-   "group": "Dante audio"
+   "name": "version",
+   "label": "Firmware",
+   "kind": "text",
+   "key": "version",
+   "group": "Readings"
   }
  ],
- "qs": [],
- "asks": [],
+ "qs": [
+  {
+   "key": "version",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "[fF][wW]\\s*[vV][eE][rR][sS][iI][oO][nN]\\s*:?\\s*(\\S+)",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "gpio_dir",
+   "kind": "iv",
+   "as": "choice",
+   "re": {
+    "re": "^(0[1-4])[ \\t]+(In|Out)[ \\t]",
+    "names": [
+     "i",
+     "v"
+    ],
+    "m": true,
+    "a0": true,
+    "a1": false
+   },
+   "first": "i",
+   "choices": [
+    "In",
+    "Out"
+   ],
+   "base": 1
+  },
+  {
+   "key": "gpio_level",
+   "kind": "iv",
+   "as": "bool",
+   "re": {
+    "re": "^(0[1-4])[ \\t]+(?:In|Out)[ \\t]+([01-])",
+    "names": [
+     "i",
+     "v"
+    ],
+    "m": true,
+    "a0": true,
+    "a1": false
+   },
+   "first": "i",
+   "on": "^1$"
+  }
+ ],
+ "asks": [
+  {
+   "cmd": "GET STATUS",
+   "keys": [
+    "version"
+   ],
+   "qs": [
+    {
+     "q": 1,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "GET GPIO 00 STATUS",
+   "keys": [
+    "gpio_dir",
+    "gpio_level"
+   ],
+   "qs": [
+    {
+     "q": 2,
+     "n": 0
+    },
+    {
+     "q": 3,
+     "n": 0
+    }
+   ]
+  }
+ ],
  "events": [],
  "zones": []
 }

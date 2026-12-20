@@ -1,6 +1,6 @@
 {
  "model": "AUD-DTE-WPBTRCA",
- "version": "1.0.49",
+ "version": "1.0.57",
  "wire": {
   "end": "\r\n",
   "port": 8000,
@@ -114,7 +114,11 @@
      "Name": "x",
      "Bool": false,
      "Lo": 1,
-     "Hi": 2
+     "Hi": 2,
+     "Words": [
+      "2",
+      "1"
+     ]
     }
    ]
   },

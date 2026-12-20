@@ -2213,6 +2213,8 @@ class KanexProHome extends KanexProRouting {
       else if (av.switches.length) lines.push(["m", "Its switch port was not found on the switches read"]);
       const pg = via ? null : this._ping(dev && dev.rtt);   // a box through its controller: the ping is the controller's, said on its row
       if (pg) lines.push(pg);
+      const ph = via ? null : this._pingHist(dev && dev.pings);
+      if (ph) lines.push(ph);
     } else if (host) lines.push(["w", `Not seen on the network at ${host} in the last patrol`]);
     for (const f of (dev && dev.findings) || []) lines.push([f.sev === "crit" ? "b" : "w", f.title]);
     const bad = lines.some((l) => l[0] === "b") || sc === "b";
@@ -2228,6 +2230,23 @@ class KanexProHome extends KanexProRouting {
     const lost = r.loss_pct > 0 ? `${Math.round(r.loss_pct)}% lost` : "none lost";
     const bad = r.loss_pct > 0 || r.avg_ms > 5 || (r.jitter_ms || 0) > 2;
     return [bad ? "w" : "m", `Ping ${f(r.avg_ms)} ms${r.jitter_ms != null ? `, varies ${f(r.jitter_ms)} ms` : ""}, ${lost} (last full scan)`];
+  }
+  // patrol 0.3.6: the same box's pings over the full scans before ([at, avg_ms, loss_pct], oldest first): the range and how
+  // often any were lost. Marked when any scan lost some (not all) or averaged over 5 ms; a box that never answers pings is
+  // said plainly, not marked. Shown from two scans on (one is the line above).
+  _pingHist(h) {
+    if (!Array.isArray(h) || h.length < 2) return null;
+    const n = h.length, ans = h.filter((x) => x[1] != null && x[2] < 100);
+    const since = new Date(h[0][0] * 1000).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+    const head = `Last ${n} full scans (since ${since}): `;
+    if (!ans.length) return ["m", head + "no answer to pings in any"];
+    const f = (x) => (x < 10 ? Number(x).toFixed(1) : Math.round(x));
+    const lo = Math.min(...ans.map((x) => x[1])), hi = Math.max(...ans.map((x) => x[1]));
+    const lossy = h.filter((x) => x[2] > 0 && x[2] < 100).length, none = h.filter((x) => x[1] == null || x[2] >= 100).length;
+    const bits = [lo === hi || f(lo) === f(hi) ? `${f(hi)} ms` : `${f(lo)} to ${f(hi)} ms`];
+    bits.push(lossy ? `pings lost in ${lossy} of ${n}` : "none lost");
+    if (none) bits.push(`no answer in ${none} of ${n}`);
+    return [lossy || hi > 5 || none ? "w" : "m", head + bits.join(", ")];
   }
   _igmpCard() {
     const av = this._pat.avoip || { switches: [] };

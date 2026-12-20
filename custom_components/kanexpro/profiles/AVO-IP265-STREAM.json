@@ -1,6 +1,6 @@
 {
  "model": "AVO-IP265-STREAM",
- "version": "1.0.49",
+ "version": "1.0.57",
  "wire": {
   "end": "!",
   "port": 8000,
@@ -209,22 +209,6 @@
      "Bool": false,
      "Lo": 5,
      "Hi": 300
-    }
-   ]
-  },
-  "level": {
-   "Cmd": "STMR SETMAINENCODERLEVEL_[{x}]",
-   "Args": [
-    {
-     "Name": "x",
-     "Bool": false,
-     "Lo": 1,
-     "Hi": 3,
-     "Words": [
-      "BASELINE",
-      "MAIN",
-      "HIGH"
-     ]
     }
    ]
   },
@@ -628,21 +612,6 @@
    "min": 5,
    "max": 300,
    "key": "gop",
-   "group": "Main stream"
-  },
-  {
-   "name": "level",
-   "label": "Profile",
-   "kind": "combo",
-   "op": "level",
-   "fixed": {},
-   "value": "x",
-   "choices": [
-    "Baseline",
-    "Main",
-    "High"
-   ],
-   "lo": 1,
    "group": "Main stream"
   },
   {
