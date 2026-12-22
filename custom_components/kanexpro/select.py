@@ -4,7 +4,7 @@ from homeassistant.components.select import SelectEntity
 
 from .entity import KanexProEntity, ctls_for
 from .stream_entity import stream_entities
-from .view import listed_encoders
+from .view import encoders_for
 
 PARALLEL_UPDATES = 1
 
@@ -23,7 +23,7 @@ class KanexProSelect(KanexProEntity, SelectEntity):
 
     @property
     def options(self):
-        now = listed_encoders(self.coordinator.box) if self._pick_listed else None
+        now = encoders_for(self.coordinator.box, self.ctl) if self._pick_listed else None
         if now is None:
             return self._attr_options
         encs = {"Encoder %d" % n for n in now}

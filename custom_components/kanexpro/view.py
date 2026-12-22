@@ -65,6 +65,38 @@ def listed_encoders(box: Any) -> Optional[Set[int]]:
     return {int(n) for n in seen.get("enc") or {}}
 
 
+def decoder_number(box: Any, ctl: Dict[str, Any]) -> Optional[int]:
+    """The decoder a "Picture from" control routes: the controller's decoder n, or the number a decoder's own entry is
+    reached by. None for every decoder at once, or for any other control."""
+    end = endpoint_of(box.p, ctl)
+    if end is not None:
+        return end[1] if end[0] == "dec" else None
+    boxn = getattr(box, "boxn", None)
+    if is_controller(box.p) or not box.p["wire"].get("box") or not str(boxn or "").isdigit():
+        return None
+    return int(boxn)
+
+
+def other_generation(box: Any, enc: int, dec: Optional[int]) -> Optional[Tuple[int, int]]:
+    """(encoder's, decoder's) hardware generation when they differ: JPEG 2000 boxes come as Gen 1 and Gen 2 and their
+    controller refuses to show one on the other ("hardware do not match"). None when they match or it is not said."""
+    if dec is None or controller_of(box.p["model"]) != "AVO-IPCTL-JP2K":
+        return None
+    seen = getattr(box, "ctl_seen", None) or {}
+    e = ((seen.get("enc") or {}).get(int(enc)) or {}).get("gen")
+    d = ((seen.get("dec") or {}).get(int(dec)) or {}).get("gen")
+    return (e, d) if e and d and e != d else None
+
+
+def encoders_for(box: Any, ctl: Dict[str, Any]) -> Optional[Set[int]]:
+    """The listed encoders this control's decoder can show (listed_encoders, less those of the other generation)."""
+    now = listed_encoders(box)
+    if now is None:
+        return None
+    dec = decoder_number(box, ctl)
+    return {n for n in now if other_generation(box, n, dec) is None}
+
+
 CONTROLLER_FORMAT = {"AVO-IPCTL-265HD": "H.265 1080p", "AVO-IPCTL-265": "H.265 4K", "AVO-IPCTL-JP2K": "JPEG 2000", "AVO-IPCTL-SDV": "SDVoE"}
 FORMAT_ORDER = ["H.265 1080p", "H.265 4K", "JPEG 2000", "SDVoE"]
 _FAMILY = [(re.compile(r"^AVO-IP(CTL-)?265HDK?(-|$)"), "AVO-IPCTL-265HD"),

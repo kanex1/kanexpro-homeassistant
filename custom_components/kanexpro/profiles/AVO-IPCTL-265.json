@@ -1,6 +1,6 @@
 {
  "model": "AVO-IPCTL-265",
- "version": "1.0.74",
+ "version": "1.0.76",
  "wire": {
   "end": "\r\n",
   "port": 23,

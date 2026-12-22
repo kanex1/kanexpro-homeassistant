@@ -1,6 +1,6 @@
 {
  "model": "AVO-SDVLITE-DEC",
- "version": "1.0.15",
+ "version": "1.0.17",
  "wire": {
   "end": "\r\n",
   "port": 23,

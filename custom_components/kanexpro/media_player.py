@@ -15,7 +15,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
 from .coordinator import KanexProCoordinator
-from .view import endpoint_of, listed, listed_encoders, shown, through_listed
+from .view import decoder_number, encoders_for, endpoint_of, listed, listed_encoders, other_generation, shown, through_listed
 
 PARALLEL_UPDATES = 1
 
@@ -155,7 +155,9 @@ class KanexProZone(CoordinatorEntity[KanexProCoordinator], MediaPlayerEntity):
     def _offered(self) -> Dict[str, str]:
         if not self._spoken:
             return {}
-        return offered(self._spoken, listed_encoders(self.coordinator.box), self._read("source"))
+        src = self._one(self.parts.get("source"))
+        now = encoders_for(self.coordinator.box, src) if src else listed_encoders(self.coordinator.box)
+        return offered(self._spoken, now, self._read("source"))
 
     @property
     def source_list(self) -> Optional[List[str]]:
@@ -234,6 +236,12 @@ class KanexProZone(CoordinatorEntity[KanexProCoordinator], MediaPlayerEntity):
         choice = self.box_choice(source)
         now = listed_encoders(self.coordinator.box)
         if now is not None and str(choice).startswith("Encoder ") and choice not in self._offered().values():
+            enc = int(choice.split()[-1])
+            src = self._one(self.parts.get("source"))
+            gen = other_generation(self.coordinator.box, enc, decoder_number(self.coordinator.box, src)) if src and enc in now else None
+            if gen:
+                raise HomeAssistantError("%s works with Gen %d displays only, and %s is Gen %d, so it was not sent."
+                                         % (choice, gen[0], self.zone.get("label") or self.zone["name"], gen[1]))
             has = ", ".join("Encoder %d" % n for n in sorted(now)) or "no encoder"
             raise HomeAssistantError("%s is not paired with the controller (it lists %s), so %s was not sent."
                                      % (choice, has, self.zone.get("label") or self.zone["name"]))

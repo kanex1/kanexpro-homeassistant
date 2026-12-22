@@ -55,7 +55,7 @@ from .const import DOMAIN
 from .core import Box, load_profile
 from .keep import async_kept_only
 from .media_player import spoken_sources, zones_for
-from .view import BREAKAWAY_OPS, controller_of, endpoint_of, is_controller, listed_encoders, video_format
+from .view import BREAKAWAY_OPS, controller_of, decoder_number, endpoint_of, is_controller, listed_encoders, other_generation, video_format
 
 SIGNALS = {"video": "video", "audio": "audio", "usb": "usb", "ir": "ir", "rs232": "rs232", "serial": "rs232", "cec": "cec"}
 WS_PRESETS = "kanexpro/presets"
@@ -213,9 +213,13 @@ def cross_format(hass: HomeAssistant, src: Dict[str, Any], d: "Display") -> str:
 
 
 def unpaired(hass: HomeAssistant, d: "Display", choice: str) -> Optional[str]:
-    """Why an encoder number the display's controller does not list now cannot be shown (None: it can)."""
+    """Why an encoder number the display's controller does not list now, or lists as the other JPEG 2000 generation,
+    cannot be shown (None: it can)."""
     m = re.fullmatch(r"Encoder (\d+)", choice or "")
     now = listed_encoders(d.coord.box)
+    gen = other_generation(d.coord.box, int(m.group(1)), decoder_number(d.coord.box, d.src)) if m and now and d.src else None
+    if gen:
+        return "%s works with Gen %d displays only, and %s is Gen %d, so it was not sent." % (choice, gen[0], _display_name(hass, d), gen[1])
     if not m or now is None or int(m.group(1)) in now:
         return None
     host, ctl = where_of(d)
@@ -267,14 +271,16 @@ async def same_output(lead: "Display", rest: List["Display"], asked: Dict[str, s
     return res
 
 
-async def reread_others(hass: HomeAssistant, sent: List["Display"], done: set) -> None:
+def reread_others(hass: HomeAssistant, sent: List["Display"], done: set) -> None:
     """After a route: every other entity of the same physical output read again, picked or not, so none of them keeps
-    showing the old source until its next poll (a preset saved meanwhile would take the stale one)."""
+    showing the old source until its next poll. Not waited for: the answer goes out as soon as the display that was
+    switched has read back (these reads take 1 to 3 s more on a controller). A preset saved or recalled meanwhile is safe:
+    save reads a pair that disagrees again, and recall skips a display only when every entity of it reads the source."""
     keys = {output_key(d) for d in sent}
     for d in _every(hass):
         if d.entity_id not in done and output_key(d) in keys:
             key = (d.src or {}).get("key")
-            await d.coord.async_reread([key] if key else None)
+            d.coord.config_entry.async_create_task(hass, d.coord.async_reread([key] if key else None), "kanexpro re-read")
 
 
 def displays_of(hass: HomeAssistant, entity_ids) -> List[Display]:
@@ -385,7 +391,7 @@ async def async_setup_services(hass: HomeAssistant) -> None:
                 if sigs:
                     res[d.entity_id] = dict(r, same_output_as=lead.entity_id)
         if not sigs:
-            await reread_others(hass, [d for d, _, _ in plan], set(res))
+            reread_others(hass, [d for d, _, _ in plan], set(res))
         return _answer(call, res)
 
     async def save(call: ServiceCall) -> None:
@@ -428,7 +434,7 @@ async def async_setup_services(hass: HomeAssistant) -> None:
                 r = await lead.put(lead.src, want)
             res[lead.entity_id] = r
             res.update(await same_output(lead, group[1:], {d.entity_id: snap[d.uid] for d in group}, r))
-        await reread_others(hass, [d for d in _every(hass) if d.entity_id in res and not res[d.entity_id].get("refused")], set(res))
+        reread_others(hass, [d for d in _every(hass) if d.entity_id in res and not res[d.entity_id].get("refused")], set(res))
         return _answer(call, res)
 
     async def rename_preset(call: ServiceCall) -> None:

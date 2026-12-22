@@ -368,7 +368,7 @@ class Link:
             lines = self.box.clean_reply(raw, put)
             if lines and self.box.refuse.first(lines) is not None:
                 self.health.refusal(put, raw)
-                raise LinkError("refused: %s" % put)
+                raise LinkError(self.box.refusal(put, lines))
             await asyncio.sleep(SETTLE)
             raw = await self._send(get, first=WALL_FIRST)
             if self.busy(raw, get):
@@ -409,7 +409,7 @@ class Link:
                 await asyncio.sleep(BUSY_RETRY * k)
             if got and box.refuse.first(got) is not None:
                 self.health.refusal(line, raw)
-                raise LinkError("refused: %s" % line)
+                raise LinkError(box.refusal(line, got))
             out += got
         return out
 

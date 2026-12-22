@@ -337,6 +337,16 @@ class Box:
     def refused(self, lines: List[str]) -> bool:
         return not lines or self.refuse.first(lines) is not None
 
+    def refusal(self, cmd: str, lines: List[str]) -> str:
+        """A refused set in words: what was sent, and the box's own reason when it gives one ('[ERROR]Decoder 001 is
+        offline.'), so a person sees why and not only the command."""
+        said = self.refuse.first(lines)
+        line = next((x for x in lines if said is not None and self.refuse.first([x]) is not None), "")
+        why = re.sub(r"^\W*(error|err|fail(ed)?)\b[\]\s:!.-]*", "", line.strip(), flags=re.I).strip()
+        if len(why.split()) < 2:
+            return "refused: %s" % cmd
+        return "refused: %s (the box says: %s)" % (cmd, why.rstrip(".")[:160])
+
     def complete(self, ask: Dict[str, Any], raw: str) -> bool:
         """Every read the ask carries has its line (an early end to the reply window)."""
         lines = self.clean_reply(raw, ask["cmd"])
@@ -473,24 +483,26 @@ class Box:
                 sec = ""
             elif sec in ("enc", "in"):
                 if sec == "enc":
-                    mt = re.match(r"(\d\d\d)\s+[gG][eE][nN]\s*\d\s+\S+\s+([\d.]+)\s+([A-Za-z]+)\s*/\s*([A-Za-z]+)", ln)
+                    mt = re.match(r"(\d\d\d)\s+[gG][eE][nN]\s*(?P<gen>\d)\s+\S+\s+(?P<ip>[\d.]+)\s+(?P<on>[A-Za-z]+)\s*/\s*(?P<sig>[A-Za-z]+)", ln)
                 else:
-                    mt = re.match(r"(\d\d\d)\s+\S+\s+([\d.]+)\s+([A-Za-z]+)\s*/\s*([A-Za-z]+)", ln)
+                    mt = re.match(r"(\d\d\d)\s+\S+\s+(?P<ip>[\d.]+)\s+(?P<on>[A-Za-z]+)\s*/\s*(?P<sig>[A-Za-z]+)", ln)
                 if mt:
-                    on, sig = cls._on_off(mt.group(3), mt.group(4))
+                    on, sig = cls._on_off(mt.group("on"), mt.group("sig"))
                     if on is not None and sig is not None:
-                        row = {"online": on, "signal": sig, "ip": mt.group(2)}
+                        row = {"online": on, "signal": sig, "ip": mt.group("ip")}
+                        if sec == "enc":
+                            row["gen"] = int(mt.group("gen"))
                         snap = re.search(r"\s(\d{1,3}(?:\.\d{1,3}){3})\s*$", ln[mt.end():])
                         if snap:
                             row["snap"] = snap.group(1)
                         R["enc"][int(mt.group(1))] = row
                         R["ne"] += 1
             elif sec in ("dec", "out"):
-                ident = frm = a = b = None
+                ident = frm = a = b = gen = None
                 if sec == "dec":
-                    mt = re.match(r"(\d\d\d)\s+[gG][eE][nN]\s*\d\s+(\S+)\s+[\d.]+\s+([A-Za-z]+)\s*/\s*([A-Za-z]+)\s+\S+\s+\S+", ln)
+                    mt = re.match(r"(\d\d\d)\s+[gG][eE][nN]\s*(\d)\s+(\S+)\s+[\d.]+\s+([A-Za-z]+)\s*/\s*([A-Za-z]+)\s+\S+\s+\S+", ln)
                     if mt:
-                        ident, frm, a, b = mt.groups()
+                        ident, gen, frm, a, b = mt.groups()
                 else:
                     mt = re.match(r"(\d\d\d)\s+(\S+)\s+[\d.]+\s+([A-Za-z]+)\s*/\s*([A-Za-z]+)\s+\S+\s+\S+", ln)
                     if mt:
@@ -505,6 +517,8 @@ class Box:
                 if ident and on is not None:
                     src = int(frm) if re.fullmatch(r"\d+", frm) else 0
                     R["dec"][int(ident)] = {"source": src if src > 0 else None, "online": on, "hdmi": on if hdmi is None else hdmi}
+                    if gen is not None:
+                        R["dec"][int(ident)]["gen"] = int(gen)
                     R["nd"] += 1
         R["ne"], R["nd"] = len(R["enc"]), len(R["dec"])
         return R
