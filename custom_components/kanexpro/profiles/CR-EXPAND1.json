@@ -1,6 +1,6 @@
 {
  "model": "CR-EXPAND1",
- "version": "1.0.77",
+ "version": "1.0.83",
  "wire": {
   "end": "!",
   "port": 8000,

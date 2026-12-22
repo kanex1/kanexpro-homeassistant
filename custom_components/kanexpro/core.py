@@ -680,6 +680,9 @@ def num_text(v: Any) -> str:
     return str(v)
 
 
+EMPTY_WORDS = {"USB_DISABLE_PORTS": "None"}
+
+
 class BoxItself:
     """One box reached on its own address (port 80): its controls, the requests they send, and its readings."""
 
@@ -695,7 +698,8 @@ class BoxItself:
         self.online: Optional[bool] = None
 
     def ctls(self) -> List[Dict[str, Any]]:
-        return list(self.b["ctls"])
+        """The box's entities: every control but a "keep" key (part of a whole set, no setting of its own: _now)."""
+        return [c for c in self.b["ctls"] if c["kind"] != "keep"]
 
     def names_spec(self) -> Optional[Dict[str, Any]]:
         """A box on its own web port keeps no name of its own: it renames in Home Assistant only (rename.py). Without
@@ -720,7 +724,7 @@ class BoxItself:
             if not mt:
                 return False
             v = mt.group(1).strip()
-            self.state[r] = None if (v == "" or "not defined" in v) else v
+            self.state[r] = None if ("not defined" in v or (v == "" and r not in EMPTY_WORDS)) else v
             return True
         j = json_reply(data)
         if not j or j.get("comhead") != r:
@@ -745,6 +749,11 @@ class BoxItself:
             if value in c["choices"]:
                 return c["vals"][c["choices"].index(value)]
             raise ValueError("%s: no such choice" % value)
+        if c["kind"] == "keep":
+            lo, hi = c["range"]
+            if isinstance(value, int) and not isinstance(value, bool) and lo <= value <= hi:
+                return value
+            raise ValueError("%s: %s to %s" % (c["label"], lo, hi))
         if isinstance(value, bool) or not isinstance(value, (int, float)):
             raise ValueError("%s: a number" % c["label"])
         n = int(round(float(value)))
@@ -810,7 +819,7 @@ class BoxItself:
             for k, t in ctl.get("words") or []:
                 if k == v:
                     return t
-            return v
+            return EMPTY_WORDS.get(r, v) if v == "" else v
         j = self.state.get(r)
         if not isinstance(j, dict):
             return None

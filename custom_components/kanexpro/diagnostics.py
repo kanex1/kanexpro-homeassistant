@@ -12,9 +12,10 @@ from homeassistant.core import HomeAssistant
 from .health import hide
 from .health_entity import addresses, health_dump
 from .preview import CONF_WEB_PASSWORD, CONF_WEB_USER
+from .stream import SECRET_OPTIONS
 
 TO_REDACT = {CONF_HOST}
-LOGIN = {CONF_WEB_USER, CONF_WEB_PASSWORD}
+LOGIN = {CONF_WEB_USER, CONF_WEB_PASSWORD} | set(SECRET_OPTIONS)
 
 
 async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigEntry) -> Dict[str, Any]:

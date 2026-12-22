@@ -4,6 +4,7 @@ from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, Sen
 
 from .entity import KanexProEntity, ctls_for
 from .health_entity import health_entities
+from .stream_entity import stream_entities
 from .view import SOURCE_STATES, box_count, is_controller
 
 PARALLEL_UPDATES = 0
@@ -12,6 +13,7 @@ PARALLEL_UPDATES = 0
 async def async_setup_entry(hass, entry, add):
     add(KanexProSensor(entry.runtime_data, entry, c) for c in ctls_for(entry, "sensor"))
     add(health_entities(entry, "sensor"))
+    add(stream_entities(entry, "sensor"))
 
 
 class KanexProSensor(KanexProEntity, SensorEntity):

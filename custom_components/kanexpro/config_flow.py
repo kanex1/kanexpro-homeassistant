@@ -34,6 +34,7 @@ from .core import CONNECT_BOX, CONNECT_CONTROLLER, load_profile, make_box, model
 from .discovery import data as disc_data, identify, mac_of, norm_mac
 from .keep import NoProfile, async_profile
 from .preview import CONF_WEB_PASSWORD, CONF_WEB_USER, can_capture
+from . import stream as S
 from .link import LinkError, link_for
 from .search import _found_models, async_offer, async_search
 from .view import is_controller, listed
@@ -49,14 +50,24 @@ def _controller_of(model: str, ctls: Dict[str, Any]) -> Optional[str]:
     return None
 
 
+TRIES, TRY_PAUSE = 3, 2.0
+
+
 async def _try(profile: Dict[str, Any], data: Dict[str, Any]) -> None:
     box = make_box(profile, data.get(CONF_CONNECT), data[CONF_HOST], data.get(CONF_BOX), data.get(CONF_ROLE))
-    link = link_for(box, data[CONF_HOST], data[CONF_PORT])
-    try:
-        await link.connect()
-        await link.poll()
-    finally:
-        await link.close()
+    for n in range(1, TRIES + 1):
+        link = link_for(box, data[CONF_HOST], data[CONF_PORT])
+        try:
+            await link.connect()
+            await link.poll()
+            return
+        except LinkError as err:
+            _LOGGER.info("add %s %s:%s, try %d of %d: %s", profile.get("model"), data[CONF_HOST], data[CONF_PORT], n, TRIES, err)
+            if n == TRIES:
+                raise
+        finally:
+            await link.close()
+        await asyncio.sleep(TRY_PAUSE)
 
 
 class KanexProFlow(config_entries.ConfigFlow, domain=DOMAIN):
@@ -390,8 +401,17 @@ def _encoders(entry: Any) -> List[int]:
 
 class KanexProOptions(config_entries.OptionsFlow):
     async def async_step_init(self, user_input: Optional[Dict[str, Any]] = None):
+        spec = _stream_spec(self.config_entry)
+        errors: Dict[str, str] = {}
         if user_input is not None:
-            return self.async_create_entry(title="", data=_keep_login(self.config_entry.options, user_input))
+            data = _keep_login(self.config_entry.options, user_input)
+            if spec:
+                data = S.keep_secrets(self.config_entry.options, data)
+                bad = S.check_target(spec, data)
+                if bad:
+                    errors["base"] = bad
+            if not errors:
+                return self.async_create_entry(title="", data=data)
         opts = self.config_entry.options
         schema: Dict[Any, Any] = {vol.Required(CONF_POLL, default=opts.get(CONF_POLL, DEFAULT_POLL)): vol.All(int, vol.Range(min=2, max=3600))}
         for n in _encoders(self.config_entry):
@@ -400,7 +420,24 @@ class KanexProOptions(config_entries.OptionsFlow):
         if _captures(self.config_entry):
             schema[vol.Optional(CONF_WEB_USER, description={"suggested_value": opts.get(CONF_WEB_USER)})] = selector.TextSelector()
             schema[vol.Optional(CONF_WEB_PASSWORD)] = selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD))
-        return self.async_show_form(step_id="init", data_schema=vol.Schema(schema))
+        if spec:
+            names = [p["name"] for p in spec["platforms"]]
+            schema[vol.Optional(S.CONF_PLATFORM, description={"suggested_value": opts.get(S.CONF_PLATFORM)})] = selector.SelectSelector(
+                selector.SelectSelectorConfig(options=names, mode=selector.SelectSelectorMode.DROPDOWN))
+            schema[vol.Optional(S.CONF_CUSTOM_URL, description={"suggested_value": opts.get(S.CONF_CUSTOM_URL)})] = selector.TextSelector()
+            schema[vol.Optional(S.CONF_STREAM_KEY)] = selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD))
+            if opts.get(S.CONF_STREAM_KEY):
+                schema[vol.Optional(S.CONF_KEY_CLEAR, default=False)] = selector.BooleanSelector()
+            schema[vol.Optional(S.CONF_WEB_USER, description={"suggested_value": opts.get(S.CONF_WEB_USER)})] = selector.TextSelector()
+            schema[vol.Optional(S.CONF_WEB_PASSWORD)] = selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD))
+        return self.async_show_form(step_id="init", data_schema=vol.Schema(schema), errors=errors,
+                                    description_placeholders={"key": "saved" if opts.get(S.CONF_STREAM_KEY) else "not set"})
+
+
+def _stream_spec(entry: Any) -> Optional[Dict[str, Any]]:
+    """A streaming encoder's Stream section (Configure offers Go live's platform and key), else None."""
+    coord = getattr(entry, "runtime_data", None)
+    return S.stream_of(coord.box) if coord is not None else None
 
 
 def _captures(entry: Any) -> bool:

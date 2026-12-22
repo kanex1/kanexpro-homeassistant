@@ -3,6 +3,7 @@ from __future__ import annotations
 from homeassistant.components.select import SelectEntity
 
 from .entity import KanexProEntity, ctls_for
+from .stream_entity import stream_entities
 from .view import listed_encoders
 
 PARALLEL_UPDATES = 1
@@ -10,6 +11,7 @@ PARALLEL_UPDATES = 1
 
 async def async_setup_entry(hass, entry, add):
     add(KanexProSelect(entry.runtime_data, entry, c) for c in ctls_for(entry, "select"))
+    add(stream_entities(entry, "select"))
 
 
 class KanexProSelect(KanexProEntity, SelectEntity):

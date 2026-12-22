@@ -13,6 +13,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from .const import DOMAIN, EVENT
 from .core import Box
 from .link import LinkError, link_for
+from .stream import Stream, stream_of
 
 _LOGGER = logging.getLogger(__name__)
 MISSES = 3
@@ -25,6 +26,7 @@ class KanexProCoordinator(DataUpdateCoordinator):
         self.host = host
         self.link = link_for(box, host, port, self._event)
         self.misses = 0
+        self.stream = Stream(box) if stream_of(box) else None
 
     @callback
     def _event(self, ev: Dict[str, Any]) -> None:
@@ -34,6 +36,8 @@ class KanexProCoordinator(DataUpdateCoordinator):
     async def _async_update_data(self) -> Dict[str, Any]:
         try:
             await self.link.poll()
+            if self.stream is not None:
+                await self.stream.poll(self.link)
         except LinkError as err:
             self.misses += 1
             if self.data is not None and self.misses < MISSES:

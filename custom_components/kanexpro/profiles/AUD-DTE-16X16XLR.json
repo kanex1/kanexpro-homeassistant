@@ -1,6 +1,6 @@
 {
  "model": "AUD-DTE-16X16XLR",
- "version": "1.0.57",
+ "version": "1.0.63",
  "wire": {
   "end": "\r\n",
   "port": 8000,
@@ -8,7 +8,7 @@
   "timeout": 1.5
  },
  "refuse": {
-  "re": "^\\s*[eE]\\d{2}\\b|[sS][eE][tT][tT][iI][nN][gG] [iI][nN][vV][aA][lL][iI][dD]",
+  "re": "^\\s*[eE]\\d{2}\\b|[sS][eE][tT][tT][iI][nN][gG] [iI][nN][vV][aA][lL][iI][dD]|^\\s*[pP][oO][wW][eE][rR]:\\s*[oO][fF][fF]\\b",
   "names": [],
   "m": false,
   "a0": false,
@@ -6025,7 +6025,7 @@
    "kind": "each",
    "as": "int",
    "re": {
-    "re": "[dD][cC][aA] \\d+ [vV][oO][lL](?:[uU][mM][eE])?:\\s*(\\d+)",
+    "re": "[iI][nN][pP][uU][tT] [dD][cC][aA] \\d+ [vV][oO][lL](?:[uU][mM][eE])?:\\s*(\\d+)",
     "names": [
      null
     ],
@@ -6040,7 +6040,7 @@
    "kind": "each",
    "as": "bool",
    "re": {
-    "re": "[dD][cC][aA] \\d+ [mM][uU][tT][eE]:\\s*(\\S+)",
+    "re": "[iI][nN][pP][uU][tT] [dD][cC][aA] \\d+ [mM][uU][tT][eE]:\\s*(\\S+)",
     "names": [
      null
     ],
@@ -6056,7 +6056,7 @@
    "kind": "each",
    "as": "int",
    "re": {
-    "re": "[dD][cC][aA] \\d+ [vV][oO][lL](?:[uU][mM][eE])?:\\s*(\\d+)",
+    "re": "[oO][uU][tT][pP][uU][tT] [dD][cC][aA] \\d+ [vV][oO][lL](?:[uU][mM][eE])?:\\s*(\\d+)",
     "names": [
      null
     ],
@@ -6071,7 +6071,7 @@
    "kind": "each",
    "as": "bool",
    "re": {
-    "re": "[dD][cC][aA] \\d+ [mM][uU][tT][eE]:\\s*(\\S+)",
+    "re": "[oO][uU][tT][pP][uU][tT] [dD][cC][aA] \\d+ [mM][uU][tT][eE]:\\s*(\\S+)",
     "names": [
      null
     ],
@@ -6087,7 +6087,7 @@
    "kind": "each",
    "as": "int",
    "re": {
-    "re": "[dD][eE][lL][aA][yY] [tT][iI][mM][eE]:\\s*(\\d+)",
+    "re": "[iI][nN]\\s*\\d+\\s+[dD][eE][lL][aA][yY](?: [tT][iI][mM][eE])?:\\s*(\\d+)",
     "names": [
      null
     ],
@@ -6102,7 +6102,7 @@
    "kind": "each",
    "as": "bool",
    "re": {
-    "re": "[eE][qQ] [aA][cC][tT][iI][vV][eE]:\\s*(\\S+)",
+    "re": "[oO][uU][tT]\\s*\\d+\\s+[eE][qQ] [aA][cC][tT][iI][vV][eE]:\\s*(\\S+)",
     "names": [
      null
     ],
@@ -6118,7 +6118,7 @@
    "kind": "each",
    "as": "bool",
    "re": {
-    "re": "[eE][qQ] [aA][cC][tT][iI][vV][eE]:\\s*(\\S+)",
+    "re": "[iI][nN]\\s*\\d+\\s+[eE][qQ] [aA][cC][tT][iI][vV][eE]:\\s*(\\S+)",
     "names": [
      null
     ],
@@ -6134,7 +6134,7 @@
    "kind": "each",
    "as": "bool",
    "re": {
-    "re": "[eE][xX][pP][aA][nN][dD][eE][rR] [aA][cC][tT][iI][vV][eE]:\\s*(\\S+)",
+    "re": "[iI][nN]\\s*\\d+\\s+[eE][xX][pP][aA][nN][dD][eE][rR](?: [aA][cC][tT][iI][vV][eE])?:\\s*([oO][nN]|[oO][fF][fF])\\b",
     "names": [
      null
     ],
@@ -6150,7 +6150,7 @@
    "kind": "each",
    "as": "str",
    "re": {
-    "re": "([tT][hH][rR][eE][sS][hH][oO][lL][dD]:.*)",
+    "re": "([tT][hH][rR][eE][sS][hH][oO][lL][dD]:\\s*[-\\d.]+\\s*[dD][bB],\\s*[rR][aA][tT][iI][oO]:.*)",
     "names": [
      null
     ],
@@ -6165,7 +6165,7 @@
    "kind": "each",
    "as": "bool",
    "re": {
-    "re": "[lL][iI][mM][iI][tT][eE][rR] [aA][cC][tT][iI][vV][eE]:\\s*(\\S+)",
+    "re": "[oO][uU][tT]\\s*\\d+\\s+[lL][iI][mM][iI][tT][eE][rR](?: [aA][cC][tT][iI][vV][eE])?:\\s*([oO][nN]|[oO][fF][fF])\\b",
     "names": [
      null
     ],
@@ -6181,7 +6181,7 @@
    "kind": "each",
    "as": "str",
    "re": {
-    "re": "([tT][hH][rR][eE][sS][hH][oO][lL][dD]:.*)",
+    "re": "([tT][hH][rR][eE][sS][hH][oO][lL][dD]:\\s*[-\\d.]+\\s*[dD][bB],\\s*[rR][eE][lL][eE][aA][sS][eE] [dD][eE][cC][aA][yY]:.*)",
     "names": [
      null
     ],

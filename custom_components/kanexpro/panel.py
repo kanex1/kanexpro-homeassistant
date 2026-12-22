@@ -44,6 +44,7 @@ from homeassistant.const import CONF_HOST
 from .const import CONF_BOX, CONF_MODEL, DOMAIN, PLATFORMS, entry_role
 from .media_player import zones_for
 from .preview import CONF_WEB_PASSWORD, CONF_WEB_USER, CTL_PREVIEW, ctl_encoders, NO_PIC_BOX, NO_PIC_CONTROLLER, NO_PIC_LOGIN, PREVIEW, can_capture
+from .stream import SECRET_OPTIONS, STREAM_PREVIEW
 from .rename import own_names
 from .view import FORMAT_ORDER, is_controller, layout, video_format
 
@@ -201,10 +202,10 @@ def boxes(hass: HomeAssistant) -> List[Dict[str, Any]]:
                  host=entry.data.get(CONF_HOST))
         b["format"] = video_format(b["model"])
         b["av"] = is_av(b["model"])
-        b["_cam"] = ids.get(PREVIEW)
+        b["_cam"] = ids.get(PREVIEW) or ids.get(STREAM_PREVIEW)
         b["_named"] = dev.name_by_user if dev and dev.name_by_user else None
         b["own_names"] = own_names(entry)
-        b["_links"] = {k: v for k, v in entry.options.items() if k not in (CONF_WEB_USER, CONF_WEB_PASSWORD)}
+        b["_links"] = {k: v for k, v in entry.options.items() if k not in (CONF_WEB_USER, CONF_WEB_PASSWORD) and k not in SECRET_OPTIONS}
         b["_boxnames"] = getattr(coord.box, "box_names", None) or {}
         b["_ctlcams"] = {n: ids.get(CTL_PREVIEW % n) for n in ctl_encoders(entry) if ids.get(CTL_PREVIEW % n)}
         b["_cancap"] = can_capture(b["model"]) and is_controller(coord.box.p)

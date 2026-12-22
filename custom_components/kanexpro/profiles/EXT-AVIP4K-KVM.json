@@ -1,0 +1,449 @@
+{
+ "model": "EXT-AVIP4K-KVM",
+ "version": "1.0.0",
+ "box_only": true,
+ "wire": {
+  "port": 80
+ },
+ "inputs": [],
+ "outputs": [],
+ "ops": {},
+ "ctls": [],
+ "qs": [],
+ "asks": [],
+ "events": [],
+ "zones": [],
+ "box_itself": {
+  "api": "json",
+  "port": 80,
+  "timeout": 5,
+  "path": "/api/app.cgi?command",
+  "ops": {
+   "encoding": {
+    "Verb": "set encoding",
+    "Args": [
+     "mainenctype",
+     "mainbitrate",
+     "mainstreamtype",
+     "mainaudiocodec"
+    ],
+    "Read": "get video"
+   },
+   "transmission": {
+    "Verb": "set transmission",
+    "Args": [
+     "trans protocol",
+     "encryption type"
+    ],
+    "Read": "get video"
+   },
+   "picture": {
+    "Verb": "set picture",
+    "Args": [
+     "brightness",
+     "contrast",
+     "hue",
+     "saturation"
+    ],
+    "Read": "get video"
+   },
+   "edid": {
+    "Verb": "set edid",
+    "Args": [
+     "edid index"
+    ],
+    "Read": "get settings"
+   },
+   "out_res": {
+    "Verb": "set decoder hdmi out",
+    "Args": [
+     "resolution mode"
+    ],
+    "Read": "get settings"
+   },
+   "keep_ratio": {
+    "Verb": "set keep ratio",
+    "Args": [
+     "keep ratio"
+    ],
+    "Read": "get settings"
+   },
+   "hdcp_off": {
+    "Verb": "set close system mode",
+    "Args": [
+     "close system mode"
+    ],
+    "Read": "get settings"
+   },
+   "osd": {
+    "Verb": "set osd",
+    "Args": [
+     "osd"
+    ],
+    "Read": "get all infomation"
+   },
+   "splash": {
+    "Verb": "set splash screen",
+    "Args": [
+     "splashScreen",
+     "splashScreenShowPeriod"
+    ],
+    "Read": "get settings"
+   }
+  },
+  "reads": [
+   "get video",
+   "get settings",
+   "get all infomation"
+  ],
+  "ctls": [
+   {
+    "name": "video_format",
+    "label": "Video format",
+    "kind": "combo",
+    "op": "encoding",
+    "arg": "mainenctype",
+    "choices": [
+     "H.264",
+     "H.265"
+    ],
+    "vals": [
+     0,
+     1
+    ],
+    "read": "get video",
+    "key": "mainenctype"
+   },
+   {
+    "name": "bit_rate",
+    "label": "Bit rate",
+    "kind": "combo",
+    "op": "encoding",
+    "arg": "mainbitrate",
+    "choices": [
+     "1 Mb/s",
+     "4 Mb/s",
+     "8 Mb/s",
+     "16 Mb/s",
+     "20 Mb/s",
+     "30 Mb/s",
+     "40 Mb/s",
+     "50 Mb/s"
+    ],
+    "vals": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "read": "get video",
+    "key": "mainbitrate"
+   },
+   {
+    "name": "bit_rate_mode",
+    "label": "Bit rate mode",
+    "kind": "combo",
+    "op": "encoding",
+    "arg": "mainstreamtype",
+    "choices": [
+     "Constant (CBR)",
+     "Variable (VBR)"
+    ],
+    "vals": [
+     0,
+     1
+    ],
+    "read": "get video",
+    "key": "mainstreamtype"
+   },
+   {
+    "name": "audio_codec",
+    "label": "Audio codec",
+    "kind": "keep",
+    "op": "encoding",
+    "arg": "mainaudiocodec",
+    "range": [
+     0,
+     1
+    ],
+    "read": "get video",
+    "key": "mainaudiocodec"
+   },
+   {
+    "name": "sent_by",
+    "label": "Sent by",
+    "kind": "combo",
+    "op": "transmission",
+    "arg": "trans protocol",
+    "choices": [
+     "Multicast",
+     "Unicast"
+    ],
+    "vals": [
+     0,
+     1
+    ],
+    "read": "get video",
+    "key": "trans protocol"
+   },
+   {
+    "name": "encryption",
+    "label": "Encryption",
+    "kind": "combo",
+    "op": "transmission",
+    "arg": "encryption type",
+    "choices": [
+     "Off",
+     "AES-256"
+    ],
+    "vals": [
+     0,
+     1
+    ],
+    "read": "get video",
+    "key": "encryption type"
+   },
+   {
+    "name": "brightness",
+    "label": "Brightness",
+    "kind": "knob",
+    "op": "picture",
+    "arg": "brightness",
+    "min": 0,
+    "max": 100,
+    "read": "get video",
+    "key": "pic brightness"
+   },
+   {
+    "name": "contrast",
+    "label": "Contrast",
+    "kind": "knob",
+    "op": "picture",
+    "arg": "contrast",
+    "min": 0,
+    "max": 100,
+    "read": "get video",
+    "key": "pic contrast"
+   },
+   {
+    "name": "hue",
+    "label": "Hue",
+    "kind": "knob",
+    "op": "picture",
+    "arg": "hue",
+    "min": 0,
+    "max": 100,
+    "read": "get video",
+    "key": "pic hue"
+   },
+   {
+    "name": "saturation",
+    "label": "Saturation",
+    "kind": "knob",
+    "op": "picture",
+    "arg": "saturation",
+    "min": 0,
+    "max": 100,
+    "read": "get video",
+    "key": "pic saturation"
+   },
+   {
+    "name": "edid",
+    "label": "What the source is told (EDID)",
+    "kind": "combo",
+    "op": "edid",
+    "arg": "edid index",
+    "choices": [
+     "1080p, stereo",
+     "1080i, stereo",
+     "4K30 4:4:4, stereo",
+     "4K60 4:2:0, stereo",
+     "4K60 4:4:4, stereo",
+     "DVI 1280 x 1024",
+     "DVI 1920 x 1080",
+     "DVI 1920 x 1200"
+    ],
+    "vals": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "read": "get settings",
+    "key": "edid index"
+   },
+   {
+    "name": "output_resolution",
+    "label": "Decoder output resolution",
+    "kind": "combo",
+    "op": "out_res",
+    "arg": "resolution mode",
+    "choices": [
+     "Screen's preferred",
+     "Screen's highest",
+     "Follow the source"
+    ],
+    "vals": [
+     0,
+     1,
+     2
+    ],
+    "read": "get settings",
+    "key": "resolution mode"
+   },
+   {
+    "name": "keep_ratio",
+    "label": "Keep the picture's shape",
+    "kind": "combo",
+    "op": "keep_ratio",
+    "arg": "keep ratio",
+    "choices": [
+     "Off",
+     "On"
+    ],
+    "vals": [
+     0,
+     1
+    ],
+    "read": "get settings",
+    "key": "keep ratio"
+   },
+   {
+    "name": "closed_system",
+    "label": "Closed system (no HDCP out)",
+    "kind": "combo",
+    "op": "hdcp_off",
+    "arg": "close system mode",
+    "choices": [
+     "Off",
+     "On"
+    ],
+    "vals": [
+     0,
+     1
+    ],
+    "read": "get settings",
+    "key": "close system mode"
+   },
+   {
+    "name": "onscreen_info",
+    "label": "On-screen info",
+    "kind": "combo",
+    "op": "osd",
+    "arg": "osd",
+    "choices": [
+     "Off",
+     "On"
+    ],
+    "vals": [
+     0,
+     1
+    ],
+    "read": "get all infomation",
+    "key": "OSD"
+   },
+   {
+    "name": "startup_picture",
+    "label": "Start-up picture",
+    "kind": "combo",
+    "op": "splash",
+    "arg": "splashScreen",
+    "choices": [
+     "Off",
+     "On"
+    ],
+    "vals": [
+     0,
+     1
+    ],
+    "read": "get settings",
+    "key": "splashScreen"
+   },
+   {
+    "name": "startup_picture_for",
+    "label": "Start-up picture shows for",
+    "kind": "combo",
+    "op": "splash",
+    "arg": "splashScreenShowPeriod",
+    "choices": [
+     "1 minute",
+     "5 minutes",
+     "10 minutes",
+     "Always"
+    ],
+    "vals": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "read": "get settings",
+    "key": "splashScreenShowPeriod"
+   },
+   {
+    "name": "source_connected",
+    "label": "Source connected",
+    "kind": "text",
+    "read": "get video",
+    "parts": [
+     {
+      "k": "hdmi_connected",
+      "w": [
+       [
+        0,
+        "No"
+       ],
+       [
+        1,
+        "Yes"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "name": "input",
+    "label": "Input",
+    "kind": "text",
+    "read": "get video",
+    "parts": [
+     {
+      "k": "hdmi_width"
+     },
+     {
+      "t": "x"
+     },
+     {
+      "k": "hdmi_height"
+     },
+     {
+      "t": " "
+     },
+     {
+      "k": "hdmi_fps"
+     },
+     {
+      "t": " fps, HDCP "
+     },
+     {
+      "k": "hdmi_hdcp"
+     }
+    ]
+   },
+   {
+    "name": "online",
+    "label": "Online",
+    "kind": "led",
+    "online": true
+   }
+  ]
+ }
+}

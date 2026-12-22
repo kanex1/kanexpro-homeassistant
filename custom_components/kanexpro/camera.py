@@ -1,6 +1,6 @@
 """An AV-over-IP encoder's live picture as a camera (preview.py): the KanexPro page shows it for the source and for every
 display showing that source, and any dashboard can use it like any other camera. Made for an encoder reached on its own
-address, and for each encoder a JPEG 2000 / H.265 controller lists : read from the encoder itself
+address, and for each encoder a JPEG 2000 / H.265 / SDVoE controller lists : read from the encoder itself
 where its address can be reached, else from the controller's own web page, which sits on the encoders' video network.
 No login is needed unless the controller's page asks for one (Configure). Nothing is set on any box; a picture is read
 only when something asks this camera for one."""
@@ -32,7 +32,9 @@ def previews_for(entry: ConfigEntry):
 
 
 async def async_setup_entry(hass, entry, add):
+    from .stream_entity import stream_entities
     add(previews_for(entry))
+    add(stream_entities(entry, "camera"))
 
 
 class KanexProPreview(CoordinatorEntity[KanexProCoordinator], Camera):
@@ -75,6 +77,7 @@ class KanexProCtlPreview(CoordinatorEntity[KanexProCoordinator], Camera):
         self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, uid)}, manufacturer="KanexPro", model=coord.box.p["model"], name=entry.title)
         self.host = entry.data.get(CONF_HOST) or coord.host
         self.login = web_login(entry.options)
+        self.model = coord.box.p.get("model")
         self._direct = None
         self._no_direct = (None, 0.0)
 
@@ -102,7 +105,7 @@ class KanexProCtlPreview(CoordinatorEntity[KanexProCoordinator], Camera):
         jpg = await self._itself(row["ip"])
         if jpg is not None:
             return jpg
-        return await capture_for(self.hass, self.host, self.login).picture(row["ip"], row.get("snap") or "")
+        return await capture_for(self.hass, self.host, self.login, self.model).picture(row["ip"], row.get("snap") or "")
 
     @property
     def extra_state_attributes(self):
@@ -111,4 +114,4 @@ class KanexProCtlPreview(CoordinatorEntity[KanexProCoordinator], Camera):
             return {"via": "controller"}
         if self._direct is not None and self._direct[0] == ip_plain(row["ip"]) and self._direct[1].last_ok and not self._direct[1].fails:
             return dict(self._direct[1].state(), via="encoder")
-        return capture_for(self.hass, self.host, self.login).state(row["ip"])
+        return capture_for(self.hass, self.host, self.login, self.model).state(row["ip"])

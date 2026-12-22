@@ -6,12 +6,14 @@ An encoder gives its picture on its own address:
 An encoder Home Assistant reaches on its own address ("Connect to: The box itself") is asked there. One behind its
 controller sits on the controller's own video network (169.254.x.x), which Home Assistant cannot reach: its picture is
 read from the controller's own web page (CtlCapture below), which needs no setting up on the controllers measured
-(AVO-IPCTL-265HD 2.03.24, AVO-IPCTL-265 2.01.02, AVO-IPCTL-JP2K 2.00.13). Only reads; nothing is set on a box.
+(AVO-IPCTL-265HD 2.03.24, AVO-IPCTL-265 2.01.02, AVO-IPCTL-JP2K 2.00.13; AVO-IPCTL-SDV 3.00.21 since 1.4.26). Only reads;
+nothing is set on a box.
 """
 from __future__ import annotations
 
 import asyncio
 import base64
+import hashlib
 import json
 import logging
 import re
@@ -119,7 +121,24 @@ class Preview:
 
 CONF_WEB_USER = "web_user"
 CONF_WEB_PASSWORD = "web_password"
-CAP_MODELS = ("AVO-IPCTL-JP2K", "AVO-IPCTL-265HD", "AVO-IPCTL-265")
+CAP_MODELS = ("AVO-IPCTL-JP2K", "AVO-IPCTL-265HD", "AVO-IPCTL-265", "AVO-IPCTL-SDV")
+NO_MX_MODELS = ("AVO-IPCTL-SDV",)
+
+PLACEHOLDERS: Dict[str, str] = {
+    "feb16b9bd9bb66aa7e9adf66709984aa5a0d4b984c7d05df9a84508b440f52c4": "loading",
+    "fc35cfb6e38061b2a9dba8fa0a40f1e5a5737972f59baa9c27251829b91cad1d": "nosignal",
+    "5e403681d05728762dee2369bf5e3d7453e3084df7eeb1f09497cb7b81319b58": "nodisplay",
+    "8cf1d77fcb7831ad32026f041d809bb004312a822413ebb1a2a32fd84ef127fd": "offline",
+    "855c641be8d1a9d1e9298fb145e0c661948b945451955676d53311a75bca1f2b": "previewoff",
+    "a36f210c1195de297b02b63778461d637fb8d0c16093f1a3cb63b5a445859b39": "rxoffline",
+    "450c8ec97a4b054d39de6cffe90e5f0ad266412052b24aa7adc8bf510b8dc20b": "txoffline",
+    "1bbe94f756b918fd39cf0601f63999b6cc1c0468189302a006ba9a04568d41f7": "nosignal",
+}
+
+
+def placeholder(jpg: Optional[bytes]) -> str:
+    """Which firmware placeholder these bytes are ("loading", "nosignal", ...); "" = none of them."""
+    return PLACEHOLDERS.get(hashlib.sha256(jpg).hexdigest(), "") if jpg else ""
 CAP_GAP = 0.7
 CAP_TIMEOUT = 6.0
 CAP_MAX = 256 * 1024
@@ -184,8 +203,10 @@ class CtlCapture:
     """One controller's pictures of its encoders: its web session, pacing and last picture of each. http(method, path, body,
     ctype) -> (status, bytes) is the controller's web page (_web_page, or any stand-in)."""
 
-    def __init__(self, host: str, login: Optional[Tuple[str, str]], http):
+    def __init__(self, host: str, login: Optional[Tuple[str, str]], http, mx: bool = True):
         self.host, self.login, self.http = host.strip(), login, http
+        self.use_mx = mx
+        self.good: Dict[str, str] = {}
         self.lock = asyncio.Lock()
         self.signed_in = False
         self.last = 0.0
@@ -210,6 +231,8 @@ class CtlCapture:
         return False
 
     async def _mx_id(self, enc: str) -> str:
+        if not self.use_mx:
+            return ""
         at, ins = self.mx
         if time.monotonic() - at > MX_EVERY or not at:
             try:
@@ -231,7 +254,8 @@ class CtlCapture:
 
     async def picture(self, enc: str, alt: str = "") -> Optional[bytes]:
         """A picture of the encoder at enc (the controller's video network address), or None; alt: a second address the
-        controller lists for it (the 4K H.265 one's SNAPURL), asked once when the first gives none."""
+        controller lists for it (its SNAPURL: the 4K H.265 one's, and the SDVoE one's, where the picture is), asked when the
+        first gives none, and first once it had the picture. A firmware placeholder is never the picture (why "placeholder")."""
         enc = ip_plain(enc)
         if not enc:
             return None
@@ -249,25 +273,45 @@ class CtlCapture:
             mid = await self._mx_id(enc)
             ids = [i for i in dict.fromkeys([mid, ""]) if i is not None]
             addrs = [enc] + ([ip_plain(alt)] if ip_plain(alt) and ip_plain(alt) != enc else [])
+            if self.good.get(enc) in addrs[1:]:
+                addrs.reverse()
+            held = False
             for addr in addrs:
-                for i in ids:
-                    for again in (False, True):
-                        code, body = await self._get(capture_path(addr, i))
-                        if code == 200 and body[:2] == b"\xff\xd8" and len(body) <= CAP_MAX:
-                            self.frames[enc] = (time.monotonic(), body)
-                            self.why.pop(enc, None)
-                            return body
-                        if code == 200 and _no_pic13(body):
-                            self.why[enc] = "none"
-                            break
-                        signed_out = code in (401, 403) or 300 <= code < 400 or (code == 200 and (not body.strip() or b"login" in body.lower()))
-                        if signed_out and not again:
-                            self.signed_in = False
-                            if await self._sign_in():
-                                continue
-                        self.why[enc] = "login" if signed_out else "error"
-                        break
+                got = await self._at(enc, addr, ids)
+                if got == "placeholder":
+                    held = True
+                    continue
+                if isinstance(got, bytes):
+                    self.frames[enc] = (time.monotonic(), got)
+                    self.why.pop(enc, None)
+                    self.good[enc] = addr
+                    return got
+                if got == "login":
+                    return None
+            if held:
+                self.why[enc] = "placeholder"
             return None
+
+    async def _at(self, enc: str, addr: str, ids: List[str]):
+        """One address: the JPEG, or why none ("placeholder", "none", "login", "error"; also kept in self.why)."""
+        for i in ids:
+            for again in (False, True):
+                code, body = await self._get(capture_path(addr, i))
+                if code == 200 and body[:2] == b"\xff\xd8" and len(body) <= CAP_MAX:
+                    if placeholder(body):
+                        return "placeholder"
+                    return body
+                if code == 200 and _no_pic13(body):
+                    self.why[enc] = "none"
+                    break
+                signed_out = code in (401, 403) or 300 <= code < 400 or (code == 200 and (not body.strip() or b"login" in body.lower()))
+                if signed_out and not again:
+                    self.signed_in = False
+                    if await self._sign_in():
+                        continue
+                self.why[enc] = "login" if signed_out else "error"
+                return self.why[enc]
+        return self.why.get(enc, "none")
 
     def state(self, enc: str) -> Dict[str, Any]:
         f = self.frames.get(ip_plain(enc))
@@ -289,6 +333,8 @@ def camera_names(entry: Any) -> List[str]:
     """The name part ("<entry uid>-<name>") of every camera this entry makes (orphans.py, platforms_of)."""
     box = entry.runtime_data.box
     out = [PREVIEW] if has_preview(getattr(box, "itself", False), _role(entry)) else []
+    from .stream import names_for
+    out += names_for(box, "camera")
     return out + [CTL_PREVIEW % n for n in ctl_encoders(entry)]
 
 
@@ -300,14 +346,15 @@ def link_local(ip: Any) -> bool:
     return ip_plain(ip).startswith("169.254.")
 
 
-def capture_for(hass: Any, host: str, login: Optional[Tuple[str, str]]) -> CtlCapture:
+def capture_for(hass: Any, host: str, login: Optional[Tuple[str, str]], model: Optional[str] = None) -> CtlCapture:
     """The one CtlCapture of a controller (every camera of it shares its session and its 700 ms pacing)."""
     key = (host, login)
     c = _CAPS.get(key)
     if c is None:
         for k in [k for k in _CAPS if k[0] == host]:
             _CAPS.pop(k)
-        c = _CAPS[key] = CtlCapture(host, login, _web_page(host, login))
+        mx = str(model or "").upper() not in NO_MX_MODELS
+        c = _CAPS[key] = CtlCapture(host, login, _web_page(host, login), mx=mx)
     return c
 
 

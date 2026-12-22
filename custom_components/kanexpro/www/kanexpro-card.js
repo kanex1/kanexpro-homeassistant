@@ -589,8 +589,8 @@ class KanexProPanel extends HTMLElement {
         background-image:linear-gradient(rgba(110,185,225,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(110,185,225,.03) 1px,transparent 1px)}
       .top{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
       .top img{width:28px;height:28px;border-radius:7px;background:#fff;padding:3px;box-sizing:border-box}.top h1{font-size:20px;font-weight:700;margin:0;flex:1}
-      .menu{background:none;border:0;color:var(--ink);font-size:22px;cursor:pointer;padding:4px 8px;display:none}
-      .narrow .menu{display:block}
+      .menu{background:none;border:0;color:var(--ink);font-size:22px;cursor:pointer;padding:0;width:44px;height:44px;margin:-8px -4px -8px -10px;flex:none;display:none;align-items:center;justify-content:center}
+      .narrow .menu{display:flex}
       .chips{display:flex;gap:6px;overflow-x:auto;padding:10px 16px 2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
       .chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 13px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;min-height:36px}
       .chip.on{background:var(--sel);border-color:var(--or);color:var(--onsel)}
@@ -667,7 +667,7 @@ const RCSS = `
 .top .t{font-weight:750;font-size:19px;line-height:1.15}
 .top .m{font-size:12.5px;color:var(--mut);display:flex;align-items:center;gap:6px}
 .top .grow{flex:1;min-width:0}
-.menu{background:none;border:0;font-size:22px;cursor:pointer;padding:2px 6px;line-height:1}
+.menu{background:none;border:0;font-size:22px;cursor:pointer;padding:0;line-height:1;width:44px;height:44px;margin:-7px -6px -7px -12px;flex:none;display:flex;align-items:center;justify-content:center}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none;display:inline-block}
 .dot.off{background:var(--dim)}.dot.w{background:var(--warn)}.dot.b{background:var(--bad)}
 .tabs{display:flex;gap:4px;margin:0 16px 4px;padding:4px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
@@ -753,6 +753,9 @@ const RCSS = `
 .sh b{display:block;font-size:18px;font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sh span{font-size:13px;color:var(--mut)}
 .big{border-radius:14px}
+.sheet .in.zin{max-width:960px}
+.pic.zoom{border-radius:14px;background:#000}.pic.zoom img{object-fit:contain}
+.zsay{font-size:12.5px;color:var(--mut);margin:8px 2px 0}
 .big .lv{font-size:12px;top:10px;left:10px}
 .row{display:flex;gap:8px;align-items:center;margin:12px 0 0}
 .row .btn{flex:none}
@@ -1707,6 +1710,7 @@ class KanexProHome extends KanexProRouting {
     return o;
   }
   _sheetHTML() {
+    if (this._sheet && this._sheet.kind === "big") return this._bigHTML(this._sheet);
     const o = super._sheetHTML(), sh = this._sheet;
     if (!o || !sh || sh.kind !== "open") return o;
     const d = this._site.video[sh.d];
@@ -1772,6 +1776,20 @@ class KanexProHome extends KanexProRouting {
   }
   _setTo(s) { return this._site.video.filter((d) => d.box === s.box && this._dec(d).cur === s.name); }
   _online(s) { const w = this._srcState(s)[2]; return w !== "Offline"; }
+
+  // a source's picture, big: the whole frame (not cropped), a new one about every 2 s while open, one at a time, the
+  // frame on screen kept until the next has loaded (_liveTick); a source gone or without a picture since: no sheet
+  _bigHTML(sh) {
+    const s = this._site && this._site.srcs.find((x) => this._srcKey(x) === sh.v);
+    const url = s && this._online(s) ? this._picUrl(s) : "";
+    if (!url) return "";
+    const [b, bc, w] = this._srcState(s), set = this._setTo(s);
+    const sub = [s.where, s.feeds, set.length ? `On ${set.map((d) => d.name).join(", ")}` : w].filter(Boolean).join(" · ");
+    return `<div class="sheet" data-act="close"><div class="in zin" data-act="stay"><div class="grab"></div>`
+      + `<div class="sh"><div class="grow"><b>${esc(s.show)}</b><span>${esc(sub)}</span></div><button class="btn" data-act="close">Done</button></div>`
+      + `<div class="pic zoom">${this._img(url, Object.assign({}, s, { live: true }))}${b ? `<span class="lv ${bc}">${esc(b)}</span>` : ""}</div>`
+      + `<div class="zsay">A new picture about every 2 seconds while this is open.</div></div></div>`;
+  }
 
   _picBig(d, st) {
     const s = st.src;
@@ -1870,7 +1888,9 @@ class KanexProHome extends KanexProRouting {
     // no picture linked: a slim strip with its state, not a dark box repeating the name below it
     // with why it has none (s.nopic): those words get their own line under the badge and the pencil (1.4.4)
     const pic = this._picUrl(s) ? this._pic(s, "", on ? "PICKED" : null) : this._pic(s, s.nopic ? "nop npw" : "nop", on ? "PICKED" : null, " ");
-    return `<button class="so${on ? " on" : ""}${dim ? " dim" : ""}" ${act && !dim ? `data-act="${act}" data-v="${esc(k)}"` : "disabled"}>${pic}<span class="nm">${esc(s.show)}</span><span class="sl">${esc(s.feeds)}</span><span class="sl">${esc(sl)}</span></button>`;
+    // on the Sources tab (no act) a source with a picture opens it big when tapped (_bigHTML)
+    const a = act || (this._picUrl(s) && !dim ? "big" : "");
+    return `<button class="so${on ? " on" : ""}${dim ? " dim" : ""}" ${a && !dim ? `data-act="${a}" data-v="${esc(k)}"${a === "big" ? ` aria-label="${esc(s.show)}: see the picture bigger"` : ""}` : "disabled"}>${pic}<span class="nm">${esc(s.show)}</span><span class="sl">${esc(s.feeds)}</span><span class="sl">${esc(sl)}</span></button>`;
   }
 
   _presets(site, sys, every) {
@@ -2192,7 +2212,29 @@ class KanexProHome extends KanexProRouting {
     if (l.drops) bits.push(`${l.drops} dropped`);
     if (l.util != null) bits.push(`${Math.round(l.util)}% full`);
     if (l.groups) bits.push(`${l.groups} video group${l.groups > 1 ? "s" : ""}`);
+    if (l.sending) bits.push(`sending video, ${Number(l.sending).toLocaleString("en-US")} packets/s`);
     return bits.filter(Boolean).join(" · ");
+  }
+  // a box the patrol names by address: its name here when it is set up here, else the patrol's label (Patrol 0.3.7)
+  _netName(w) {
+    const b = w && w.ip ? (this._all || []).find((x) => x.host === w.ip) : null;
+    return b ? kxBoxName(b) : (w && (w.label || w.ip)) || "A box";
+  }
+  // per switch: our boxes sending video, and which of our boxes watch each video group (Patrol 0.3.7)
+  _streams(sw) {
+    const st = sw.streams || [], snd = sw.senders || [];
+    if (!st.length && !snd.length) return "";
+    let o = `<details class="offl"><summary>▸ Who sends and who watches (${st.length} video group${st.length === 1 ? "" : "s"})</summary><div class="say">`;
+    o += snd.length ? `Sending video on this switch: ${snd.map((x) => `<b>${esc(this._netName(x))}</b> (${Number(x.pps).toLocaleString("en-US")} packets/s)`).join(", ")}.`
+      : "No box of ours on this switch is sending video right now.";
+    o += `</div>`;
+    const lines = st.map((g, i) => {
+      const w = (g.watchers || []).map((x) => esc(this._netName(x)));
+      if (g.others) w.push(`${g.others} other port${g.others > 1 ? "s" : ""}`);
+      return `Group ${i + 1} (${esc(String(g.group).slice(-8))}) is watched by ${w.length ? w.join(", ") : "no port"}`;
+    });
+    if (lines.length) o += `<div class="say">${lines.join("<br>")}</div>`;
+    return o + `</details>`;
   }
   // one box: its own connection (KanexPro), the patrol's view of it on the LAN, its link and its findings
   _netRow(title, model, host, ic, online, via) {
@@ -2261,7 +2303,7 @@ class KanexProHome extends KanexProRouting {
         + (g.version ? `<dt>Version</dt><dd class="${g.version === "v1" ? "w" : ""}">${esc(g.version)}</dd>` : "")
         + (g.unknown_mc ? `<dt>Unknown multicast</dt><dd class="${g.unknown_mc === "forward" ? "w" : "ok"}">${g.unknown_mc === "forward" ? "Sent to every port" : "Dropped"}</dd>` : "")
         + (g.fast_leave != null ? `<dt>Fast leave</dt><dd>${yes(g.fast_leave, "On", "Off")}</dd>` : "")
-        + `<dt>Video groups</dt><dd>${sw.groups}</dd></dl>`;
+        + `<dt>Video groups</dt><dd>${sw.groups}</dd></dl>` + this._streams(sw);
     }
     const hm = av.host_mc_pps;
     if (hm != null) o += `<div class="say">${hm > 2000 ? `<b class="bad">Video is reaching Home Assistant's own port: ${Math.round(hm)} multicast packets a second.</b> Streams are flooding the main network.` : `Home Assistant's own port gets ${Math.round(hm)} multicast packets a second: no video is leaking onto it.`}</div>`;
@@ -2412,6 +2454,7 @@ class KanexProHome extends KanexProRouting {
   }
 
   _act(ds, e, el) {
+    if (ds.act === "big") { if (e) e.stopPropagation(); this._sheet = { kind: "big", v: ds.v }; this._sig = null; this._render(); return; }
     if (ds.act === "ren") { if (e) e.stopPropagation(); this._ren = { w: ds.w, b: ds.b, n: ds.n || "", e: ds.e, v: ds.v, typed: ds.v, own: !!ds.o, rm: !!ds.r, a: ds.a || "", pick: ds.a || "", newRoom: "" }; this._sig = null; this._render(); return; }
     if (ds.act === "rencancel") { this._ren = null; this._sig = null; this._render(); return; }
     if (ds.act === "rensave") {

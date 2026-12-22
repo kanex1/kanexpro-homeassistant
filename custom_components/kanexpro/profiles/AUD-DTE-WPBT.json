@@ -1,6 +1,6 @@
 {
  "model": "AUD-DTE-WPBT",
- "version": "1.0.75",
+ "version": "1.0.81",
  "wire": {
   "end": "\r\n",
   "port": 8000,

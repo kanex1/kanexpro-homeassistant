@@ -144,14 +144,29 @@
           "remote_32": "Source 32 remote",
           "picture_32": "Source 32 picture",
           "web_user": "Controller web login: user",
-          "web_password": "Controller web login: password"
+          "web_password": "Controller web login: password",
+          "stream_platform": "Go live: platform",
+          "stream_custom_url": "Go live: push address (Custom)",
+          "stream_key": "Go live: stream key",
+          "stream_key_clear": "Forget the saved stream key",
+          "stream_web_user": "Web login for the preview: user",
+          "stream_web_password": "Web login for the preview: password"
         },
         "description": "How often the box is read. For a controller, each source can be linked to the remote and the camera picture Home Assistant already has for what is plugged into it (an Apple TV, Roku or Fire TV): the KanexPro dashboard then shows that source's remote keys and its picture.",
         "data_description": {
           "web_user": "Optional. Sources show their pictures without it. Give the login of this controller's own web page only if a source says its controller's web login is needed; it is used only to read pictures.",
-          "web_password": "Left empty, the password given before is kept."
+          "web_password": "Left empty, the password given before is kept.",
+          "stream_platform": "YouTube, Facebook or Twitch fills in the push address; Custom uses the address below.",
+          "stream_custom_url": "Only for Custom: the rtmp:// or rtmps:// address the service gives, without the key.",
+          "stream_key": "Write-only: it is never shown again. Left empty, the saved key is kept (now: {key}).",
+          "stream_web_user": "Optional. Only if the Preview says its web login may be needed; used only to read the picture.",
+          "stream_web_password": "Left empty, the password given before is kept."
         }
       }
+    },
+    "error": {
+      "bad_push_url": "The push address starts rtmp:// or rtmps:// and holds no spaces, ']' or '!'.",
+      "push_too_long": "The push address and stream key together are at most 128 characters."
     }
   },
   "services": {

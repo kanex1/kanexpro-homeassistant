@@ -1,6 +1,6 @@
 {
  "model": "AUD-DTE-4X4XLR",
- "version": "1.0.57",
+ "version": "1.0.63",
  "wire": {
   "end": "\r\n",
   "port": 8000,
@@ -8,7 +8,7 @@
   "timeout": 1.5
  },
  "refuse": {
-  "re": "^\\s*[eE]\\d{2}\\b|[sS][eE][tT][tT][iI][nN][gG] [iI][nN][vV][aA][lL][iI][dD]",
+  "re": "^\\s*[eE]\\d{2}\\b|[sS][eE][tT][tT][iI][nN][gG] [iI][nN][vV][aA][lL][iI][dD]|^\\s*[pP][oO][wW][eE][rR]:\\s*[oO][fF][fF]\\b",
   "names": [],
   "m": false,
   "a0": false,

@@ -1,6 +1,6 @@
 {
  "model": "AVO-IP265-STREAM",
- "version": "1.0.61",
+ "version": "1.0.67",
  "wire": {
   "end": "!",
   "port": 8000,
@@ -2331,5 +2331,260 @@
   }
  ],
  "events": [],
- "zones": []
+ "zones": [],
+ "stream": {
+  "ops": {
+   "main_stream": {
+    "Cmd": "STMR SETMAINSTREAMSTATE_[{x}]",
+    "Args": [
+     {
+      "Name": "x",
+      "Bool": false,
+      "Lo": 1,
+      "Hi": 3,
+      "Words": [
+       "START",
+       "PAUSE",
+       "STOP"
+      ]
+     }
+    ]
+   },
+   "rtmp": {
+    "Cmd": "STMR SETMAINRTMPENABLE_[{on}]",
+    "Args": [
+     {
+      "Name": "on",
+      "Bool": true,
+      "On": "ON",
+      "Off": "OFF",
+      "Lo": 0,
+      "Hi": 0
+     }
+    ]
+   },
+   "rtmp_target": {
+    "Cmd": "STMR SETMAINRTMPURL_[{url}/{key}]",
+    "Args": [
+     {
+      "Name": "url",
+      "Text": true,
+      "Max": 128
+     },
+     {
+      "Name": "key",
+      "Text": true,
+      "Max": 128
+     }
+    ]
+   },
+   "codec": {
+    "Cmd": "STMR SETMAINENCODERTYPE_[{x}]",
+    "Args": [
+     {
+      "Name": "x",
+      "Bool": false,
+      "Lo": 1,
+      "Hi": 2,
+      "Words": [
+       "H265",
+       "H264"
+      ]
+     }
+    ]
+   },
+   "resolution": {
+    "Cmd": "STMR SETMAINENCODERRESOLUTION_[{x}]",
+    "Args": [
+     {
+      "Name": "x",
+      "Bool": false,
+      "Lo": 1,
+      "Hi": 4,
+      "Words": [
+       "SAME",
+       "2160",
+       "1080",
+       "720"
+      ]
+     }
+    ]
+   },
+   "bitrate": {
+    "Cmd": "STMR SETMAINENCODERBITRATE_[{x}]",
+    "Args": [
+     {
+      "Name": "x",
+      "Bool": false,
+      "Lo": 32,
+      "Hi": 82000
+     }
+    ]
+   },
+   "rate_control": {
+    "Cmd": "STMR SETMAINENCODERBITRATECONTROL_[{x}]",
+    "Args": [
+     {
+      "Name": "x",
+      "Bool": false,
+      "Lo": 1,
+      "Hi": 2,
+      "Words": [
+       "VBR",
+       "CBR"
+      ]
+     }
+    ]
+   },
+   "fps": {
+    "Cmd": "STMR SETMAINENCODERFRAMERATE_[{x}]",
+    "Args": [
+     {
+      "Name": "x",
+      "Bool": false,
+      "Lo": 5,
+      "Hi": 60
+     }
+    ]
+   },
+   "gop": {
+    "Cmd": "STMR SETMAINENCODERGOP_[{x}]",
+    "Args": [
+     {
+      "Name": "x",
+      "Bool": false,
+      "Lo": 5,
+      "Hi": 300
+     }
+    ]
+   }
+  },
+  "reads": [
+   {
+    "cmd": "STMR GETMAINSTREAMSTATE",
+    "key": "main_stream",
+    "re": "\\*GETMAINSTREAMSTATE_\\[([^\\]]*)\\]",
+    "pick": [
+     "^start$",
+     "^pause$",
+     "^stop$"
+    ],
+    "base": 1
+   },
+   {
+    "cmd": "STMR GETMAINENCODERTYPE",
+    "key": "codec",
+    "re": "\\*GETMAINENCODERTYPE_\\[([^\\]]*)\\]",
+    "pick": [
+     "^h\\.?265$",
+     "^h\\.?264$"
+    ],
+    "base": 1
+   },
+   {
+    "cmd": "STMR GETMAINENCODERRESOLUTION",
+    "key": "resolution",
+    "re": "\\*GETMAINENCODERRESOLUTION_\\[([^\\]]*)\\]",
+    "pick": [
+     "^(same|auto)",
+     "^2160",
+     "^1080",
+     "^720"
+    ],
+    "base": 1
+   },
+   {
+    "cmd": "STMR GETMAINENCODERBITRATECONTROL",
+    "key": "rate_control",
+    "re": "\\*GETMAINENCODERBITRATECONTROL_\\[([^\\]]*)\\]",
+    "pick": [
+     "^vbr$",
+     "^cbr$"
+    ],
+    "base": 1
+   }
+  ],
+  "labels": {
+   "codec": [
+    "H.265",
+    "H.264"
+   ],
+   "resolution": [
+    "Same as input",
+    "2160p",
+    "1080p",
+    "720p"
+   ],
+   "rate_control": [
+    "Variable",
+    "Constant"
+   ]
+  },
+  "platforms": [
+   {
+    "name": "YouTube",
+    "url": "rtmp://a.rtmp.youtube.com/live2"
+   },
+   {
+    "name": "Facebook",
+    "url": "rtmps://live-api-s.facebook.com:443/rtmp"
+   },
+   {
+    "name": "Twitch",
+    "url": "rtmp://live.twitch.tv/app"
+   },
+   {
+    "name": "Custom",
+    "url": ""
+   }
+  ],
+  "presets": [
+   {
+    "name": "Best 4K",
+    "set": {
+     "codec": 1,
+     "resolution": 2,
+     "bitrate": 25000,
+     "rate_control": 2,
+     "fps": 30,
+     "gop": 60
+    }
+   },
+   {
+    "name": "Smooth 1080p",
+    "set": {
+     "codec": 2,
+     "resolution": 3,
+     "bitrate": 8000,
+     "rate_control": 2,
+     "fps": 30,
+     "gop": 60
+    }
+   },
+   {
+    "name": "Low data",
+    "set": {
+     "codec": 2,
+     "resolution": 4,
+     "bitrate": 3000,
+     "rate_control": 2,
+     "fps": 30,
+     "gop": 60
+    }
+   }
+  ],
+  "target_max": 128,
+  "never": "REBOOT|FACTORY|SETIPADDRESS|SETSUBNET|SETGATEWAY|SETIPMETHOD|SETPREFERREDDNS|SETALTERNATEDNS|SETNTP|SETHTTPS|SET8021X|SETALL_|SETMACADDR|SETSERIALNUMBER|SETCLOSESYSTEMMODE|SETMAINENCODERLEVEL|GET(MAIN|SECOND)RTMPURL",
+  "preview": {
+   "port": 80,
+   "path": "/api/app-bin.cgi?command",
+   "ask": {
+    "cmdhead": "get image freeze status"
+   },
+   "url": "url",
+   "login": {
+    "cmdhead": "login"
+   }
+  }
+ }
 }

@@ -41,6 +41,8 @@ class KanexProEntity(CoordinatorEntity[KanexProCoordinator]):
         cat, on = look(ctl, zone_parts(box.p, getattr(box, "itself", False), {c["name"] for c in box.ctls()}))
         if self._end is not None and ctl.get("op") == "route":
             cat, on = None, True
+        if box.p.get("stream"):
+            cat, on = ("config" if ctl.get("op") else "diagnostic"), False
         self._attr_entity_category = {"config": EntityCategory.CONFIG, "diagnostic": EntityCategory.DIAGNOSTIC}.get(cat)
         self._attr_entity_registry_enabled_default = on
 

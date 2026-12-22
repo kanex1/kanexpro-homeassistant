@@ -26,6 +26,7 @@ from .const import DOMAIN, PLATFORM_OF, PLATFORMS, made
 from .entity import ctls_for
 from .health_entity import health_entities
 from .media_player import zones_for
+from .stream import names_for
 from .view import endpoint_of, is_controller, listed
 
 _LOGGER = logging.getLogger(__name__)
@@ -44,6 +45,7 @@ def made_names(entry: ConfigEntry) -> Set[str]:
             continue
         out.update(c["name"] for c in ctls_for(entry, p))
         out.update(h.unique_id[len((entry.unique_id or entry.entry_id)) + 1:] for h in health_entities(entry, p))
+        out.update(names_for(entry.runtime_data.box, p))
     return out
 
 

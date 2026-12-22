@@ -68,6 +68,8 @@ class Conn:
         self.task = asyncio.get_running_loop().create_task(self._read_loop(self.reader))
         await asyncio.sleep(quiet)
         self.buf = ""
+        if not self.connected:
+            raise LinkError("%s:%s closed the connection as it opened" % (self.host, self.port))
 
     async def drop(self) -> None:
         """Close the socket (every entry on it dials again on its next command)."""
@@ -202,7 +204,8 @@ class Link:
     async def _send_raw(self, cmd: str, ask: Optional[Dict[str, Any]] = None, first: Optional[float] = None) -> str:
         await self.connect()
         c = self._c()
-        assert c.writer is not None
+        if c.writer is None:
+            raise LinkError("the box closed the link")
         c.buf, c.asker = "", self
         c.got.clear()
         t0 = time.monotonic()
