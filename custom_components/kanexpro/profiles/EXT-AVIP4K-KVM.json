@@ -1,6 +1,6 @@
 {
  "model": "EXT-AVIP4K-KVM",
- "version": "1.0.2",
+ "version": "1.0.5",
  "box_only": true,
  "wire": {
   "port": 80

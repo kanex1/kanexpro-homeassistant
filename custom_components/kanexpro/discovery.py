@@ -57,6 +57,42 @@ def norm_mac(mac: str) -> str:
     return ":".join(h[i:i + 2] for i in range(0, 12, 2)) if len(h) == 12 else ""
 
 
+GAP = 0.25
+_TURNS: Dict[Any, Dict[str, Any]] = {}
+
+
+class _turn:
+    def __init__(self, host: str) -> None:
+        self.key = (id(asyncio.get_running_loop()), host)
+        self.t = _TURNS.setdefault(self.key, {"lock": asyncio.Lock(), "users": 0, "closed": 0.0})
+        self.took = False
+
+    async def __aenter__(self) -> "_turn":
+        self.t["users"] += 1
+        try:
+            await self.t["lock"].acquire()
+        except BaseException:
+            self.t["users"] -= 1
+            raise
+        try:
+            rest = self.t["closed"] + GAP - time.monotonic()
+            if rest > 0:
+                await asyncio.sleep(rest)
+        except BaseException:
+            await self.__aexit__()
+            raise
+        return self
+
+    async def __aexit__(self, *a: Any) -> None:
+        if self.took:
+            self.t["closed"] = time.monotonic()
+        self.t["users"] -= 1
+        self.t["lock"].release()
+        if not self.t["users"]:
+            for k in [k for k, t in _TURNS.items() if not t["users"] and time.monotonic() - t["closed"] > GAP]:
+                _TURNS.pop(k, None)
+
+
 async def _conn(host: str, port: int, timeout: float):
     return await asyncio.wait_for(asyncio.open_connection(host, port), timeout)
 
@@ -71,14 +107,16 @@ async def _close(w) -> None:
 
 async def _try(host: str, port: int, timeout: float = 0.8) -> str:
     """'open', 'timeout' (nothing answered) or 'refused' (an answer: worth one more try)."""
-    try:
-        _, w = await _conn(host, port, timeout)
-    except asyncio.TimeoutError:
-        return "timeout"
-    except OSError:
-        return "refused"
-    await _close(w)
-    return "open"
+    async with _turn(host) as turn:
+        try:
+            _, w = await _conn(host, port, timeout)
+        except asyncio.TimeoutError:
+            return "timeout"
+        except OSError:
+            return "refused"
+        turn.took = True
+        await _close(w)
+        return "open"
 
 
 def _clean(b: bytes) -> str:
@@ -113,10 +151,16 @@ GREET_WAIT = 3.0
 
 async def greeting(host: str, port: int) -> str:
     """What the box says on its own when a connection opens; nothing is sent."""
+    async with _turn(host) as turn:
+        return await _greeting(host, port, turn)
+
+
+async def _greeting(host: str, port: int, turn: _turn) -> str:
     try:
         r, w = await _conn(host, port, 1.5)
     except (OSError, asyncio.TimeoutError) as e:
         return "<%s>" % type(e).__name__
+    turn.took = True
     try:
         return _clean(await _read(r, GREET_WAIT))[:160]
     finally:
@@ -154,10 +198,16 @@ def _reply(raw: bytes, cmd: str, cap: int = 200) -> str:
 
 
 async def _ask1(host: str, port: int, cmd: str, end: str, flush: bool = False, greets: bool = False, cap: int = 200) -> str:
+    async with _turn(host) as turn:
+        return await _ask0(host, port, cmd, end, flush, greets, cap, turn)
+
+
+async def _ask0(host: str, port: int, cmd: str, end: str, flush: bool, greets: bool, cap: int, turn: _turn) -> str:
     try:
         r, w = await _conn(host, port, 1.5)
     except (OSError, asyncio.TimeoutError) as e:
         return "<%s>" % type(e).__name__
+    turn.took = True
     try:
         await _read(r, GREET_WAIT if greets else 1.0, 0.4)
         if flush:
@@ -180,11 +230,17 @@ async def _ask1(host: str, port: int, cmd: str, end: str, flush: bool = False, g
 
 async def web(host: str) -> Dict[str, str]:
     """The web page's title and server header (GET /, no login)."""
+    async with _turn(host) as turn:
+        return await _web(host, turn)
+
+
+async def _web(host: str, turn: _turn) -> Dict[str, str]:
     out: Dict[str, str] = {}
     try:
         r, w = await _conn(host, 80, 3)
     except (OSError, asyncio.TimeoutError):
         return out
+    turn.took = True
     try:
         w.write(("GET / HTTP/1.0\r\nHost: %s\r\nUser-Agent: KanexPro-HomeAssistant\r\n\r\n" % host).encode())
         await w.drain()
@@ -233,33 +289,111 @@ def ident_key(i: Dict[str, Any]) -> str:
     return "%s|%s|%s" % (i["port"], i["cmd"], json.dumps(i.get("end") or "")[1:-1])
 
 
+FIRST = [23, 8000, 80, 8005, 6971, 5002]
+SHORT = 0.3
+
+
+async def _knock(host: str, ports: List[int], wait: float) -> Dict[int, str]:
+    """Each port's outcome, one connect at a time. A box that drops knocks costs a wait a port, so after two silent ports each further
+    one gets a short wait, and one with nothing open on FIRST is not tried further."""
+    got: Dict[int, str] = {}
+    silent = 0
+    first = [p for p in FIRST if p in ports]
+    for p in first + [p for p in ports if p not in first]:
+        if p not in first and silent >= 2 and "open" not in got.values():
+            break
+        got[p] = await _try(host, p, SHORT if silent >= 2 and wait < 1 else wait)
+        silent += got[p] == "timeout"
+    return got
+
+
+def _is_power(i: Dict[str, Any]) -> bool:
+    return bool(re.match(r"(?i)^(r|get)\s+power\b", str(i.get("cmd") or "")))
+
+
+def _rank(i: Dict[str, Any], obs: Dict[str, Any], fps: List[Dict[str, Any]]) -> int:
+    """When this question goes: the power read, then the questions of models that greet as this box did, then those nothing seen says
+    anything about, then the rest. None is dropped (the KanexPro app has the same rule)."""
+    if _is_power(i):
+        return 0
+    k, best = ident_key(i), 3
+    for f in fps:
+        if not any(q and ident_key(q) == k for q in (f.get("ident"), f.get("rid"))):
+            continue
+        if obs.get("oui") and f.get("oui") and f["oui"] != obs["oui"]:
+            continue
+        g = f.get("greet")
+        said = re.sub(r"\s+", " ", (obs.get("greet") or {}).get(str(g["port"]), "")) if g else ""
+        if not said or said.startswith("<"):
+            best = min(best, 2)
+        elif re.search(g["re"], said):
+            best = 1
+    return 1 if i.get("needs") else best
+
+
+STMR_NEEDS = {"ports": [554], "server": "nginx"}
+
+
+def _needs_met(i: Dict[str, Any], obs: Dict[str, Any]) -> bool:
+    """A question of one model only (the fingerprint's needs) goes to a box whose open ports and web page are that model's."""
+    n = i.get("needs") or (STMR_NEEDS if str(i.get("cmd") or "").strip().upper().startswith("STMR") else None)
+    return not n or (set(n.get("ports") or []) <= set(obs["ports"])
+                     and str((obs.get("web") or {}).get("server") or "").lower().startswith(n.get("server") or ""))
+
+
+def _named(obs: Dict[str, Any], key: str, fps: List[Dict[str, Any]]) -> bool:
+    """This answer is one model's own and the look is sure of it: nothing more to ask."""
+    m = match(obs, fps)
+    if not m["sure"]:
+        return False
+    f = next(x for x in fps if x["sku"] == m["sku"])
+    said = obs["ident"].get(key) or ""
+    rid, idf = f.get("rid"), f.get("ident")
+    return bool(said and ((rid and ident_key(rid) == key and hit(said, rid.get("want") or [])) or (idf and ident_key(idf) == key and idf["want"] in said)))
+
+
+async def _back(host: str, port: int) -> bool:
+    """It took no connection: is it there a moment later? (a COL-HUD-21 let two connects time out and then came back)"""
+    for wait in (1.0, 3.0):
+        await asyncio.sleep(wait)
+        if await _try(host, port) == "open":
+            return True
+    return False
+
+
 async def probe(host: str, mac: str = "", name: str = "", d: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-    """Everything this box says about itself, read-only."""
+    """Everything a look needs of this box, read-only. What it shows without being asked comes first; once an answer names it for sure
+    nothing more is asked, and one that stops answering is left alone ."""
     d = d or data()
     ports_all: List[int] = d["ports"]
-    first = dict(zip(ports_all, await asyncio.gather(*(_try(host, p) for p in ports_all))))
+    first = await _knock(host, ports_all, 0.8)
     if all(v == "timeout" for v in first.values()):
         await asyncio.sleep(1)
-        first = dict(zip(ports_all, await asyncio.gather(*(_try(host, p, 2.0) for p in ports_all))))
-    slow = [p for p in ports_all if first[p] == "timeout"]
-    if slow and len(slow) < len(ports_all):
-        first.update(dict(zip(slow, await asyncio.gather(*(_try(host, p, 1.5) for p in slow)))))
-    ports = [p for p in ports_all if first[p] == "open"]
-    for p in [p for p in ports_all if first[p] == "refused"]:
+        first = await _knock(host, ports_all, 1.5)
+    got = {p for p in first if first[p] == "open"}
+    worth = {p for f in d["fps"] if got & set(f.get("ports") or []) for p in f["ports"]}
+    for p in [p for p in first if first[p] == "timeout" and p in worth]:
+        first[p] = await _try(host, p, 1.5)
+    ports = [p for p in first if first[p] == "open"]
+    refused = [p for p in first if first[p] == "refused"]
+    if refused:
         await asyncio.sleep(0.25)
+    for p in refused:
         if await _try(host, p) == "open":
             ports.append(p)
     ports.sort()
-    obs: Dict[str, Any] = {"ip": host, "oui": oui(mac), "ports": ports, "name": name or ""}
+    obs: Dict[str, Any] = {"ip": host, "oui": oui(mac), "ports": ports, "name": name or "", "greet": {}, "ident": {}}
+    for p in d["greet"]:
+        if p in ports:
+            obs["greet"][str(p)] = await greeting(host, p)
     if 80 in ports:
         obs["web"] = await web(host)
-    gp = [p for p in d["greet"] if p in ports]
-    obs["greet"] = dict(zip([str(p) for p in gp], await asyncio.gather(*(greeting(host, p) for p in gp))))
-    asked: Dict[str, str] = {}
+    asked: Dict[str, str] = obs["ident"]
     standby = set()
-    idents = sorted(d["idents"], key=lambda i: not re.match(r"(?i)^(r|get)\s+power\b", str(i.get("cmd") or "")))
+    heard, mute = set(), {}
+    idents = sorted(d["idents"], key=lambda i: _rank(i, obs, d["fps"]))
     for i in idents:
-        if i.get("port") in ports and i.get("cmd") and i["port"] not in standby:
+        if i.get("port") in ports and i.get("cmd") and i["port"] not in standby and _needs_met(i, obs):
             key = ident_key(i)
             if key not in asked:
                 said = obs["greet"].get(str(i["port"])) or ""
@@ -267,7 +401,18 @@ async def probe(host: str, mac: str = "", name: str = "", d: Optional[Dict[str, 
                                        greets=bool(said) and not said.startswith("<"), reads=d.get("reads") or ())
                 if POWER_OFF.search(asked[key]):
                     standby.add(i["port"])
-    obs["ident"] = asked
+                if _named(obs, key, d["fps"]):
+                    return obs
+                if asked[key].startswith("<") and not await _back(host, int(i["port"])):
+                    obs["stopped"] = True
+                    return obs
+                kind = (i["port"], i.get("end") or "")
+                if not _NO_ANSWER.match(asked[key].strip()):
+                    heard.add(kind)
+                mute[kind] = 0 if asked[key].strip() else mute.get(kind, 0) + 1
+                if kind in heard and mute[kind] >= 2:
+                    obs["stopped"] = True
+                    return obs
     by_port: Dict[int, List[str]] = {}
     for i in idents:
         if ident_key(i) in asked:

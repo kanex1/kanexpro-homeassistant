@@ -1,6 +1,6 @@
 {
  "model": "COL-HUD-21D",
- "version": "1.0.83",
+ "version": "1.0.86",
  "wire": {
   "end": "\r\n",
   "port": 8000,

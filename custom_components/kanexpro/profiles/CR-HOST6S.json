@@ -1,6 +1,6 @@
 {
  "model": "CR-HOST6S",
- "version": "1.0.76",
+ "version": "1.0.79",
  "wire": {
   "end": "\r\n",
   "port": 6971,
