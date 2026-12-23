@@ -162,7 +162,7 @@ class StreamPreview(_StreamEntity, Camera):
         _StreamEntity.__init__(self, coord, entry, STREAM_PREVIEW, "Preview", "mdi:video-image")
         Camera.__init__(self)
         self.preview = WebPreview(async_get_clientsession(coord.hass), entry.data.get(CONF_HOST) or coord.host,
-                                  coord.stream.spec, web_login(entry.options))
+                                  coord.stream.spec, web_login(entry.options), coord.link)
 
     async def async_camera_image(self, width=None, height=None):
         return await self.preview.picture()

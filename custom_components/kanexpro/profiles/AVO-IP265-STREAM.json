@@ -1,6 +1,6 @@
 {
  "model": "AVO-IP265-STREAM",
- "version": "1.0.72",
+ "version": "1.0.75",
  "wire": {
   "end": "!",
   "port": 8000,
@@ -336,10 +336,6 @@
      "Hi": 0
     }
    ]
-  },
-  "osd_off": {
-   "Cmd": "STMR SETOSDOFF",
-   "Args": []
   },
   "fan": {
    "Cmd": "STMR SETFANSPEDD_[{x}]",
@@ -759,14 +755,6 @@
    "fixed": {},
    "value": "on",
    "key": "osd_info",
-   "group": "On the picture"
-  },
-  {
-   "name": "osd_off",
-   "label": "Take the text off",
-   "kind": "trigger",
-   "op": "osd_off",
-   "fixed": {},
    "group": "On the picture"
   },
   {

@@ -22,8 +22,8 @@
   saves over a preset keeping only the displays it already holds (the page's Update).
 - websocket kanexpro/presets: the saved presets, for the card.
 - websocket kanexpro/picks, kanexpro/picks/set: each display's quick picks (picks.py, parity R5a).
-- kanexpro.rename (and websocket kanexpro/rename, the page's pencil): a box, a source or a display renamed the way the
-  KanexPro app does; written into the box where it keeps its own name, read back, and set as Home Assistant's name
+- kanexpro.rename (and websocket kanexpro/rename, the page's pencil): a box, a source or a display renamed;
+  written into the box where it keeps its own name, read back, and set as Home Assistant's name
   (rename.py). Target one entity or one device; source / display pick that one on a controller ("Encoder 2", 2).
 """
 from __future__ import annotations

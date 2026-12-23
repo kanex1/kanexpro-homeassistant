@@ -13,7 +13,7 @@
   remote and picture entities linked to it in the box's options (Configure);
 - a source's live picture : the picture linked in Configure, else the encoder's own preview camera
   (camera.py) when it is set up on its own address; an AV-over-IP source with neither says why in "nopic" (behind its
-  controller: Home Assistant cannot reach the controller's video network, nor can the KanexPro app);
+  controller: Home Assistant cannot reach the controller's video network);
 - "found": the KanexPro boxes waiting under Discovered (not added yet), named on the Boxes tab (1.4.19);
 - each box's video format (1.4.20, H.265 1080p, H.265 4K, JPEG 2000, SDVoE, by its model's controller;
   None for a box that is not AV over IP), so the page groups sources and displays by format;

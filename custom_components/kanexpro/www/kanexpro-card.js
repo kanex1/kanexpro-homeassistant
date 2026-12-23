@@ -104,6 +104,10 @@ const NOTHING = new Set(["nothing", "off", "none"]);
 const PART_WORDS = { audio: ["Sound from", "sound"], usb: ["Keyboard and mouse from", "keyboard and mouse"] };
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const dead = (st) => !st || st.state === "unavailable";
+// drawn, not typed: a phone's font draws the pencil and menu characters about 9 px wide in their 44 px buttons (app walk 12-23)
+const kxIcon = (d, w) => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block">${d}</svg>`;
+const KX_PENCIL = kxIcon('<path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19z"/><path d="M14.5 6l3.5 3.5"/>', 18);
+const KX_MENU = kxIcon('<path d="M4 6.5h16M4 12h16M4 17.5h16"/>', 22);
 // a picture's last frame that loaded, by its entity (1.4.20): a page drawn again starts from it
 // and a new frame takes its place only once it has loaded, so a preview never goes blank between frames
 const _kxFrame = new Map(), _kxMiss = new Map();   // missed frames in a row, by entity: kept across re-draws
@@ -554,7 +558,7 @@ class KanexProPanel extends HTMLElement {
 
   _build() {
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
-    // the KanexPro app-style page is the panel; panel config design: "cards" keeps a card per box with filters
+    // the one-page dashboard is the panel; panel config design: "cards" keeps a card per box with filters
     if (!(this._panel && this._panel.config && this._panel.config.design === "cards")) {
       this.shadowRoot.innerHTML = "<style>:host{display:block;min-height:100vh}</style>";
       // 1.4.24: the sidebar's two pages (panel config page: "avoip" | "lan"). /kanexpro, the address every saved link
@@ -613,7 +617,7 @@ class KanexProPanel extends HTMLElement {
       .si.in{padding-left:22px;font-weight:550}
       .sh{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);padding:12px 12px 4px}
       @media (max-width:420px){.body{padding:10px 8px 40px}.top{padding:8px 10px}.chips{padding:8px 10px 2px}}
-    </style><div class="pg${this._narrow ? " narrow" : ""}"><div class="top"><button class="menu" aria-label="Menu">☰</button><img src="${MARK}" alt=""><h1>KanexPro</h1></div>
+    </style><div class="pg${this._narrow ? " narrow" : ""}"><div class="top"><button class="menu" aria-label="Menu">${KX_MENU}</button><img src="${MARK}" alt=""><h1>KanexPro</h1></div>
       ${chips ? `<div class="chips">${chips}</div>` : ""}
       <div class="wrap">${filters.length > 1 ? `<nav class="side">${side}</nav>` : ""}<div class="body">${this._err ? `<div class="err">${esc(this._err)}</div>` : ""}</div></div></div>`;
     this._root = this.shadowRoot.querySelector(".pg");
@@ -635,8 +639,8 @@ class KanexProPanel extends HTMLElement {
   }
 }
 
-// ---- the KanexPro app-style dashboard, the sidebar's KanexPro page: one page for every box, by room, like the KanexPro
-// app's Route page. Rooms and displays in natural order; each display row shows the picture of what it shows and a
+// ---- the dashboard, the sidebar's KanexPro page: one page for every box, by room.
+// Rooms and displays in natural order; each display row shows the picture of what it shows and a
 // source picker; a display opens a sheet with its power, mute, volume, the sources (live pictures) and, where its source
 // has one, that source's remote; "Send every display to..."; presets and video walls; an amplifier's outputs.
 // A source's live picture is the image or camera entity in its "preview" (its entity_picture); its remote is a Home
@@ -852,7 +856,10 @@ class KanexProRoute extends HTMLElement {
   }
   // the <img> of a source's picture: an encoder's own (s.live) is asked again every ~2 s (_liveTick)
   _img(url, s) {
-    const want = this._fresh(url, s), k = (s && s.preview) || url, had = _kxFrame.get(k);
+    const k = (s && s.preview) || url, had = _kxFrame.get(k);
+    // a live frame from these same 10 s stays: the 10 s picture (_fresh) may be older, and the next live frame is on its way
+    const at = had && had.startsWith(url) ? +(had.match(/[?&]kx=(\d{13})$/) || [])[1] : 0;
+    const want = at >= Math.floor(Date.now() / 10000) * 10000 ? had : this._fresh(url, s);
     return `<img src="${esc(had || want)}" alt="" decoding="async" data-k="${esc(k)}"${had && had !== want ? ` data-want="${esc(want)}"` : ""}${s && s.live ? ` data-live="${esc(url)}"` : ""} data-np="No picture right now">`;
   }
   _pic(s, cls, badge, empty) {
@@ -941,7 +948,7 @@ class KanexProRoute extends HTMLElement {
     const tab = (this._tab && has[this._tab]) ? this._tab : ["route", "audio", "pw"].find((k) => has[k]) || "route";
     const online = site.tops.filter((b) => b.online).length;
     let o = `<style>${RCSS}</style><div class="rv${this._dark() ? " dark" : ""}">`;
-    o += `<div class="top">${this._menu ? `<button class="menu" data-act="menu" aria-label="Menu">☰</button>` : ""}<img src="${MARK}" alt="KanexPro"><div class="grow"><div class="t">KanexPro</div><div class="m"><span class="dot${online === site.tops.length ? "" : " w"}"></span>${site.tops.length} box${site.tops.length === 1 ? "" : "es"} · ${online === site.tops.length ? "all online" : `${online} online`}</div></div></div>`;
+    o += `<div class="top">${this._menu ? `<button class="menu" data-act="menu" aria-label="Menu">${KX_MENU}</button>` : ""}<img src="${MARK}" alt="KanexPro"><div class="grow"><div class="t">KanexPro</div><div class="m"><span class="dot${online === site.tops.length ? "" : " w"}"></span>${site.tops.length} box${site.tops.length === 1 ? "" : "es"} · ${online === site.tops.length ? "all online" : `${online} online`}</div></div></div>`;
     const tabs = [["route", "Route"], ["pw", "Presets & walls"], ["audio", "Audio"]].filter(([k]) => has[k] || (k === "route" && !has.pw && !has.audio));
     if (tabs.length > 1) o += `<div class="tabs">${tabs.map(([k, l]) => `<button class="tab${k === tab ? " on" : ""}" data-act="tab" data-v="${k}">${l}</button>`).join("")}</div>`;
     o += `<div class="lay">`;
@@ -1086,10 +1093,12 @@ class KanexProRoute extends HTMLElement {
       const st = this._dec(d);
       o += `<div class="sh"><div class="grow"><b>${esc(d.name)}</b><span>${esc(d.room)} · ${esc(st.line)}</span></div><button class="btn" data-act="close">Done</button></div>`;
       if (sh.kind === "open") {
-        o += st.off ? `<div class="pic big">Off</div>` : st.none ? `<div class="pic big">Nothing on</div>` : this._pic(st.src, "big", this._lab(d, st.cur));
-        const row = [];
+        o += this._sheetPic(d, st);
+        const row = [], own = this._sheetPower(d, st);
+        o += own;
         const zone = this._s(d.zone), pw = this._s(d.power);
-        if (zone && !st.na && (d.power || (zone.attributes.supported_features & 128))) row.push(`<button class="btn${st.off ? "" : " on"}" data-act="power" data-e="${esc(d.zone)}" data-on="${st.off ? 1 : 0}" data-n="${esc(d.name)} ${st.off ? "on" : "off"}">${st.off ? "Turn on" : "On"}</button>`);
+        if (own) { /* said and set in its own line */ }
+        else if (zone && !st.na && (d.power || (zone.attributes.supported_features & 128))) row.push(`<button class="btn${st.off ? "" : " on"}" data-act="power" data-e="${esc(d.zone)}" data-on="${st.off ? 1 : 0}" data-n="${esc(d.name)} ${st.off ? "on" : "off"}">${st.off ? "Turn on" : "On"}</button>`);
         else if (pw && !st.na) row.push(`<button class="btn${pw.state === "on" ? " on" : ""}" data-act="toggle" data-e="${esc(d.power)}">${pw.state === "on" ? "On" : "Turn on"}</button>`);
         row.push(...tvButtons(this._hass, d, st.na));
         if (d.mute && this._s(d.mute) && !st.na) row.push(this._mute(d.mute));
@@ -1124,6 +1133,9 @@ class KanexProRoute extends HTMLElement {
     }
     return o + `</div></div>`;
   }
+
+  _sheetPic(d, st) { return st.off ? `<div class="pic big">Off</div>` : st.none ? `<div class="pic big">Nothing on</div>` : this._pic(st.src, "big", this._lab(d, st.cur)); }
+  _sheetPower() { return ""; }   // a page with a fuller picture on/off line than the "Turn on" button (KanexProHome)
 
   _say(t) {
     this._toast = t;
@@ -1586,14 +1598,18 @@ const HCSS = `
 .offl summary{cursor:pointer;font-size:14.5px;font-weight:650;color:var(--ink2);padding:6px 0;list-style:none}
 .offl summary::-webkit-details-marker{display:none}
 /* rename: a pencil on each tile, row and box; a small box to type the name in */
-.ren{border:1px solid var(--line2);background:var(--card);color:var(--ink2);border-radius:10px;min-width:44px;min-height:44px;padding:0 10px;font-size:16px;line-height:1;cursor:pointer;flex:none}
+.ren{border:1px solid var(--line2);background:var(--card);color:var(--ink2);border-radius:10px;min-width:44px;min-height:44px;padding:0 10px;font-size:16px;line-height:1;cursor:pointer;flex:none;display:inline-flex;align-items:center;justify-content:center}
 .bx{grid-template-columns:38px minmax(0,1fr) auto auto}
 .card2 h3 .ren{margin-left:auto;font-size:15px}
 .sow{position:relative;min-width:0;display:flex}
 .sow .so{flex:1;min-width:0}
-.sow .ren{position:absolute;right:6px;top:6px;z-index:2;min-width:44px;min-height:44px;background:rgba(255,255,255,.92);color:#0b2a39}
+/* on a picture: 32 px to see, 44 px to tap, so it covers less of the picture */
+.sow .ren{position:absolute;right:0;top:0;z-index:2;width:44px;height:44px;padding:0;border:6px solid transparent;border-radius:14px;background:rgba(255,255,255,.92);background-clip:padding-box;color:#0b2a39}
 .rnd{position:fixed;inset:0;z-index:30;background:rgba(6,26,36,.5);display:flex;align-items:center;justify-content:center;padding:16px}
 .rnb{background:var(--card);color:var(--ink);border-radius:16px;padding:16px 18px;width:100%;max-width:420px;box-sizing:border-box;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.sheet .pic.big+.pw{margin:12px 0 0}
+/* on a phone the box to type in stands at the top: in the middle, the keyboard lay over Save (app walk 12-23) */
+@media (max-width:600px),(max-height:500px){.rnd{align-items:flex-start;padding-top:calc(16px + env(safe-area-inset-top,0px))}.rnb{max-height:100%;overflow:auto}}
 .rnb h3{margin:0 0 4px;font-size:17px;font-weight:750}
 .rnb .sub{font-size:14px;color:var(--ink2);margin:0 0 12px;line-height:1.4}
 .rnb input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line2);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px}
@@ -1791,6 +1807,14 @@ class KanexProHome extends KanexProRouting {
       + `<div class="zsay">A new picture about every 2 seconds while this is open.</div></div></div>`;
   }
 
+  // a display's sheet says what its tile says: one with no screen connected is not "Off" (its controller still sends the
+  // picture), and a box that never reports its picture on/off gets On | Off with those words, not "Turn on" (app walk 12-23)
+  _sheetPic(d, st) { return st.noscreen && st.src ? this._picBig(d, st).replace('<div class="pic', '<div class="pic big') : super._sheetPic(d, st); }
+  _sheetPower(d, st) {
+    const pw = this._s(d.power);
+    return pw && pw.attributes && pw.attributes.assumed_state ? this._power(d, st) : "";
+  }
+
   _picBig(d, st) {
     const s = st.src;
     const url = s && (!st.off || this._picOff(st)) ? this._picUrl(s) : "";
@@ -1890,7 +1914,7 @@ class KanexProHome extends KanexProRouting {
     const pic = this._picUrl(s) ? this._pic(s, "", on ? "PICKED" : null) : this._pic(s, s.nopic ? "nop npw" : "nop", on ? "PICKED" : null, " ");
     // on the Sources tab (no act) a source with a picture opens it big when tapped (_bigHTML)
     const a = act || (this._picUrl(s) && !dim ? "big" : "");
-    return `<button class="so${on ? " on" : ""}${dim ? " dim" : ""}" ${a && !dim ? `data-act="${a}" data-v="${esc(k)}"${a === "big" ? ` aria-label="${esc(s.show)}: see the picture bigger"` : ""}` : "disabled"}>${pic}<span class="nm">${esc(s.show)}</span><span class="sl">${esc(s.feeds)}</span><span class="sl">${esc(sl)}</span></button>`;
+    return `<button class="so${on ? " on" : ""}${dim ? " dim" : ""}" ${a && !dim ? `data-act="${a}" data-v="${esc(k)}"${a === "big" ? ` aria-label="${esc(s.show)}: see the picture bigger"` : ""}` : "disabled"}>${pic}<span class="nm">${esc(s.show)}</span><span class="sl">${esc(s.feeds).replace(/(input) (?=\d)/gi, "$1&nbsp;")}</span><span class="sl">${esc(sl)}</span></button>`;
   }
 
   _presets(site, sys, every) {
@@ -2099,7 +2123,7 @@ class KanexProHome extends KanexProRouting {
   _head(cx) {
     const h = this._hass, { boxes, up } = cx;
     const where = (this._config || {}).title || (h.config && h.config.location_name) || "KanexPro";
-    return `<div class="top">${this._menu ? `<button class="menu" data-act="menu" aria-label="Menu">☰</button>` : ""}<img src="${MARK}" alt="KanexPro"><div class="grow"><div class="t">${esc(where)}</div><div class="m"><span class="dot${up === boxes ? "" : " w"}"></span>${boxes} box${boxes === 1 ? "" : "es"} · ${up === boxes ? "all answering" : `${boxes - up} not answering`}</div></div></div>`;
+    return `<div class="top">${this._menu ? `<button class="menu" data-act="menu" aria-label="Menu">${KX_MENU}</button>` : ""}<img src="${MARK}" alt="KanexPro"><div class="grow"><div class="t">${esc(where)}</div><div class="m"><span class="dot${up === boxes ? "" : " w"}"></span>${boxes} box${boxes === 1 ? "" : "es"} · ${up === boxes ? "all answering" : `${boxes - up} not answering`}</div></div></div>`;
   }
 
   _body(tab, cx) {
@@ -2184,6 +2208,15 @@ class KanexProHome extends KanexProRouting {
       (e) => { const c = (e && e.code) || ""; this._patErr = c === "unknown_command" || c === "not_loaded" ? "none" : c === "unauthorized" ? "admin" : (e && e.message) || "error"; })
       .finally(() => { this._patBusy = false; this._patAt = Date.now(); this._sig = null; this._render(); });
   }
+  // Patrol is set up and has checked nothing yet: no result, clean or not, is said for it anywhere on the page
+  _patNew() { return !!this._pat && !this._pat.at; }
+  // when its first check comes, in Patrol's own words (its report: scanning, waiting, quiet, first_full)
+  _patFirst() {
+    const p = this._pat, next = p.waiting || [], run = p.scanning || (next.includes("full") ? "full" : next.length ? "light" : null);
+    if (run) return ["The first check is running now", `First results in ${run === "full" ? "a few minutes" : "under a minute"}.`];
+    if (p.quiet && p.first_full) return ["The first check has not run yet", `It runs ${p.first_full}. Until then KanexPro Patrol sends nothing to any device. To start it now, press Check now.`];
+    return ["The first check has not run yet", "It starts by itself. To start it now, press Check now."];
+  }
   _patEmbed() {
     // the patrol's own page (Security, Quantum, Devices, Switches...) below ours; kept across draws (its tabs and timers)
     const host = this.shadowRoot && this.shadowRoot.querySelector("#pathost");
@@ -2246,6 +2279,7 @@ class KanexProHome extends KanexProRouting {
     if (via) { s = via[0]; sc = via[1]; }
     else { s = online ? "Answering" : "Not answering"; sc = online ? "ok" : "b"; }
     if (!this._pat) { /* the patrol's part is said once, above */ }
+    else if (this._patNew()) { /* nothing checked yet: said once, above */ }
     else if (via && !dev) lines.push(["m", "On its controller's video network: Home Assistant reaches it through the controller"]);
     else if (/^169\.254\./.test(host || "")) lines.push(["m", "On a video network the patrol does not check"]);
     else if (dev || other) {
@@ -2294,6 +2328,7 @@ class KanexProHome extends KanexProRouting {
     const av = this._pat.avoip || { switches: [] };
     const yes = (v, on, off) => (v === true ? on : v === false ? off : "not read");
     let o = `<div class="card2"><h3>Multicast (IGMP)</h3><div class="sub">AV-over-IP video is multicast: each switch must send a stream only to the ports that asked for it.</div>`;
+    if (this._patNew()) return o + `<div class="say empty">Not checked yet. The first check reads the switches added under KanexPro Patrol › Configure.</div></div>`;
     if (!av.switches.length) o += `<div class="say empty">No switch is read yet, so IGMP snooping, the querier and each box's port are not known. Add your switch's address under KanexPro Patrol › Configure (it is only read).</div>`;
     for (const sw of av.switches) {
       const g = sw.igmp || {}, snoop = g.snoop_global != null ? g.snoop_global : g.snoop_vlan;
@@ -2323,6 +2358,11 @@ class KanexProHome extends KanexProRouting {
       o += `<div class="card2"><h3>KanexPro Patrol</h3><div class="say${err ? " empty" : ""}">${err === "none" ? "KanexPro Patrol is not set up in this Home Assistant. Add it (Settings › Devices &amp; services › Add integration › KanexPro Patrol) to see multicast, each box's link and the rest of the network here. Each box's own connection is below."
         : err === "admin" ? "Only a Home Assistant administrator can see the network patrol. Each box's own connection is below."
         : err ? `The network patrol did not answer: ${esc(err)}` : "Reading the network patrol…"}</div></div>`;
+    } else if (this._patNew()) {
+      const [head, say] = this._patFirst();
+      o += `<div class="card2"><h3>${esc(head)}</h3><div class="say">${esc(say)} Each box's own connection is below.</div>`
+        + (pat.scanning || (pat.waiting || []).length ? "" : `<div class="row"><button class="btn" data-act="patscan">Check now</button></div>`) + `</div>`;
+      if (igmp !== false) o += this._igmpCard();
     } else {
       const av = pat.avoip || { findings: [] }, fs = av.findings || [];
       const nc = fs.filter((f) => f.sev === "crit").length, nw = fs.filter((f) => f.sev === "warn").length;
@@ -2337,7 +2377,7 @@ class KanexProHome extends KanexProRouting {
   _netBoxes(sys, downs) {
     let o = "";
     // every box: controllers with what each lists, then the boxes on their own address
-    o += `<div class="card2"><h3>Controllers and boxes</h3><div class="sub">Each box's own connection, whether the patrol saw it on the network, and its switch port.</div>`;
+    o += `<div class="card2"><h3>Controllers and boxes</h3><div class="sub">${this._patNew() ? "Each box's own connection. Whether the patrol sees it on the network, and its switch port, come with the first check." : !this._pat ? "Each box's own connection." : "Each box's own connection, whether the patrol saw it on the network, and its switch port."}</div>`;
     for (const c of sys.ctls) {
       const b = c.b;
       o += this._netRow(kxBoxName(b), b.model, b.host, "", b.online);
@@ -2382,10 +2422,10 @@ class KanexProHome extends KanexProRouting {
   _canRename() { return !!(this._hass && this._hass.user && this._hass.user.is_admin); }
   _renBtn(w, entry, n, name, own, what, room) {
     if (!entry || !this._canRename()) return "";
-    return `<button class="ren" data-act="ren" data-w="${w}" data-b="${esc(entry)}" data-n="${n == null ? "" : n}" data-v="${esc(name)}" data-o="${own ? 1 : ""}"${room == null ? "" : ` data-r="1" data-a="${esc(room)}"`} aria-label="Rename ${esc(what || name)}" title="Rename">✎</button>`;
+    return `<button class="ren" data-act="ren" data-w="${w}" data-b="${esc(entry)}" data-n="${n == null ? "" : n}" data-v="${esc(name)}" data-o="${own ? 1 : ""}"${room == null ? "" : ` data-r="1" data-a="${esc(room)}"`} aria-label="Rename ${esc(what || name)}" title="Rename">${KX_PENCIL}</button>`;
   }
   _renEnt(eid, name, own, room) {
-    return eid && this._canRename() ? `<button class="ren" data-act="ren" data-w="entity" data-e="${esc(eid)}" data-v="${esc(name)}" data-o="${own ? 1 : ""}"${room == null ? "" : ` data-r="1" data-a="${esc(room)}"`} aria-label="Rename ${esc(name)}" title="Rename">✎</button>` : "";
+    return eid && this._canRename() ? `<button class="ren" data-act="ren" data-w="entity" data-e="${esc(eid)}" data-v="${esc(name)}" data-o="${own ? 1 : ""}"${room == null ? "" : ` data-r="1" data-a="${esc(room)}"`} aria-label="Rename ${esc(name)}" title="Rename">${KX_PENCIL}</button>` : "";
   }
   // a display's pencil also carries its own room (an area of Home Assistant), so the rename box can move it to another
   _renDisp(d) {
@@ -2526,7 +2566,7 @@ class KanexProHome extends KanexProRouting {
 // ---- 1.4.24 (AV-over-IP routing on its own page, KanexPro AVOIP, apart from the other boxes):
 // the sidebar's two pages, both of this one integration.
 //   KanexPro AVOIP (kanexpro-avoip-card): Route, Sources, Displays, Boxes, Network, for the AV-over-IP boxes only. Route
-//     is in the KanexPro app's order: displays first, each with the picture it shows; tap a display, then the source
+//     is displays first, each with the picture it shows; tap a display, then the source
 //     (two taps); presets one tap at the top; "Show on all" per controller and "Show on several" for one source on many.
 //     Network is how each encoder, decoder and stream is doing; the network itself is KanexPro Patrol's own page.
 //   KanexPro (kanexpro-lan-card): every other box (amplifiers, switchers, control). One box: its controls at once;
@@ -2622,7 +2662,7 @@ class KanexProAvoip extends KanexProHome {
       const bad = cx.boxes - cx.up;
       m = `<span class="dot${bad ? " w" : ""}"></span>AV over IP · ${kxPlural(site.srcs.length, "source")} · ${kxPlural(site.video.length, "display")}${bad ? ` · ${bad} not answering` : ""}`;
     }
-    return `<div class="top">${this._menu ? `<button class="menu" data-act="menu" aria-label="Menu">☰</button>` : ""}<img src="${MARK}" alt="KanexPro"><div class="grow"><div class="ey">KanexPro AVOIP</div><div class="t">${esc(where)}</div><div class="m">${m}</div></div></div>`;
+    return `<div class="top">${this._menu ? `<button class="menu" data-act="menu" aria-label="Menu">${KX_MENU}</button>` : ""}<img src="${MARK}" alt="KanexPro"><div class="grow"><div class="ey">KanexPro AVOIP</div><div class="t">${esc(where)}</div><div class="m">${m}</div></div></div>`;
   }
 
   _body(tab, cx) {
@@ -2809,6 +2849,7 @@ class KanexProAvoip extends KanexProHome {
     const sws = (pat && pat.avoip && pat.avoip.switches) || [];
     let ig;
     if (!pat) ig = "Not checked: KanexPro Patrol reads the switches.";
+    else if (this._patNew()) ig = "Not checked yet: the first check has not finished.";
     else if (!sws.length) ig = "Not checked: no switch is read yet.";
     else ig = sws.map((sw) => { const g = sw.igmp || {}, sn = g.snoop_global != null ? g.snoop_global : g.snoop_vlan; return `${sw.name || sw.host}: snooping ${sn === true ? "on" : sn === false ? "off" : "not read"}, querier ${g.querier_enable === true ? "on" : g.querier_enable === false ? "off" : "not read"}`; }).join(" · ");
     o += `<div class="card2"><h3>Multicast (IGMP)</h3><div class="say">${esc(ig)} The same reading as on KanexPro Patrol, where the switch is added.</div>${patrol ? `<div class="row">${link("Patrol › IGMP")}</div>` : ""}</div>`;
@@ -2871,7 +2912,7 @@ class KanexProLan extends KanexProHome {
     const h = this._hass, rows = this._rows(cx), bad = rows.filter((r) => !r.online).length;
     const where = (this._config || {}).title || (h.config && h.config.location_name) || "Home";
     const m = !rows.length ? `<span class="dot off"></span>No boxes set up here` : `<span class="dot${bad ? " w" : ""}"></span>${kxPlural(rows.length, "box").replace("boxs", "boxes")} · ${bad ? `${bad} not answering` : rows.length === 1 ? "answering" : "all answering"}`;
-    return `<div class="top">${this._menu ? `<button class="menu" data-act="menu" aria-label="Menu">☰</button>` : ""}<img src="${MARK}" alt="KanexPro"><div class="grow"><div class="ey">KanexPro</div><div class="t">${esc(where)}</div><div class="m">${m}</div></div></div>`;
+    return `<div class="top">${this._menu ? `<button class="menu" data-act="menu" aria-label="Menu">${KX_MENU}</button>` : ""}<img src="${MARK}" alt="KanexPro"><div class="grow"><div class="ey">KanexPro</div><div class="t">${esc(where)}</div><div class="m">${m}</div></div></div>`;
   }
 
   _body(tab, cx) {

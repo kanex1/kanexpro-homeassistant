@@ -11,6 +11,7 @@ import re
 import time
 from typing import Any, Callable, Dict, List, Optional
 
+from . import proof
 from .core import Box, BoxItself, PROMPT_RE, untelnet
 from .health import Health
 
@@ -21,11 +22,24 @@ WALL_FIRST = 4.0
 SETTLE, BUSY_RETRY = 0.5, 0.5
 BUSY_RE = re.compile(r"^\s*E00\s*$")
 BUSY_TRIES = 4
+READ_AGAIN, AGAIN_AFTER = 5.0, 0.25
+SILENT_AFTER = "The box has not answered since this change was sent, so its new setting could not be read back yet. It is read again by itself."
 SELF_INDEXED = ("inout", "iv")
 
 
 class LinkError(Exception):
     """The box could not be reached, or closed the link."""
+
+
+class NotProven(LinkError):
+    """The box has not shown that it is the streaming encoder (proof.py): nothing was sent. why: proof's word for it."""
+
+    def __init__(self, why: str, host: str):
+        super().__init__(proof.WORDS[why] % host)
+        self.why = why
+
+
+NOT_FOR = 5.0
 
 
 class Conn:
@@ -45,6 +59,26 @@ class Conn:
         self.buf = ""
         self.got = asyncio.Event()
         self.asker: Optional["Link"] = None
+        self.proven = False
+        self.unproven: Optional[NotProven] = None
+        self.unproven_at = 0.0
+
+    async def prove(self) -> None:
+        """NotProven unless the box here is the streaming encoder (the caller holds the lock). Nothing is dialled on the
+        control port before that."""
+        if self.connected and self.proven:
+            return
+        if self.unproven is not None and time.monotonic() - self.unproven_at < NOT_FOR:
+            raise NotProven(self.unproven.why, self.host)
+        self.proven = False
+        if self.connected:
+            await self.drop()
+            await asyncio.sleep(proof.disc.GAP)
+        why = await proof.check(self.host)
+        if why != proof.YES:
+            self.unproven, self.unproven_at = NotProven(why, self.host), time.monotonic()
+            raise self.unproven
+        self.unproven = None
 
     @property
     def connected(self) -> bool:
@@ -58,6 +92,7 @@ class Conn:
         """Dial if not up (the caller holds the lock)."""
         if self.connected:
             return
+        self.proven = False
         try:
             self.reader, self.writer = await asyncio.wait_for(asyncio.open_connection(self.host, self.port), 5)
         except (OSError, asyncio.TimeoutError) as err:
@@ -136,6 +171,7 @@ class Link:
         self.wire = box.wire
         self.conn: Optional[Conn] = None
         self.health = Health()
+        self.guarded = bool(box.p.get("stream")) or any(proof.STMR.match(a["cmd"]) for a in box.asks())
         self.listens = not box.asks() and not box.wall_asks()
 
     def _c(self) -> Conn:
@@ -152,8 +188,28 @@ class Link:
     def connected(self) -> bool:
         return self.conn is not None and self.conn.connected
 
+    @property
+    def proven(self) -> bool:
+        return self.conn is not None and self.conn.connected and self.conn.proven
+
+    def doubt(self) -> None:
+        """The box did not answer something asked outside this link: the check is made again before the next line."""
+        if self.conn is not None:
+            self.conn.proven = False
+
+    async def prove(self) -> None:
+        """A streaming encoder's check (the caller holds the lock), then the connection it is tied to."""
+        c = self._c()
+        if c.connected and c.proven:
+            return
+        await c.prove()
+        await c.connect(self.wire.get("quiet", 0.25))
+        c.proven = True
+
     async def connect(self) -> None:
         c = self._c()
+        if self.guarded:
+            await self.prove()
         if c.connected:
             if self.listens and self.health.online is not True:
                 self.health.link_up()
@@ -192,6 +248,9 @@ class Link:
         """send with the link already held; what came back (or did not) is kept in self.health."""
         try:
             raw = await self._send_raw(cmd, ask, first)
+        except NotProven as err:
+            self.health.silent("(nothing sent)", str(err))
+            raise
         except LinkError as err:
             self.health.silent(cmd, str(err))
             raise
@@ -202,9 +261,12 @@ class Link:
         return raw
 
     async def _send_raw(self, cmd: str, ask: Optional[Dict[str, Any]] = None, first: Optional[float] = None) -> str:
+        streamer = self.guarded or proof.STMR.match(cmd) is not None
+        if streamer:
+            await self.prove()
         await self.connect()
         c = self._c()
-        if c.writer is None:
+        if c.writer is None or (streamer and not c.proven):
             raise LinkError("the box closed the link")
         c.buf, c.asker = "", self
         c.got.clear()
@@ -233,10 +295,53 @@ class Link:
             c.asker = None
         buf = c.buf
         c.buf = ""
+        if not buf.strip():
+            c.proven = False
         if not c.connected and not buf:
             await c.drop()
             raise LinkError("the box closed the link")
         return buf
+
+    async def _read_until(self, cmd: str, ask: Optional[Dict[str, Any]], until: float) -> str:
+        """One read of a streaming encoder with the link already held, asked again while it says nothing, up to until
+        (monotonic; at least one try). "" when it never answered. A box that is not the encoder ends it at once."""
+        while True:
+            raw = ""
+            try:
+                raw = await self._send(cmd, ask)
+            except NotProven as err:
+                if err.why == proof.NO:
+                    raise
+            except LinkError:
+                pass
+            if raw.strip() or time.monotonic() + AGAIN_AFTER >= until:
+                return raw
+            await asyncio.sleep(AGAIN_AFTER)
+            c = self._c()
+            if c.unproven is not None and c.unproven.why != proof.NO:
+                c.unproven = None
+
+    async def read_until(self, cmd: str, until: float, ask: Optional[Dict[str, Any]] = None) -> str:
+        """_read_until for a caller that does not hold the link."""
+        async with self.lock:
+            return await self._read_until(cmd, ask, until)
+
+    async def _read_keys(self, keys: List[str], until: float) -> bool:
+        """Every read that reports one of keys, by _read_until (the link is held). False: one was never answered, and its
+        last reading stays."""
+        answered = True
+        for ask in self._asks_for(keys):
+            raw = await self._read_until(ask["cmd"], ask, until)
+            if raw.strip():
+                self.box.read(ask, raw)
+            else:
+                answered = False
+        return answered
+
+    async def read_keys(self, keys: List[str], until: Optional[float] = None) -> bool:
+        """_read_keys for a caller that does not hold the link."""
+        async with self.lock:
+            return await self._read_keys(keys, time.monotonic() + READ_AGAIN if until is None else until)
 
     def _asks_for(self, keys: Optional[List[str]]) -> List[Dict[str, Any]]:
         return [a for a in self.box.asks() if keys is None or any(k in a["keys"] for k in keys)]
@@ -337,13 +442,17 @@ class Link:
         what it changed."""
         cmd = self.box.command(ctl, value)
         async with self.lock:
-            lines = await self._send_lines(self.box, cmd, echo=self._echoes(ctl.get("key")))
+            lines = await self._send_lines(self.box, cmd, echo=self._echoes(ctl.get("key")), ctl=ctl)
             key = ctl.get("key")
             if not key:
                 return
             if lines:
                 self.take_reply(key, lines)
             await asyncio.sleep(SETTLE)
+            if self.guarded:
+                if not await self._read_keys([key], time.monotonic() + READ_AGAIN):
+                    raise LinkError(SILENT_AFTER)
+                return
             for ask in self._asks_for([key]):
                 raw = await self._send(ask["cmd"], ask)
                 if self.busy(raw, ask["cmd"]):
@@ -384,7 +493,7 @@ class Link:
         async with self.lock:
             await self._send_lines(box, cmd)
 
-    async def _send_lines(self, box: Box, cmd: str, echo: bool = False) -> List[str]:
+    async def _send_lines(self, box: Box, cmd: str, echo: bool = False, ctl: Optional[Dict[str, Any]] = None) -> List[str]:
         """A set's command with the link already held, one line in flight: a command of several lines (a route that is
         SWITCH e ALL, then SWITCH 0 VIDEO) goes a line at a time, each answered before the next. Each line's answer is
         read as that line's own (Box.own_lines: after its echo, up to the next prompt), so another client's '[ERROR]'
@@ -407,7 +516,7 @@ class Link:
                     self.health.refusal(line, raw)
                     raise LinkError("busy: the box did not take %s" % line)
                 await asyncio.sleep(BUSY_RETRY * k)
-            if got and box.refuse.first(got) is not None:
+            if got and box.refuse.first(got) is not None and not (ctl and box.went_to_standby(ctl, got)):
                 self.health.refusal(line, raw)
                 raise LinkError(box.refusal(line, got))
             out += got

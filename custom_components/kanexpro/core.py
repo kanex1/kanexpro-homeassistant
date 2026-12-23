@@ -159,6 +159,7 @@ class Box:
             n = int(box_number or 0)
             self.boxn = str(n).zfill(self.wire.get("box_pad") or 1) if n >= 1 else "0"
         self.refuse = Pattern(profile["refuse"])
+        self.standby = Pattern(profile["standby"]) if profile.get("standby") else None
         self.qs = []
         for q in profile["qs"]:
             q = dict(q)
@@ -336,6 +337,12 @@ class Box:
 
     def refused(self, lines: List[str]) -> bool:
         return not lines or self.refuse.first(lines) is not None
+
+    def went_to_standby(self, ctl: Dict[str, Any], lines: List[str]) -> bool:
+        """Power Standby answered with the box's standby line ("Power: off") is done, though any other change answered so is
+        refused: only for a box whose profile names that line (the Dante bridges, )."""
+        return self.standby is not None and ctl.get("op") == "power" and (ctl.get("fixed") or {}).get("on") is False \
+            and self.standby.first(lines) is not None
 
     def refusal(self, cmd: str, lines: List[str]) -> str:
         """A refused set in words: what was sent, and the box's own reason when it gives one ('[ERROR]Decoder 001 is

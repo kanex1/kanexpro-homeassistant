@@ -1,4 +1,4 @@
-"""Rename a box, a source or a display, the way the KanexPro app does.
+"""Rename a box, a source or a display.
 
 Where the name is written:
   - an H.265 controller's encoder or decoder (the controller's own entry, by number, or the encoder's / decoder's own entry

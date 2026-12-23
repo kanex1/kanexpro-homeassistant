@@ -58,6 +58,8 @@
     },
     "error": {
       "cannot_connect": "Cannot reach the box on that address and port.",
+      "not_that_model": "The box on that address is not this model, so nothing was sent to it. Check the IP address and the model.",
+      "still_starting": "The box is still starting, or its RTSP is turned off. Try again in a minute, or turn RTSP on on its web page.",
       "none_found": "No KanexPro box answered on this network. Pick the model and type its IP address."
     },
     "abort": {

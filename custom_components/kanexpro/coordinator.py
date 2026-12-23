@@ -12,7 +12,8 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 
 from .const import DOMAIN, EVENT
 from .core import Box
-from .link import LinkError, link_for
+from .link import LinkError, NotProven, link_for
+from .proof import NO
 from .stream import Stream, stream_of
 
 _LOGGER = logging.getLogger(__name__)
@@ -40,6 +41,8 @@ class KanexProCoordinator(DataUpdateCoordinator):
                 await self.stream.poll(self.link)
         except LinkError as err:
             self.misses += 1
+            if isinstance(err, NotProven) and err.why == NO:
+                raise UpdateFailed(str(err)) from err
             if self.data is not None and self.misses < MISSES:
                 _LOGGER.debug("%s: read missed (%s), keeping the last reading", self.host, err)
                 return self.data

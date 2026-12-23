@@ -1,7 +1,7 @@
 """A streaming encoder's Stream page in Home Assistant : AVO-IP265-STREAM, prosumer first.
 
-What the profile's "stream" section (from the driver's own ops) is made into, as the KanexPro app's
-Stream screen has it:
+What the profile's "stream" section (from the driver's own ops) is made into:
+
   - Go live (switch): the platform's push address + the stream key, the main stream Start, the push On. End = the push Off.
     The push is always H.264 (YouTube, Facebook and Twitch over plain RTMP expect it): a main
     stream on H.265 (Best 4K) is switched to H.264 for the push and put back to H.265 at End. The unit has one main encoder,
@@ -21,6 +21,9 @@ import logging
 import re
 import time
 from typing import Any, Dict, List, Optional
+
+from . import link as wire
+from .link import LinkError
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -235,11 +238,13 @@ class Stream:
             await self._read(link, r)
         self.track()
 
-    async def _read(self, link: Any, r: Dict[str, Any]) -> None:
-        raw = await link.send(r["cmd"])
+    async def _read(self, link: Any, r: Dict[str, Any], until: Optional[float] = None) -> bool:
+        """One read into the readings; with until, asked again while the box says nothing. False: no answer."""
+        raw = await (link.send(r["cmd"]) if until is None else link.read_until(r["cmd"], until))
         v = pick_of(r, raw)
         if v is not None:
             self.box.state["stream_" + r["key"]] = v
+        return bool(raw.strip())
 
     def track(self) -> None:
         """Live for: Home Assistant's own clock from the first Live read (the unit keeps no time for a push)."""
@@ -284,7 +289,7 @@ class Stream:
         if target is None:
             raise StreamError("Choose the platform and enter the stream key in Configure first")
         cmds = [(fmt(self.spec, "rtmp_target", target), True)]
-        await self._read(link, self._codec_read())
+        await self._read(link, self._codec_read(), time.monotonic() + wire.READ_AGAIN)
         was = self.box.state.get("stream_codec")
         if was != H264:
             cmds.append((fmt(self.spec, "codec", {"x": H264}), False))
@@ -294,14 +299,22 @@ class Stream:
             if cmd.startswith("STMR SETMAINENCODERTYPE") and was == H265 and self.codec_back is None:
                 self.codec_back = H265
             await asyncio.sleep(SETTLE)
+        self._push_unread()
         await self.reread(link, codec=True)
 
+    def _push_unread(self) -> None:
+        """The push was just turned on or off: what it read before is no longer so. Unknown until the box says."""
+        self.box.state.pop("rtmp", None)
+        self.box.state.pop("rtmp_status", None)
+
     async def end(self, link: Any) -> None:
-        """End: the push Off (the stream itself keeps running on the network, as the KanexPro app's End), then the
+        """End: the push Off (the stream itself keeps running on the network), then the
         user's H.265 back if Go live had switched it to H.264."""
         await self._set(link, fmt(self.spec, "rtmp", {"on": False}))
+        self._push_unread()
         await asyncio.sleep(SETTLE)
         if self.codec_back is not None:
+            await link.read_keys(["rtmp", "rtmp_status"])
             await self._set(link, fmt(self.spec, "codec", {"x": self.codec_back}))
             self.codec_back = None
             await asyncio.sleep(SETTLE)
@@ -314,6 +327,8 @@ class Stream:
         if p is None:
             raise StreamError("%s is set by hand on the device page (Configuration), not here" % name)
         want = dict(p["set"])
+        if self.box.state.get("rtmp") is None:
+            await link.read_keys(["rtmp"])
         pushing = bool(self.box.state.get("rtmp"))
         back = None
         if pushing and want.get("codec") == H265:
@@ -328,11 +343,16 @@ class Stream:
         await self.reread(link, everything=True)
 
     async def reread(self, link: Any, everything: bool = False, codec: bool = False) -> None:
-        await link.poll(["rtmp", "rtmp_status", "bitrate", "fps", "gop"] if everything else ["rtmp", "rtmp_status"])
+        """What a change has moved, read back: asked again while the box restarts its encoder (link.READ_AGAIN for all of
+        it). A box that stays silent is said so, and what was last read is not taken for its answer."""
+        until = time.monotonic() + wire.READ_AGAIN
+        answered = await link.read_keys(["rtmp", "rtmp_status"] + (["bitrate", "fps", "gop"] if everything else []), until)
         for r in self.spec["reads"]:
             if everything or r["key"] == "main_stream" or (codec and r["key"] == "codec"):
-                await self._read(link, r)
+                answered = await self._read(link, r, until) and answered
         self.track()
+        if not answered:
+            raise StreamError(wire.SILENT_AFTER)
 
 
 class WebPreview:
@@ -344,7 +364,8 @@ class WebPreview:
     URL_KEEP = 30.0
     TIMEOUT = 4.0
 
-    def __init__(self, session: Any, host: str, spec: Dict[str, Any], login: Optional[tuple] = None):
+    def __init__(self, session: Any, host: str, spec: Dict[str, Any], login: Optional[tuple] = None, link: Any = None):
+        self.link = link
         self.session, self.host, self.pv, self.login = session, host, spec["preview"], login
         self.url: Optional[str] = None
         self.url_at = 0.0
@@ -379,6 +400,14 @@ class WebPreview:
 
     async def picture(self) -> Optional[bytes]:
         try:
+            if self.link is not None and not self.link.proven:
+                try:
+                    async with self.link.lock:
+                        await self.link.prove()
+                except LinkError as err:
+                    self.url = None
+                    self.why = "No picture: %s" % err
+                    return None
             if self.url is None or time.monotonic() - self.url_at > self.URL_KEEP:
                 self.url, self.url_at = await self._find_url(), time.monotonic()
             if self.url is None:
@@ -393,6 +422,8 @@ class WebPreview:
             return data
         except (asyncio.TimeoutError, OSError, Exception) as err:
             self.url = None
+            if self.link is not None:
+                self.link.doubt()
             self.why = "No picture: offline" if isinstance(err, (asyncio.TimeoutError, OSError)) else "No picture"
             _LOGGER.debug("%s: preview: %s", self.host, type(err).__name__)
             return None

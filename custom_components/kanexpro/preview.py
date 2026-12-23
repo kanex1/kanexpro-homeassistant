@@ -1,4 +1,4 @@
-"""A live picture of an AV-over-IP source, asked of the encoder the way the KanexPro app asks it.
+"""A live picture of an AV-over-IP source, asked of the encoder itself.
 
 An encoder gives its picture on its own address:
   - :8080/?action=snapshot   its second stream: a new frame on every request, in under 0.1 s;

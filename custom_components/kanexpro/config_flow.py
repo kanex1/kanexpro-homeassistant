@@ -35,7 +35,8 @@ from .discovery import data as disc_data, identify, mac_of, norm_mac
 from .keep import NoProfile, async_profile
 from .preview import CONF_WEB_PASSWORD, CONF_WEB_USER, can_capture
 from . import stream as S
-from .link import LinkError, link_for
+from .link import LinkError, NotProven, link_for
+from .proof import NO, STARTING
 from .search import _found_models, async_offer, async_search
 from .view import is_controller, listed
 
@@ -63,11 +64,16 @@ async def _try(profile: Dict[str, Any], data: Dict[str, Any]) -> None:
             return
         except LinkError as err:
             _LOGGER.info("add %s %s:%s, try %d of %d: %s", profile.get("model"), data[CONF_HOST], data[CONF_PORT], n, TRIES, err)
-            if n == TRIES:
+            if n == TRIES or (isinstance(err, NotProven) and err.why == NO):
                 raise
         finally:
             await link.close()
         await asyncio.sleep(TRY_PAUSE)
+
+
+def _why(err: Exception) -> str:
+    """The form's words for a box that could not be added (strings.json error)."""
+    return {NO: "not_that_model", STARTING: "still_starting"}.get(getattr(err, "why", ""), "cannot_connect")
 
 
 class KanexProFlow(config_entries.ConfigFlow, domain=DOMAIN):
@@ -136,8 +142,8 @@ class KanexProFlow(config_entries.ConfigFlow, domain=DOMAIN):
         assert self.profile is not None
         try:
             await _try(self.profile, data)
-        except LinkError:
-            errors["base"] = "cannot_connect"
+        except LinkError as err:
+            errors["base"] = _why(err)
         else:
             title = "%s %s" % (self.model, data.get(CONF_BOX) or data[CONF_HOST])
             return self.async_create_entry(title=title, data=data)
@@ -368,8 +374,8 @@ class KanexProFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 try:
                     self.profile = await async_profile(self.hass, self.model, load_profile)
                     await _try(self.profile, dict(entry.data, **{CONF_HOST: host}))
-                except (LinkError, NoProfile):
-                    errors["base"] = "cannot_connect"
+                except (LinkError, NoProfile) as err:
+                    errors["base"] = _why(err)
             if not errors:
                 def title(e: Any) -> str:
                     return e.title.replace(old, host) if old and old in (e.title or "").split() else e.title

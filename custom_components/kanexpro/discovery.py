@@ -1,8 +1,8 @@
 """Which KanexPro model a box on the network is, read-only, before Home Assistant shows a card for it.
 
 The maker prefix a DHCP request carries (6C:DF:FB) is on other brands' boxes too, so a prefix or an announced name only
-starts the look; the card shows only when the box answers as one of our models. The look is the same one the KanexPro
-app makes when a box is plugged in: which ports open, what the box says by itself when a port opens, its web page's
+starts the look; the card shows only when the box answers as one of our models. The look asks nothing
+that changes a box: which ports open, what the box says by itself when a port opens, its web page's
 title (no login), its announced name, and its answer to the read-only identity questions ("r ..." / "get ..." reads,
 "cr status", "ID?"). It never logs in, never sends to 21, 22, 24 or 25, and never sends a setting.
 
@@ -169,7 +169,7 @@ async def _greeting(host: str, port: int, turn: _turn) -> str:
 
 def may_ask(cmd: str, port: int, quiet: List[int], reads: Any = ()) -> bool:
     """Only a read is ever sent: "r ..." / "get ...", "cr status", "ID?" and the identity questions in fingerprints.dat
-    (reads: each a read the KanexPro app asks a box it does not know yet); never on a quiet port."""
+    (reads: each a read that is safe on a box not known yet); never on a quiet port."""
     return bool(re.match(r"(?i)^(r|get)\s", cmd) or cmd in ("cr status", "ID?") or cmd in (reads or ())) and port not in quiet
 
 
@@ -313,7 +313,7 @@ def _is_power(i: Dict[str, Any]) -> bool:
 
 def _rank(i: Dict[str, Any], obs: Dict[str, Any], fps: List[Dict[str, Any]]) -> int:
     """When this question goes: the power read, then the questions of models that greet as this box did, then those nothing seen says
-    anything about, then the rest. None is dropped (the KanexPro app has the same rule)."""
+    anything about, then the rest. None is dropped."""
     if _is_power(i):
         return 0
     k, best = ident_key(i), 3

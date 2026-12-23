@@ -1,4 +1,4 @@
-"""Put a display in a room from the KanexPro page, the way the KanexPro app puts a box in a group.
+"""Put a display in a room from the KanexPro page.
 
 A room is a Home Assistant area (no store of our own): the page's Rooms tab, kanexpro.route with area_id, voice and
 every other Home Assistant list use the same one. The display is found the way rename.py finds it (one display = its
