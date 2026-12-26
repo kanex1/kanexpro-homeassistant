@@ -23,7 +23,7 @@ The first time, Home Assistant asks you to connect a GitHub account (once per ho
 ## Add a box
 
 1. Settings > Devices & services > Add integration > **KanexPro**.
-2. Pick the model.
+2. Choose **Type an IP address**, then pick the model. (Or **Search the network**: each box it finds shows under Discovered.)
 3. Enter the box's IP address (the port is filled in). A box controlled through its controller (AV-over-IP encoders and decoders) asks for the controller's IP address and the box's number in the controller's list.
 4. Setting up only reads the box; nothing on it is changed. The device and its entities then appear under the integration.
 
