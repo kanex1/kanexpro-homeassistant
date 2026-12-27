@@ -1,6 +1,6 @@
 {
  "model": "AVO-IPSDV-ENC",
- "version": "1.0.28",
+ "version": "1.0.30",
  "wire": {
   "end": "\r\n",
   "port": 23,

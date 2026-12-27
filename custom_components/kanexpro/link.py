@@ -407,7 +407,7 @@ class Link:
 
     async def once_more(self, go: Callable[[], Any]) -> Any:
         """go, with the link already held, and once more on a new connection if a streaming encoder closed this one instead
-        of answering (seen once on a real box, 12-23). Only for a line that names its value outright: sent twice, it leaves the
+        of answering. Only for a line that names its value outright: sent twice, it leaves the
         box as sent once. No other model, and no press of a button, is sent twice."""
         try:
             return await go()

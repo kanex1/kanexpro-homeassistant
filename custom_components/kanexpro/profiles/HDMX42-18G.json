@@ -1,6 +1,6 @@
 {
  "model": "HDMX42-18G",
- "version": "1.0.65",
+ "version": "1.0.67",
  "wire": {
   "end": "\r",
   "port": 23,

@@ -1,6 +1,6 @@
 {
  "model": "MMX-16X16AUD",
- "version": "1.0.92",
+ "version": "1.0.95",
  "wire": {
   "end": "!",
   "port": 8000,

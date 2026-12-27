@@ -546,15 +546,23 @@ async def _box_preset(hass: HomeAssistant, call: ServiceCall) -> ServiceResponse
         raise ServiceValidationError("No preset called %s" % call.data["name"])
     reg = er.async_get(hass)
     num = re.fullmatch(r"(?:matrix\s+)?presets?\s*(\d+)", name)
+    have: Dict[str, List[int]] = {}
     for eid in _box_buttons(hass, call):
         ent = reg.async_get(eid)
         st = hass.states.get(eid)
         if ent and ent.platform == DOMAIN and ent.domain == "button" and st is not None:
             nm = str(st.attributes.get("friendly_name") or "").lower()
+            own = re.search(r"-(?:matrix_)?preset_(\d+)$", ent.unique_id or "") if num else None
+            entry = hass.config_entries.async_get_entry(ent.config_entry_id) if own and ent.config_entry_id else None
+            if own and entry is not None:
+                have.setdefault(str(entry.data.get("model") or entry.title), []).append(int(own.group(1)))
             by_num = bool(num) and re.search(r"-(?:matrix_)?preset_%s$" % num.group(1), ent.unique_id or "") is not None
             if by_num or nm.endswith(name):
                 await hass.services.async_call("button", "press", {"entity_id": eid}, blocking=True)
                 return {"displays": {}} if call.return_response else None
+    if have:
+        raise ServiceValidationError("No preset called %s: %s" % (call.data["name"], ", ".join(
+            "%s has presets %d to %d" % (m, min(n), max(n)) for m, n in sorted(have.items()))))
     raise ServiceValidationError("No preset called %s" % call.data["name"])
 
 

@@ -1,6 +1,6 @@
 {
  "model": "EXT-USB2IP",
- "version": "1.0.25",
+ "version": "1.0.28",
  "box_only": true,
  "wire": {
   "port": 80

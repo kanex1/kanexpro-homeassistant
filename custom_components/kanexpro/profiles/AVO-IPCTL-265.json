@@ -1,6 +1,6 @@
 {
  "model": "AVO-IPCTL-265",
- "version": "1.0.89",
+ "version": "1.0.92",
  "wire": {
   "end": "\r\n",
   "port": 23,
@@ -569,7 +569,7 @@
      "Name": "x",
      "Bool": false,
      "Lo": 1,
-     "Hi": 30,
+     "Hi": 10,
      "Words": [
       "01",
       "02",
@@ -580,27 +580,7 @@
       "07",
       "08",
       "09",
-      "10",
-      "11",
-      "12",
-      "13",
-      "14",
-      "15",
-      "16",
-      "17",
-      "18",
-      "19",
-      "20",
-      "21",
-      "22",
-      "23",
-      "24",
-      "25",
-      "26",
-      "27",
-      "28",
-      "29",
-      "30"
+      "10"
      ]
     }
    ]
@@ -7709,206 +7689,6 @@
    "op": "matrix_preset",
    "fixed": {
     "x": 10
-   },
-   "group": "Presets"
-  },
-  {
-   "name": "matrix_preset_11",
-   "label": "Matrix presets 11",
-   "kind": "trigger",
-   "op": "matrix_preset",
-   "fixed": {
-    "x": 11
-   },
-   "group": "Presets"
-  },
-  {
-   "name": "matrix_preset_12",
-   "label": "Matrix presets 12",
-   "kind": "trigger",
-   "op": "matrix_preset",
-   "fixed": {
-    "x": 12
-   },
-   "group": "Presets"
-  },
-  {
-   "name": "matrix_preset_13",
-   "label": "Matrix presets 13",
-   "kind": "trigger",
-   "op": "matrix_preset",
-   "fixed": {
-    "x": 13
-   },
-   "group": "Presets"
-  },
-  {
-   "name": "matrix_preset_14",
-   "label": "Matrix presets 14",
-   "kind": "trigger",
-   "op": "matrix_preset",
-   "fixed": {
-    "x": 14
-   },
-   "group": "Presets"
-  },
-  {
-   "name": "matrix_preset_15",
-   "label": "Matrix presets 15",
-   "kind": "trigger",
-   "op": "matrix_preset",
-   "fixed": {
-    "x": 15
-   },
-   "group": "Presets"
-  },
-  {
-   "name": "matrix_preset_16",
-   "label": "Matrix presets 16",
-   "kind": "trigger",
-   "op": "matrix_preset",
-   "fixed": {
-    "x": 16
-   },
-   "group": "Presets"
-  },
-  {
-   "name": "matrix_preset_17",
-   "label": "Matrix presets 17",
-   "kind": "trigger",
-   "op": "matrix_preset",
-   "fixed": {
-    "x": 17
-   },
-   "group": "Presets"
-  },
-  {
-   "name": "matrix_preset_18",
-   "label": "Matrix presets 18",
-   "kind": "trigger",
-   "op": "matrix_preset",
-   "fixed": {
-    "x": 18
-   },
-   "group": "Presets"
-  },
-  {
-   "name": "matrix_preset_19",
-   "label": "Matrix presets 19",
-   "kind": "trigger",
-   "op": "matrix_preset",
-   "fixed": {
-    "x": 19
-   },
-   "group": "Presets"
-  },
-  {
-   "name": "matrix_preset_20",
-   "label": "Matrix presets 20",
-   "kind": "trigger",
-   "op": "matrix_preset",
-   "fixed": {
-    "x": 20
-   },
-   "group": "Presets"
-  },
-  {
-   "name": "matrix_preset_21",
-   "label": "Matrix presets 21",
-   "kind": "trigger",
-   "op": "matrix_preset",
-   "fixed": {
-    "x": 21
-   },
-   "group": "Presets"
-  },
-  {
-   "name": "matrix_preset_22",
-   "label": "Matrix presets 22",
-   "kind": "trigger",
-   "op": "matrix_preset",
-   "fixed": {
-    "x": 22
-   },
-   "group": "Presets"
-  },
-  {
-   "name": "matrix_preset_23",
-   "label": "Matrix presets 23",
-   "kind": "trigger",
-   "op": "matrix_preset",
-   "fixed": {
-    "x": 23
-   },
-   "group": "Presets"
-  },
-  {
-   "name": "matrix_preset_24",
-   "label": "Matrix presets 24",
-   "kind": "trigger",
-   "op": "matrix_preset",
-   "fixed": {
-    "x": 24
-   },
-   "group": "Presets"
-  },
-  {
-   "name": "matrix_preset_25",
-   "label": "Matrix presets 25",
-   "kind": "trigger",
-   "op": "matrix_preset",
-   "fixed": {
-    "x": 25
-   },
-   "group": "Presets"
-  },
-  {
-   "name": "matrix_preset_26",
-   "label": "Matrix presets 26",
-   "kind": "trigger",
-   "op": "matrix_preset",
-   "fixed": {
-    "x": 26
-   },
-   "group": "Presets"
-  },
-  {
-   "name": "matrix_preset_27",
-   "label": "Matrix presets 27",
-   "kind": "trigger",
-   "op": "matrix_preset",
-   "fixed": {
-    "x": 27
-   },
-   "group": "Presets"
-  },
-  {
-   "name": "matrix_preset_28",
-   "label": "Matrix presets 28",
-   "kind": "trigger",
-   "op": "matrix_preset",
-   "fixed": {
-    "x": 28
-   },
-   "group": "Presets"
-  },
-  {
-   "name": "matrix_preset_29",
-   "label": "Matrix presets 29",
-   "kind": "trigger",
-   "op": "matrix_preset",
-   "fixed": {
-    "x": 29
-   },
-   "group": "Presets"
-  },
-  {
-   "name": "matrix_preset_30",
-   "label": "Matrix presets 30",
-   "kind": "trigger",
-   "op": "matrix_preset",
-   "fixed": {
-    "x": 30
    },
    "group": "Presets"
   },

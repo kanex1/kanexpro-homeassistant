@@ -1,6 +1,6 @@
 {
  "model": "CR-TOUCH4A",
- "version": "1.0.95",
+ "version": "1.0.98",
  "wire": {
   "end": "\r\n",
   "port": 6971,
