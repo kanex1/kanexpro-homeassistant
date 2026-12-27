@@ -31,9 +31,9 @@ from homeassistant.helpers import selector
 
 from .const import CONF_BOX, CONF_CONNECT, CONF_MODEL, CONF_POLL, CONF_ROLE, DEFAULT_POLL, DOMAIN, entry_role
 from .core import CONNECT_BOX, CONNECT_CONTROLLER, load_profile, make_box, models
-from .discovery import data as disc_data, identify, mac_of, norm_mac
+from .discovery import data as disc_data, identify, mac_of, neighbours, norm_mac
 from .keep import NoProfile, async_profile
-from .places import async_places, went, whose
+from .places import async_move, async_places, boxes_of, own_mac, went, whose
 from .preview import CONF_WEB_PASSWORD, CONF_WEB_USER, can_capture
 from . import stream as S
 from .link import LinkError, NotProven, link_for
@@ -205,15 +205,16 @@ class KanexProFlow(config_entries.ConfigFlow, domain=DOMAIN):
         """A box seen on the network: identify it read-only, then a card only for one of our models."""
         if not host or ":" in host or host.startswith("169.254."):
             return self.async_abort(reason="not_kanexpro")
+        sure = self.source == config_entries.SOURCE_DHCP
+        if not sure:
+            there = own_mac((await neighbours(self.hass)).get(host))
+            mac, sure = there or mac, bool(there)
         await self.async_set_unique_id(mac or "host-%s" % host)
-        moved = await self._moved(host, mac)
+        moved = await self._moved(host, mac, sure)
         if moved is not None:
             return moved
         self._abort_if_unique_id_configured()
-        here = self._entries_at(host)
-        if here:
-            if mac and not (here[0].unique_id or "").count(":") == 5:
-                self.hass.config_entries.async_update_entry(here[0], unique_id=mac)
+        if self._entries_at(host):
             return self.async_abort(reason="already_configured")
         if self._card_at(host):
             return self.async_abort(reason="already_in_progress")
@@ -221,19 +222,50 @@ class KanexProFlow(config_entries.ConfigFlow, domain=DOMAIN):
         d = await self.hass.async_add_executor_job(disc_data)
         return await self._identified(host, mac, name, d, inst)
 
-    async def _moved(self, host: str, mac: str):
-        """A box already set up, told by its address or its MAC (places.py): nothing to add. At a new address, that entry
-        and every box set up through it (a controller's encoders and decoders) get it. A name that leads here is kept."""
-        p = whose(await async_places(self.hass), host, mac)
-        if p is None or p.host == host:
+    async def _moved(self, host: str, mac: str, sure: bool = True):
+        """A box already set up, told by its address or its MAC (places.py): nothing to add. At a new address, its entry and
+        those set up through it (a controller's encoders and decoders) get it. A name that leads here is kept.
+        sure: the MAC is known to be the one at this address."""
+        places = await async_places(self.hass)
+        p = whose(places, host, mac)
+        if p is None or (p.host == host and not p.stray):
             return None
-        by_id = any(e.unique_id == mac and e.data.get(CONF_HOST) == p.host for e in self._async_current_entries(include_ignore=False))
-        if went(p, host, mac) or (mac and by_id and not p.named and self.source != config_entries.SOURCE_INTEGRATION_DISCOVERY):
-            for e in self._async_current_entries(include_ignore=False):
-                if str(e.data.get(CONF_HOST) or "").strip() == p.host:
-                    self.hass.config_entries.async_update_entry(e, data=dict(e.data, **{CONF_HOST: host}))
-                    self.hass.config_entries.async_schedule_reload(e.entry_id)
+        by_id = p.by_mac and p.mac == own_mac(mac) and not p.named and self.source != config_entries.SOURCE_INTEGRATION_DISCOVERY
+        if (went(p, host, mac) or (by_id and not await self._answers(p))) and (sure or await self._only_one_there(host, p, places)):
+            async_move(self.hass, p, host)
         return self.async_abort(reason="already_configured")
+
+    async def _answers(self, p: Any) -> bool:
+        """The box still answers where it is set up (on the connection it already has)."""
+        entry = self.hass.config_entries.async_get_entry(p.ids[0])
+        coord = getattr(entry, "runtime_data", None) if p.live else None
+        if coord is None:
+            return False
+        try:
+            await coord.link.poll()
+        except LinkError:
+            return False
+        return True
+
+    async def _only_one_there(self, host: str, p: Any, places: List[Any]) -> bool:
+        """With no MAC to go by: the box at this address answers as this model, and no other of that model is set up."""
+        if any(q is not p and q.model == p.model for q in places):
+            return False
+        d = await self.hass.async_add_executor_job(disc_data)
+        try:
+            res = await identify(host, "", "", d)
+        except Exception:
+            return False
+        return p.model in await self.hass.async_add_executor_job(_found_models, res, d["fps"])
+
+    async def _back_home(self, host: str, mac: str, cands: List[str]) -> bool:
+        """The box found here is one whose entries sit at another box's address (places.py, a stray): they get this address.
+        Only when there is no doubt which: one such box of this model, and no other MAC known for it."""
+        lost = [p for p in await async_places(self.hass) if p.stray and p.model in cands and (not p.mac or not own_mac(mac) or p.mac == own_mac(mac))]
+        if len(lost) != 1:
+            return False
+        async_move(self.hass, lost[0], host)
+        return True
 
     async def _identified(self, host: str, mac: str, name: str, d: Dict[str, Any], inst: str = ""):
         try:
@@ -244,6 +276,8 @@ class KanexProFlow(config_entries.ConfigFlow, domain=DOMAIN):
         cands = await self.hass.async_add_executor_job(_found_models, res, d["fps"])
         if not cands:
             return self.async_abort(reason="not_kanexpro")
+        if await self._back_home(host, mac, cands):
+            return self.async_abort(reason="already_configured")
         ctl = _controller_of(cands[0], d["controllers"])
         if ctl:
             busy = [f for f in self._async_in_progress(include_uninitialized=True) if (f.get("context") or {}).get("kanexpro_model") == ctl]
@@ -291,6 +325,8 @@ class KanexProFlow(config_entries.ConfigFlow, domain=DOMAIN):
             return moved
         self._abort_if_unique_id_configured()
         if self._entries_at(host):
+            return self.async_abort(reason="already_configured")
+        if await self._back_home(host, mac, cands):
             return self.async_abort(reason="already_configured")
         if self._card_at(host):
             return self.async_abort(reason="already_in_progress")
@@ -355,12 +391,14 @@ class KanexProFlow(config_entries.ConfigFlow, domain=DOMAIN):
                                     description_placeholders={"name": f["name"], "models": ", ".join(cands)})
 
     async def async_step_reconfigure(self, user_input: Optional[Dict[str, Any]] = None):
-        """Reconfigure: the box's new IP address. That entry and every entry set up at the old address (a controller's
-        encoders and decoders) move to it, as a box found again by its MAC does (_moved). The unique ids are kept, so every
+        """Reconfigure: the box's new IP address. That entry and the others of the same box (a controller's encoders and
+        decoders) move to it, as a box found again by its MAC does (_moved). The unique ids are kept, so every
         entity id, its history and its room stay. Only a connect + one read at the new address is sent; nothing is set."""
         entry = self._get_reconfigure_entry()
         old = entry.data.get(CONF_HOST) or ""
-        with_it = [e for e in self._async_current_entries(include_ignore=False) if e.entry_id != entry.entry_id and e.data.get(CONF_HOST) == old]
+        controllers = (await self.hass.async_add_executor_job(disc_data))["controllers"]
+        here = [e for e in self._async_current_entries(include_ignore=False) if e.data.get(CONF_HOST) == old]
+        with_it = [e for es in boxes_of(here, controllers) if entry in es for e in es if e is not entry]
         errors: Dict[str, str] = {}
         if user_input is not None:
             host = (user_input.get(CONF_HOST) or "").strip()

@@ -6,7 +6,7 @@ import os
 from homeassistant.config_entries import SOURCE_INTEGRATION_DISCOVERY, ConfigEntry
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ConfigEntryError
+from homeassistant.exceptions import ConfigEntryError, ConfigEntryNotReady
 from homeassistant.helpers import config_validation as cv, device_registry as dr, discovery_flow
 
 from .const import CONF_BOX, CONF_CONNECT, CONF_MODEL, CONF_POLL, CONF_ROLE, DEFAULT_POLL, DOMAIN, PLATFORMS
@@ -17,6 +17,7 @@ from .health import firmware_text
 from .keep import NoProfile, async_profile
 from .orphans import drop_orphans
 from .panel import async_setup_frontend, sync_panels
+from .places import async_is_stray
 from .search import async_start as start_search, async_start_serial
 from .services import async_setup_services
 from .view import listed
@@ -37,6 +38,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         raise ConfigEntryError(str(e)) from None
     await async_setup_frontend(hass, await hass.async_add_executor_job(_version))
     sync_panels(hass)
+    if await async_is_stray(hass, entry):
+        raise ConfigEntryNotReady("another box is at %s; this one gets its own address when it is found. To set it now: Reconfigure" % entry.data[CONF_HOST])
     box = make_box(profile, entry.data.get(CONF_CONNECT), entry.data[CONF_HOST], entry.data.get(CONF_BOX), entry.data.get(CONF_ROLE))
     poll = entry.options.get(CONF_POLL, DEFAULT_POLL)
     coord = KanexProCoordinator(hass, entry, box, entry.data[CONF_HOST], entry.data[CONF_PORT], poll)
