@@ -1,12 +1,42 @@
 {
  "model": "SW-5X1PS-70M",
- "version": "1.0.89",
+ "version": "1.0.93",
  "wire": {
   "end": "\r\n",
   "port": 8000,
   "quiet": 0.3,
-  "timeout": 1.5
+  "timeout": 1.5,
+  "shared": true,
+  "says_back": true
  },
+ "fast": [
+  "power",
+  "source",
+  "mute"
+ ],
+ "after": {
+  "route": [],
+  "layout": [],
+  "out_volume": [],
+  "out_mute": [],
+  "in_volume": [],
+  "in_mute": [],
+  "avmute": [],
+  "freeze": [],
+  "border": [],
+  "mix": [],
+  "delay": [],
+  "resolution": [],
+  "hdcp": [],
+  "in_hdcp": [],
+  "edid": [],
+  "out_enable": [],
+  "volume_step": [
+   "volume",
+   "mute"
+  ]
+ },
+ "prompt": true,
  "refuse": {
   "re": "(\\b[eE][rR][rR][oO][rR]\\b|\\b[eE][rR][rR]\\b|[uU][nN][kK][nN][oO][wW][nN]|[iI][nN][vV][aA][lL][iI][dD]|[iI][lL][lL][eE][gG][aA][lL]|\\b[fF][aA][iI][lL]([eE][dD]|[uU][rR][eE])?\\b|[nN][oO][tT] [sS][uU][pP][pP][oO][rR][tT]|[uU][nN][sS][uU][pP][pP][oO][rR][tT][eE][dD]|[oO][uU][tT] [oO][fF] [rR][aA][nN][gG][eE]|[cC][oO][mM][mM][aA][nN][dD] [nN][oO][tT] [fF][oO][uU][nN][dD]|[pP][oO][wW][eE][rR] [iI][sS] [oO][fF][fF]|[nN][oO][tT] [rR][eE][aA][dD][yY])",
   "names": [

@@ -1,6 +1,6 @@
 {
  "model": "EXT-AVIP4K-KVM",
- "version": "1.0.8",
+ "version": "1.0.13",
  "box_only": true,
  "wire": {
   "port": 80
@@ -65,13 +65,6 @@
     "Verb": "set keep ratio",
     "Args": [
      "keep ratio"
-    ],
-    "Read": "get settings"
-   },
-   "hdcp_off": {
-    "Verb": "set close system mode",
-    "Args": [
-     "close system mode"
     ],
     "Read": "get settings"
    },
@@ -315,23 +308,6 @@
     ],
     "read": "get settings",
     "key": "keep ratio"
-   },
-   {
-    "name": "closed_system",
-    "label": "Closed system (no HDCP out)",
-    "kind": "combo",
-    "op": "hdcp_off",
-    "arg": "close system mode",
-    "choices": [
-     "Off",
-     "On"
-    ],
-    "vals": [
-     0,
-     1
-    ],
-    "read": "get settings",
-    "key": "close system mode"
    },
    {
     "name": "onscreen_info",

@@ -61,3 +61,8 @@ class KanexProEntity(CoordinatorEntity[KanexProCoordinator]):
         if self.ctl.get("ctlrow"):
             return row_value(self.coordinator.box, self.ctl)
         return self.coordinator.box.reading(self.ctl)
+
+    @property
+    def level_asked(self) -> bool:
+        """An output's level that is asked once a minute (levels.py): shown as the box said it, never as last sent."""
+        return self.ctl["name"] in self.coordinator.levels.names

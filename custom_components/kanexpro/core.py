@@ -14,6 +14,17 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROFILES = os.path.join(HERE, "profiles")
 PROMPT_RE = re.compile(r"^[A-Z][A-Z0-9]*>")
+LEVEL_SET = re.compile(r"^(set|s)( (?:output|input) \{(?:out|in)\} (?:audio )?(?:vol|gain)) \{\w+\}$")
+LEVEL_SAID = re.compile(r"\b(?:volume|gain):?\s*([+-]?\d+(?:\.\d+)?)\s*(?:dB)?\s*$", re.I)
+LEVEL_OF = re.compile(r"\b(?:in|out)\s+(?:ch)?(\d+)\s+(?:volume|gain)\b", re.I)
+ONE_PART = re.compile(r"\b(?:in|out|input|output|dante|line|speaker|mixer|dca)\b", re.I)
+LEVEL_ELSE = re.compile(r"\b(?:master|bluetooth|dca|mixer)\b", re.I)
+E00_RE = re.compile(r"^\s*E00\b")
+PROMPT_LEAD = re.compile(r"^(?:(?:[A-Z][A-Z0-9-]*)?>\s*)+")
+PROMPT_ONLY = re.compile(r"^(?:[A-Z][A-Z0-9-]*)?>$")
+SAID_BACK = re.compile(r"^(?:(?:[A-Z][A-Z0-9-]*)?>\s*)*(?:get|set|status|help|power|r|s)\b")
+STEP_OPS = ("source_key", "display_key", "hdbt_display_key", "bt_transport")
+STANDBY_SAID = re.compile(r"^\s*power\s*(?::|\bis\b)?\s*off\s*$", re.I)
 DEFAULT_ON = r"^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
 
 
@@ -153,6 +164,7 @@ class Box:
         self.p = profile
         self.wire = profile["wire"]
         self.ops = profile["ops"]
+        self.shared = bool(self.wire.get("shared"))
         self.role = role or ("dec" if self.wire.get("set_as") else None)
         self.boxn: Optional[str] = None
         if self.wire.get("box"):
@@ -292,12 +304,178 @@ class Box:
             args[ctl["value"]] = ctl["choices"].index(value) + ctl["lo"]
         return self.fmt(ctl["op"], args)
 
+    def level_ask(self, ctl: Dict[str, Any]) -> Optional[str]:
+        """The box's own question for a level its regular reads leave out, or None (it has none, or a read reports it)."""
+        if ctl.get("kind") != "knob" or ctl.get("key") or ctl.get("event"):
+            return None
+        mt = LEVEL_SET.match((self.ops.get(ctl.get("op")) or {}).get("Cmd") or "")
+        if not mt:
+            return None
+        words = mt.group(2)
+        for k, v in (ctl.get("fixed") or {}).items():
+            words = words.replace("{%s}" % k, str(v))
+        return None if "{" in words else ("r" if mt.group(1) == "s" else "get") + words
+
+    def level_in(self, ctl: Dict[str, Any], lines: List[str]) -> Optional[float]:
+        """The level the box says in these lines, or None: a stray E00 beside it is passed over, a line that names another
+        output or a number outside the control's range is not this level."""
+        lines = [x for x in lines if not E00_RE.match(x)]
+        if self.refused(lines):
+            return None
+        fixed = ctl.get("fixed") or {}
+        own = fixed.get("out", fixed.get("in"))
+        if self.shared:
+            lines = [x for x in reversed(lines) if self._level_of(ctl, x)]
+        for line in lines:
+            mt = LEVEL_SAID.search(line)
+            of = LEVEL_OF.search(line)
+            if not mt or (of and own is not None and int(of.group(1)) != int(own)):
+                continue
+            v = float(mt.group(1))
+            if ctl["min"] <= v <= ctl["max"]:
+                return v
+        return None
+
+    def _level_of(self, ctl: Dict[str, Any], line: str) -> bool:
+        """This line can be this output's (or input's) own level: not the master's, not an input's for an output, and not one
+        that carries another output's name ("Line out left" for the speaker's left)."""
+        out = "out" in (ctl.get("fixed") or {})
+        if LEVEL_ELSE.search(line) or re.search(r"\b(?:in|input)\b" if out else r"\b(?:out|output)\b", line, re.I):
+            return False
+        if not out or LEVEL_OF.search(line):
+            return True
+
+        def words(t: str) -> List[str]:
+            return [w for w in re.findall(r"[a-z]+|\d+", t.lower()) if w not in ("out", "output", "ch", "volume", "gain", "set")]
+        names = [words(x) for x in self.p["outputs"]]
+        said = words(line)
+        fits = [i + 1 for i, nm in enumerate(names) if nm and all(w in said for w in nm)]
+        return not fits or int(ctl["fixed"]["out"]) in fits
+
+    def step(self, ctl: Optional[Dict[str, Any]]) -> bool:
+        """A step or a key press, not a line that names where the box ends up."""
+        op = (ctl or {}).get("op") or ""
+        return op.endswith("_step") or op in STEP_OPS
+
+    def read_key(self, ctl: Dict[str, Any]) -> Optional[str]:
+        """The reading that shows what this control changes: its own, or the one its buttons share."""
+        if ctl.get("key"):
+            return ctl["key"]
+        if ctl.get("op") == "route" and (ctl.get("fixed") or {}).get("out") == 0:
+            return "routes"
+        return "power" if ctl.get("op") == "power" else None
+
+    def _as_asked(self, ctl: Dict[str, Any], value: Any) -> Optional[bool]:
+        """The readings now hold what this control was set to; None: they do not say."""
+        key = self.read_key(ctl)
+        if not ctl.get("key"):
+            now = self.state.get(key) if key else None
+            if key == "power":
+                want = (ctl.get("fixed") or {}).get("on")
+                return None if now is None or want is None else now is bool(want)
+            if key == "routes" and isinstance(now, dict) and value in (ctl.get("choices") or []):
+                want = ctl["choices"].index(value) + ctl["lo"]
+                return all(now.get(str(o)) == want for o in range(1, len(self.p["outputs"]) + 1))
+            return None
+        now = self.reading(ctl)
+        if now is None:
+            return None
+        if ctl["kind"] == "toggle":
+            return now is bool(value)
+        if ctl["kind"] == "knob":
+            return float(now) == float(int(round(float(value))))
+        return now == value if ctl["kind"] == "combo" else None
+
+    def _heard(self, key: str, lines: List[str]) -> Dict[str, Any]:
+        """What these lines alone say of this reading."""
+        kept, self.state = self.state, {}
+        try:
+            for a in self.asks():
+                for qn in a["qs"]:
+                    q = self.qs[qn["q"] - 1]
+                    if q.get("key") == key and q["kind"] not in ("table", "ctl"):
+                        self.parse(q, qn.get("n"), lines)
+            return self.state
+        finally:
+            self.state = kept
+
+    def took(self, ctl: Dict[str, Any], value: Any, lines: List[str]) -> List[str]:
+        """The lines that are the box's own yes to this change: they name it and the value asked for. Whatever stands beside
+        them, somebody else's refusal too, is not about it. None of them: this answer does not say that it was taken."""
+        lines = [x for x in lines if not E00_RE.match(x)]
+        key = self.read_key(ctl)
+
+        def says(some: List[str]) -> bool:
+            if key:
+                kept = self.state
+                self.state = self._heard(key, some)
+                try:
+                    return self._as_asked(ctl, value) is True
+                finally:
+                    self.state = kept
+            if ctl["kind"] == "knob":
+                return self.level_in(ctl, some) == float(int(round(float(value))))
+            words = (self.p.get("says") or {}).get(ctl.get("op"))
+            return bool(words) and any(x.lower() == words.replace("{x}", str((ctl.get("fixed") or {}).get("x"))) for x in some)
+        if key == "routes" and not ctl.get("key"):
+            return lines if says(lines) else []
+        return [x for x in lines if says([x])]
+
+    def hear(self, ask: Dict[str, Any], raw: str) -> Dict[str, Any]:
+        """read, and what this reply alone said."""
+        kept, self.state = self.state, {}
+        try:
+            self.read(ask, raw)
+            new = self.state
+        finally:
+            self.state = kept
+        self._keep(new)
+        return new
+
+    def _keep(self, new: Dict[str, Any]) -> None:
+        for k, v in new.items():
+            self.state[k] = {**self.state[k], **v} if isinstance(v, dict) and isinstance(self.state.get(k), dict) else v
+
+    def take(self, key: str, lines: List[str]) -> None:
+        """The box's own yes to a change (took) into the readings: it holds the value asked for."""
+        self._keep(self._heard(key, lines))
+
+    def said_back(self, raw: str, cmd: str) -> bool:
+        """This box says every command back, and ours is among these lines: what clean_reply keeps is our own answer."""
+        return bool(self.wire.get("says_back")) and any(PROMPT_LEAD.sub("", x.strip()).lower() == cmd.strip().lower() for x in raw.replace("\r", "").split("\n"))
+
+    def own_part(self, raw: str, cmd: str) -> str:
+        """A box whose answer ends at its prompt (profile "prompt"): our own part of what every line gets, once it is whole: the command
+        said back on a line of its own, then all up to the next prompt (a word or nothing, then ">", first on its line). "": not there yet."""
+        if not self.p.get("prompt"):
+            return ""
+        mt = re.search(r"(?:^|[\n>])(%s[ ]*\n(?:.*?\n)??)[A-Z0-9]*>" % re.escape(cmd.strip()), raw.replace("\r", "").replace("\0", ""), re.I | re.S)
+        return mt.group(1) if mt else ""
+
+    def parts(self, ask: Dict[str, Any], raw: str) -> int:
+        """How many readings these lines hold for this read: more than before, and its answer is still coming."""
+        kept, self.state = self.state, {}
+        try:
+            self.read(ask, raw)
+            return sum(len(v) if isinstance(v, dict) else 1 for v in self.state.values())
+        finally:
+            self.state = kept
+
+    def checked(self, ctl: Dict[str, Any], value: Any, new: Dict[str, Any]) -> Optional[bool]:
+        """What was just read says the change is there (True), is not (False), or does not say (None)."""
+        kept, self.state = self.state, new
+        try:
+            return self._as_asked(ctl, value)
+        finally:
+            self.state = kept
+
     @staticmethod
-    def own_lines(raw: str, cmd: str) -> List[str]:
+    def own_lines(raw: str, cmd: str, says_back: bool = False) -> List[str]:
         """The lines that answer cmd. A shared console (Home's AVO-IPCTL-265HD) prints every client's command and answer
         on every connection, so another client's '[ERROR] unknown parameter' can land in our reply window and read as our
         set refused (12-05: 'refused: SET DEC 2 OUTPUT MUTE OFF' while the unit said [SUCCESS]). When the reply holds our
-        own echoed command, only the lines after its last echo, up to the next prompt, are ours; with no echo, all of it."""
+        own echoed command, only the lines after its last echo, up to the next prompt, are ours; with no echo, all of it.
+        says_back: this box always says a command back, so an answer behind another command only is not ours at all."""
         lines = raw.replace("\r", "").split("\n")
         want = cmd.strip().lower()
 
@@ -310,17 +488,19 @@ class Box:
 
         echo = [i for i, line in enumerate(lines) if want and bare(line).lower() == want]
         if not echo:
-            return lines
-        out = []
+            return [] if says_back and any(SAID_BACK.match(x.strip()) for x in lines) else lines
+        out: List[str] = []
         for line in lines[echo[-1] + 1:]:
             if PROMPT_RE.match(line.strip().lstrip(">").strip()):
+                break
+            if says_back and any(x.strip() for x in out) and (line.strip().startswith(">") or PROMPT_ONLY.match(line.strip()) or SAID_BACK.match(line.strip())):
                 break
             out.append(line)
         return out
 
     def clean_reply(self, raw: str, cmd: str) -> List[str]:
         out = []
-        for line in self.own_lines(raw, cmd):
+        for line in self.own_lines(raw, cmd, bool(self.wire.get("says_back"))):
             t = line.strip()
             while t.startswith(">"):
                 t = t[1:].strip()
@@ -333,6 +513,10 @@ class Box:
                         t = t[mt.end():].strip()
             if t and t.lower() != cmd.lower():
                 out.append(t)
+        if self.shared:
+            out = [x for x in out if not PROMPT_ONLY.match(x)]
+        if self.shared and "master" in cmd.lower().split():
+            out = [x for x in out if "master" in x.lower() or not ONE_PART.search(x)]
         return out
 
     def refused(self, lines: List[str]) -> bool:
@@ -357,6 +541,8 @@ class Box:
     def complete(self, ask: Dict[str, Any], raw: str) -> bool:
         """Every read the ask carries has its line (an early end to the reply window)."""
         lines = self.clean_reply(raw, ask["cmd"])
+        if self.shared and lines and not all(E00_RE.match(x) for x in lines):
+            lines = [x for x in lines if not E00_RE.match(x)]
         if lines and self.refuse.first(lines) is not None:
             return True
         want_join, got_join = set(), set()
@@ -402,6 +588,8 @@ class Box:
     def read(self, ask: Dict[str, Any], raw: str) -> None:
         """Read one ask's reply into the readings."""
         lines = self.clean_reply(raw, ask["cmd"])
+        if self.shared:
+            lines = [x for x in lines if not E00_RE.match(x)]
         if self.refused(lines):
             return
         for qn in ask["qs"]:

@@ -50,6 +50,11 @@ NO_SIGNAL = "No signal"
 _PUSHING = re.compile(r"push|connected|^on$|success|living|^live", re.I)
 _FAILED = re.compile(r"fail|error|disconnect|refus|timeout|^no$", re.I)
 PICK_EVERY = 4
+PUSH_KEYS, INPUT_KEYS = ["rtmp", "rtmp_status"], ["signal", "input"]
+SELDOM_KEYS = frozenset(("firmware", "serial_no", "mac", "ip_method", "ip_addr", "subnet", "gateway", "dns1", "dns2", "ntp", "ntp_port", "https",
+                         "dot1x", "close_mode", "hls_url", "hls2_url", "local_rtmp", "local_rtmp2"))
+SELDOM_EVERY = 600.0
+QUICK_EVERY, QUICK_FOR = 3.0, 60.0
 SETTLE = 0.5
 
 
@@ -162,6 +167,8 @@ def pick_of(read: Dict[str, Any], raw: str) -> Optional[int]:
     if not m:
         return None
     v = m.group(1).strip()
+    if read.get("int"):
+        return int(v)
     for i, r in enumerate(read["pick"]):
         if re.search(r, v, re.I):
             return i + read.get("base", 1)
@@ -224,19 +231,54 @@ class Stream:
         self.box = box
         self.spec = stream_of(box)
         self.polls = 0
+        self.seldom_at: Optional[float] = None
+        self.starting_since: Optional[float] = None
         self.live_since: Optional[float] = None
         self.last_error: Optional[str] = None
         self.codec_back: Optional[int] = None
 
-    async def poll(self, link: Any) -> None:
-        """The stream state every poll; codec, resolution and bitrate kind every PICK_EVERY polls (and the first)."""
+    async def poll(self, link: Any, shown: Any = None) -> None:
+        """One poll of the box, its own reads and the stream's. First the live state and the input, given to the entities at
+        once (shown); then the rest; the push again at the end. Codec, resolution and bitrate kind every PICK_EVERY polls, what
+        hardly ever changes every SELDOM_EVERY seconds. While a push is starting, only the push."""
+        quick = self.hurry()
+        await self._push(link)
+        if quick:
+            return
+        await link.poll(INPUT_KEYS)
+        if shown is not None:
+            shown()
+        seldom = self.seldom_at is None or time.monotonic() - self.seldom_at >= SELDOM_EVERY
+        first = set(PUSH_KEYS + INPUT_KEYS) | (set() if seldom else SELDOM_KEYS)
+        await link.poll([k for a in self.box.asks() for k in a["keys"] if k not in first])
         every = self.polls % PICK_EVERY == 0
         self.polls += 1
         for r in self.spec["reads"]:
-            if r["key"] != "main_stream" and not every:
-                continue
-            await self._read(link, r)
+            if r["key"] != "main_stream" and (seldom if r.get("seldom") else every):
+                await self._read(link, r)
+        if seldom:
+            self.seldom_at = time.monotonic()
+        await self._push(link)
+
+    async def _push(self, link: Any) -> None:
+        """Is it live: the push on or off, its status, and the main stream's state."""
+        await link.poll(PUSH_KEYS)
+        await self._read(link, next(r for r in self.spec["reads"] if r["key"] == "main_stream"))
         self.track()
+
+    def hurry(self) -> bool:
+        """A push was turned on and is not live yet: read it soon again (coordinator.py)."""
+        return self.starting_since is not None and time.monotonic() - self.starting_since < QUICK_FOR
+
+    def missed(self) -> None:
+        """The box did not answer a poll: it may come back changed, so the next one reads everything."""
+        self.seldom_at, self.polls = None, 0
+
+    async def read_back(self, link: Any, key: Optional[str]) -> None:
+        """After a control was set whose reading is one of the stream's own: what the box says now."""
+        for r in self.spec["reads"]:
+            if key == "stream_" + r["key"] and not await self._read(link, r, time.monotonic() + wire.READ_AGAIN):
+                raise LinkError(wire.SILENT_AFTER)
 
     async def _read(self, link: Any, r: Dict[str, Any], until: Optional[float] = None) -> bool:
         """One read into the readings; with until, asked again while the box says nothing. False: no answer."""
@@ -247,8 +289,14 @@ class Stream:
         return bool(raw.strip())
 
     def track(self) -> None:
-        """Live for: Home Assistant's own clock from the first Live read (the unit keeps no time for a push)."""
-        if live_state(self.box.state) == LIVE:
+        """Live for: Home Assistant's own clock from the first Live read (the unit keeps no time for a push). And since when
+        the push has been starting."""
+        now = live_state(self.box.state)
+        if now != STARTING:
+            self.starting_since = None
+        elif self.starting_since is None:
+            self.starting_since = time.monotonic()
+        if now == LIVE:
             if self.live_since is None:
                 self.live_since = time.time()
         else:
@@ -265,7 +313,7 @@ class Stream:
         record and every log: what is recorded is only that the push address was set."""
         async with link.lock:
             if secret:
-                raw = await link._send_raw(cmd)
+                raw = await link.once_more(lambda: link._send_raw(cmd))
                 shown = "STMR SETMAINRTMPURL_[<push address and stream key>]"
                 lines = self.box.clean_reply(raw, cmd)
                 if not lines or self.box.refuse.first(lines) is not None:
@@ -273,7 +321,7 @@ class Stream:
                     raise StreamError("The box did not take the push address")
                 link.health.reply(shown, "taken")
                 return
-            raw = await link._send(cmd)
+            raw = await link.once_more(lambda: link._send(cmd))
             lines = self.box.clean_reply(raw, cmd)
             if lines and self.box.refuse.first(lines) is not None:
                 link.health.refusal(cmd, raw)
@@ -344,11 +392,11 @@ class Stream:
 
     async def reread(self, link: Any, everything: bool = False, codec: bool = False) -> None:
         """What a change has moved, read back: asked again while the box restarts its encoder (link.READ_AGAIN for all of
-        it). A box that stays silent is said so, and what was last read is not taken for its answer."""
-        until = time.monotonic() + wire.READ_AGAIN
+        it, link.CODEC_AGAIN after Go live and End). A box that stays silent is said so, and what was last read is not taken for its answer."""
+        until = time.monotonic() + (wire.CODEC_AGAIN if codec else wire.READ_AGAIN)
         answered = await link.read_keys(["rtmp", "rtmp_status"] + (["bitrate", "fps", "gop"] if everything else []), until)
         for r in self.spec["reads"]:
-            if everything or r["key"] == "main_stream" or (codec and r["key"] == "codec"):
+            if (everything and not r.get("seldom")) or r["key"] == "main_stream" or (codec and r["key"] == "codec"):
                 answered = await self._read(link, r, until) and answered
         self.track()
         if not answered:

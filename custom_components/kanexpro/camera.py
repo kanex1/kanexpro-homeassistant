@@ -16,7 +16,9 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN, entry_role
 from .coordinator import KanexProCoordinator
-from .preview import CTL_PREVIEW, PREVIEW, SKIP_SNAP_S, Preview, capture_for, ctl_encoders, has_preview, ip_plain, link_local, web_login
+from .no_picture import NoPictureCamera, look
+from .preview import (CTL_PREVIEW, NO_SIGNAL_KIND, PREVIEW, SKIP_SNAP_S, Preview, capture_for, ctl_encoders, has_preview, ip_plain,
+                      link_local, placeholder, web_login)
 
 PARALLEL_UPDATES = 0
 
@@ -37,7 +39,19 @@ async def async_setup_entry(hass, entry, add):
     add(stream_entities(entry, "camera"))
 
 
-class KanexProPreview(CoordinatorEntity[KanexProCoordinator], Camera):
+class _EncoderCamera(NoPictureCamera):
+    """An encoder's frames: its firmware's "no signal" picture becomes KanexPro's still, any other stand-in no picture."""
+
+    async def _np_encoder(self, jpg, kind=""):
+        kind = kind or placeholder(jpg)
+        if kind == NO_SIGNAL_KIND:
+            return await self._np_show(None, True, {"signal": "no"})
+        if jpg is not None and (kind or await self.hass.async_add_executor_job(look, jpg)):
+            jpg = None
+        return await self._np_show(jpg, False if jpg is not None else None, {})
+
+
+class KanexProPreview(_EncoderCamera, CoordinatorEntity[KanexProCoordinator], Camera):
     _attr_has_entity_name = True
     _attr_name = "Preview"
     _attr_icon = "mdi:video-image"
@@ -50,16 +64,17 @@ class KanexProPreview(CoordinatorEntity[KanexProCoordinator], Camera):
         self._attr_unique_id = "%s-%s" % (uid, PREVIEW)
         self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, uid)}, manufacturer="KanexPro", model=coord.box.p["model"], name=entry.title)
         self.preview = Preview(entry.data.get(CONF_HOST) or coord.host)
+        self._np_start()
 
     async def async_camera_image(self, width=None, height=None):
-        return await self.preview.picture()
+        return await self._np_encoder(await self.preview.picture())
 
     @property
     def extra_state_attributes(self):
-        return self.preview.state()
+        return dict(self.preview.state(), **self._np_attrs())
 
 
-class KanexProCtlPreview(CoordinatorEntity[KanexProCoordinator], Camera):
+class KanexProCtlPreview(_EncoderCamera, CoordinatorEntity[KanexProCoordinator], Camera):
     """Encoder n's picture. An address Home Assistant can reach (not 169.254.x.x) is asked itself first, like an encoder on
     its own address; otherwise, or when that gives none, the controller's own web page makes it (preview.py CtlCapture):
     read only, one picture at a time per controller, at most one every 700 ms."""
@@ -80,6 +95,7 @@ class KanexProCtlPreview(CoordinatorEntity[KanexProCoordinator], Camera):
         self.model = coord.box.p.get("model")
         self._direct = None
         self._no_direct = (None, 0.0)
+        self._np_start()
 
     def _row(self):
         return ((getattr(self.coordinator.box, "ctl_seen", None) or {}).get("enc") or {}).get(self.n) or {}
@@ -104,11 +120,16 @@ class KanexProCtlPreview(CoordinatorEntity[KanexProCoordinator], Camera):
             return None
         jpg = await self._itself(row["ip"])
         if jpg is not None:
-            return jpg
-        return await capture_for(self.hass, self.host, self.login, self.model).picture(row["ip"], row.get("snap") or "")
+            return await self._np_encoder(jpg)
+        cap = capture_for(self.hass, self.host, self.login, self.model)
+        jpg = await cap.picture(row["ip"], row.get("snap") or "")
+        return await self._np_encoder(jpg, "" if jpg is not None else cap.kind.get(ip_plain(row["ip"]), ""))
 
     @property
     def extra_state_attributes(self):
+        return dict(self._from(), **self._np_attrs())
+
+    def _from(self):
         row = self._row()
         if not row.get("ip"):
             return {"via": "controller"}

@@ -1,6 +1,6 @@
 {
  "model": "AVO-IPCTL-265",
- "version": "1.0.82",
+ "version": "1.0.87",
  "wire": {
   "end": "\r\n",
   "port": 23,
@@ -134,9 +134,10 @@
     {
      "Name": "in",
      "Bool": false,
-     "Lo": 1,
+     "Lo": 0,
      "Hi": 64,
      "Words": [
+      "000",
       "001",
       "002",
       "003",
@@ -981,6 +982,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -1046,10 +1048,11 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "key": "routes",
    "idx": 1,
-   "group": "Route"
+   "group": "Route",
+   "def": "Encoder 1"
   },
   {
    "name": "route_out2",
@@ -1061,6 +1064,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -1126,10 +1130,11 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "key": "routes",
    "idx": 2,
-   "group": "Route"
+   "group": "Route",
+   "def": "Encoder 1"
   },
   {
    "name": "route_out3",
@@ -1141,6 +1146,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -1206,10 +1212,11 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "key": "routes",
    "idx": 3,
-   "group": "Route"
+   "group": "Route",
+   "def": "Encoder 1"
   },
   {
    "name": "route_out4",
@@ -1221,6 +1228,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -1286,10 +1294,11 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "key": "routes",
    "idx": 4,
-   "group": "Route"
+   "group": "Route",
+   "def": "Encoder 1"
   },
   {
    "name": "route_out5",
@@ -1301,6 +1310,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -1366,10 +1376,11 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "key": "routes",
    "idx": 5,
-   "group": "Route"
+   "group": "Route",
+   "def": "Encoder 1"
   },
   {
    "name": "route_out6",
@@ -1381,6 +1392,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -1446,10 +1458,11 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "key": "routes",
    "idx": 6,
-   "group": "Route"
+   "group": "Route",
+   "def": "Encoder 1"
   },
   {
    "name": "route_out7",
@@ -1461,6 +1474,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -1526,10 +1540,11 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "key": "routes",
    "idx": 7,
-   "group": "Route"
+   "group": "Route",
+   "def": "Encoder 1"
   },
   {
    "name": "route_out8",
@@ -1541,6 +1556,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -1606,10 +1622,11 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "key": "routes",
    "idx": 8,
-   "group": "Route"
+   "group": "Route",
+   "def": "Encoder 1"
   },
   {
    "name": "route_out9",
@@ -1621,6 +1638,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -1686,10 +1704,11 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "key": "routes",
    "idx": 9,
-   "group": "Route"
+   "group": "Route",
+   "def": "Encoder 1"
   },
   {
    "name": "route_out10",
@@ -1701,6 +1720,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -1766,10 +1786,11 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "key": "routes",
    "idx": 10,
-   "group": "Route"
+   "group": "Route",
+   "def": "Encoder 1"
   },
   {
    "name": "route_out11",
@@ -1781,6 +1802,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -1846,10 +1868,11 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "key": "routes",
    "idx": 11,
-   "group": "Route"
+   "group": "Route",
+   "def": "Encoder 1"
   },
   {
    "name": "route_out12",
@@ -1861,6 +1884,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -1926,10 +1950,11 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "key": "routes",
    "idx": 12,
-   "group": "Route"
+   "group": "Route",
+   "def": "Encoder 1"
   },
   {
    "name": "route_out13",
@@ -1941,6 +1966,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -2006,10 +2032,11 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "key": "routes",
    "idx": 13,
-   "group": "Route"
+   "group": "Route",
+   "def": "Encoder 1"
   },
   {
    "name": "route_out14",
@@ -2021,6 +2048,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -2086,10 +2114,11 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "key": "routes",
    "idx": 14,
-   "group": "Route"
+   "group": "Route",
+   "def": "Encoder 1"
   },
   {
    "name": "route_out15",
@@ -2101,6 +2130,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -2166,10 +2196,11 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "key": "routes",
    "idx": 15,
-   "group": "Route"
+   "group": "Route",
+   "def": "Encoder 1"
   },
   {
    "name": "route_out16",
@@ -2181,6 +2212,7 @@
    },
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -2246,10 +2278,11 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "key": "routes",
    "idx": 16,
-   "group": "Route"
+   "group": "Route",
+   "def": "Encoder 1"
   },
   {
    "name": "show_id_out1",

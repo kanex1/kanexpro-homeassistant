@@ -1,11 +1,12 @@
 {
  "model": "MMX-4X4VWMV",
- "version": "1.0.86",
+ "version": "1.0.90",
  "wire": {
   "end": "!",
   "port": 8000,
   "quiet": 0.1,
-  "timeout": 1.5
+  "timeout": 1.5,
+  "shared": true
  },
  "refuse": {
   "re": "^\\s*([eE]0\\d|[cC][uU][rR][rR][eE][nN][tT][lL][yY] [nN][oO][tT] [iI][nN] .+ [mM][oO][dD][eE].*|[pP][lL][eE][aA][sS][eE] [sS][eE][tT] [tT][hH][eE] [rR][iI][gG][hH][tT] [rR][eE][sS][oO][lL][uU][tT][iI][oO][nN] [fF][iI][rR][sS][tT]!?)\\s*$",

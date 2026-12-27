@@ -33,6 +33,7 @@ from .const import CONF_BOX, CONF_CONNECT, CONF_MODEL, CONF_POLL, CONF_ROLE, DEF
 from .core import CONNECT_BOX, CONNECT_CONTROLLER, load_profile, make_box, models
 from .discovery import data as disc_data, identify, mac_of, norm_mac
 from .keep import NoProfile, async_profile
+from .places import async_places, went, whose
 from .preview import CONF_WEB_PASSWORD, CONF_WEB_USER, can_capture
 from . import stream as S
 from .link import LinkError, NotProven, link_for
@@ -205,7 +206,7 @@ class KanexProFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if not host or ":" in host or host.startswith("169.254."):
             return self.async_abort(reason="not_kanexpro")
         await self.async_set_unique_id(mac or "host-%s" % host)
-        moved = self._moved(host, mac)
+        moved = await self._moved(host, mac)
         if moved is not None:
             return moved
         self._abort_if_unique_id_configured()
@@ -220,19 +221,19 @@ class KanexProFlow(config_entries.ConfigFlow, domain=DOMAIN):
         d = await self.hass.async_add_executor_job(disc_data)
         return await self._identified(host, mac, name, d, inst)
 
-    def _moved(self, host: str, mac: str):
-        """A box already set up by its MAC: its new address (and every box set up through it); then nothing to add."""
-        if mac:
+    async def _moved(self, host: str, mac: str):
+        """A box already set up, told by its address or its MAC (places.py): nothing to add. At a new address, that entry
+        and every box set up through it (a controller's encoders and decoders) get it. A name that leads here is kept."""
+        p = whose(await async_places(self.hass), host, mac)
+        if p is None or p.host == host:
+            return None
+        by_id = any(e.unique_id == mac and e.data.get(CONF_HOST) == p.host for e in self._async_current_entries(include_ignore=False))
+        if went(p, host, mac) or (mac and by_id and not p.named and self.source != config_entries.SOURCE_INTEGRATION_DISCOVERY):
             for e in self._async_current_entries(include_ignore=False):
-                if e.unique_id == mac:
-                    old = e.data.get(CONF_HOST)
-                    if old and old != host:
-                        for e2 in self._async_current_entries(include_ignore=False):
-                            if e2.data.get(CONF_HOST) == old:
-                                self.hass.config_entries.async_update_entry(e2, data=dict(e2.data, **{CONF_HOST: host}))
-                                self.hass.config_entries.async_schedule_reload(e2.entry_id)
-                    return self.async_abort(reason="already_configured")
-        return None
+                if str(e.data.get(CONF_HOST) or "").strip() == p.host:
+                    self.hass.config_entries.async_update_entry(e, data=dict(e.data, **{CONF_HOST: host}))
+                    self.hass.config_entries.async_schedule_reload(e.entry_id)
+        return self.async_abort(reason="already_configured")
 
     async def _identified(self, host: str, mac: str, name: str, d: Dict[str, Any], inst: str = ""):
         try:
@@ -285,7 +286,7 @@ class KanexProFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if not cands:
             return self.async_abort(reason="not_kanexpro")
         await self.async_set_unique_id(mac or "host-%s" % host)
-        moved = self._moved(host, mac)
+        moved = await self._moved(host, mac)
         if moved is not None:
             return moved
         self._abort_if_unique_id_configured()

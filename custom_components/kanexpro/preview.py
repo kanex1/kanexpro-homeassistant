@@ -136,6 +136,9 @@ PLACEHOLDERS: Dict[str, str] = {
 }
 
 
+NO_SIGNAL_KIND = "nosignal"
+
+
 def placeholder(jpg: Optional[bytes]) -> str:
     """Which firmware placeholder these bytes are ("loading", "nosignal", ...); "" = none of them."""
     return PLACEHOLDERS.get(hashlib.sha256(jpg).hexdigest(), "") if jpg else ""
@@ -214,6 +217,7 @@ class CtlCapture:
         self.mx: Tuple[float, list] = (0.0, [])
         self.frames: Dict[str, Tuple[float, bytes]] = {}
         self.why: Dict[str, str] = {}
+        self.kind: Dict[str, str] = {}
 
     async def _sign_in(self) -> bool:
         if self.login is None or (self.refused_at and time.monotonic() - self.refused_at < CAP_NO_LOGIN):
@@ -276,6 +280,7 @@ class CtlCapture:
             if self.good.get(enc) in addrs[1:]:
                 addrs.reverse()
             held = False
+            self.kind.pop(enc, None)
             for addr in addrs:
                 got = await self._at(enc, addr, ids)
                 if got == "placeholder":
@@ -284,6 +289,7 @@ class CtlCapture:
                 if isinstance(got, bytes):
                     self.frames[enc] = (time.monotonic(), got)
                     self.why.pop(enc, None)
+                    self.kind.pop(enc, None)
                     self.good[enc] = addr
                     return got
                 if got == "login":
@@ -299,6 +305,8 @@ class CtlCapture:
                 code, body = await self._get(capture_path(addr, i))
                 if code == 200 and body[:2] == b"\xff\xd8" and len(body) <= CAP_MAX:
                     if placeholder(body):
+                        if self.kind.get(enc) != NO_SIGNAL_KIND:
+                            self.kind[enc] = placeholder(body)
                         return "placeholder"
                     return body
                 if code == 200 and _no_pic13(body):

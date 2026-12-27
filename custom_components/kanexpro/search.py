@@ -6,6 +6,8 @@ networking) and a box announces nothing, this finds it: Home Assistant's own net
 address), a connect check on our control ports (open and close, nothing sent; a few at a time), then the same read-only
 look a DHCP card gets (discovery.identify). Each box it names becomes a Discovered card, as if Home Assistant had found
 it. Runs when someone picks Search the network, and once any box is set up, 30 seconds later and every 6 hours.
+A box already set up is left alone, by address or by name (places.py): some boxes take one connection at a time, and Home
+Assistant's own is open.
 
 A box on a control expander's serial port has no network of its own: a set-up CR-EXPAND asks each of its serial ports
 the identity questions (reads only) and offers a card for the box that answers.
@@ -28,6 +30,7 @@ from .const import CONF_MODEL, DOMAIN
 from .core import load_profile, models
 from .discovery import candidates, identify, serial_look
 from .discovery import data as disc_data
+from .places import async_keep, async_places, went, whose
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -74,7 +77,12 @@ async def async_search(hass: HomeAssistant, on_found: Optional[Callable[[Dict[st
     d = await hass.async_add_executor_job(disc_data)
     nets = await async_networks(hass)
     own = [a for a, _ in nets]
-    hosts = disc.hosts_of(nets, own=own + _known_hosts(hass))
+    places = await async_places(hass)
+    table = await disc.neighbours(hass)
+    await async_keep(hass, places, table)
+    theirs = [h for p in places for h in p.ips]
+    theirs += [h for h, m in table.items() if any(p.live and whose([p], h, m) for p in places)]
+    hosts = disc.hosts_of(nets, own=own + _known_hosts(hass) + theirs)
     if not hosts:
         return []
     ports = list(d.get("scan_ports") or [])
@@ -96,6 +104,15 @@ async def async_search(hass: HomeAssistant, on_found: Optional[Callable[[Dict[st
     found: List[Dict[str, Any]] = []
 
     async def look(host: str) -> None:
+        p = whose(places, host, macs.get(host, ""))
+        if p is not None:
+            if went(p, host, macs.get(host, "")):
+                e = hass.config_entries.async_get_entry(p.ids[0])
+                f = {"host": host, "models": [e.data.get(CONF_MODEL)] if e else [], "mac": macs[host]}
+                found.append(f)
+                if on_found is not None:
+                    on_found(f)
+            return
         async with sem:
             try:
                 res = await identify(host, macs.get(host, ""), "", d)

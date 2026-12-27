@@ -28,7 +28,7 @@
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/kanex1/kanexpro-homeassistant/issues",
   "requirements": [],
-  "version": "1.4.42",
+  "version": "1.4.46",
   "zeroconf": [
     {
       "type": "_http._tcp.local.",
@@ -88,6 +88,10 @@
     {
       "type": "_workstation._tcp.local.",
       "name": "* [[]6c:df:fb:*"
+    },
+    {
+      "type": "_workstation._tcp.local.",
+      "name": "* [[]8c:1f:64:3b:f*"
     }
   ]
 }

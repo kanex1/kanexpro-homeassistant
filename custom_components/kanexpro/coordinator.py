@@ -12,9 +12,10 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 
 from .const import DOMAIN, EVENT
 from .core import Box
+from .levels import Levels
 from .link import LinkError, NotProven, link_for
 from .proof import NO
-from .stream import Stream, stream_of
+from .stream import QUICK_EVERY, Stream, stream_of
 
 _LOGGER = logging.getLogger(__name__)
 MISSES = 3
@@ -26,8 +27,29 @@ class KanexProCoordinator(DataUpdateCoordinator):
         self.box = box
         self.host = host
         self.link = link_for(box, host, port, self._event)
+        self.link.on_taken = self._show_now
+        self.levels = Levels(self)
         self.misses = 0
         self.stream = Stream(box) if stream_of(box) else None
+        self.every = self.update_interval
+
+    @callback
+    def _pace(self) -> None:
+        """The next poll: as set in Configure, sooner while a push is starting (Stream.hurry)."""
+        if self.stream is not None:
+            self.update_interval = min(self.every, timedelta(seconds=QUICK_EVERY)) if self.stream.hurry() else self.every
+
+    @callback
+    def async_set_updated_data(self, data: Dict[str, Any]) -> None:
+        self._pace()
+        super().async_set_updated_data(data)
+
+    @callback
+    def _show_now(self) -> None:
+        """What a poll, or a change the box said yes to, has read so far, shown before it is through."""
+        if self.data is not None and self.last_update_success:
+            self.data = dict(self.box.state)
+            self.async_update_listeners()
 
     @callback
     def _event(self, ev: Dict[str, Any]) -> None:
@@ -36,11 +58,16 @@ class KanexProCoordinator(DataUpdateCoordinator):
 
     async def _async_update_data(self) -> Dict[str, Any]:
         try:
-            await self.link.poll()
-            if self.stream is not None:
-                await self.stream.poll(self.link)
+            if self.stream is None:
+                await self.link.poll_due()
+            else:
+                await self.stream.poll(self.link, self._show_now)
+                self._pace()
         except LinkError as err:
             self.misses += 1
+            if self.stream is not None:
+                self.stream.missed()
+                self.update_interval = self.every
             if isinstance(err, NotProven) and err.why == NO:
                 raise UpdateFailed(str(err)) from err
             if self.data is not None and self.misses < MISSES:
@@ -67,9 +94,20 @@ class KanexProCoordinator(DataUpdateCoordinator):
             return
         self.async_set_updated_data(dict(self.box.state))
 
+    async def async_level(self, ctl: Dict[str, Any]) -> float:
+        """The level a step up or down counts from, asked of the box (link.py level): an error in words when it does not say."""
+        try:
+            v = await self.link.level(ctl)
+        except (LinkError, ValueError) as err:
+            raise HomeAssistantError("The volume was not changed: %s" % err) from err
+        self.levels.heard(ctl, v)
+        return v
+
     async def async_set(self, ctl: Dict[str, Any], value: Any = None) -> None:
         try:
-            await self.link.set(ctl, value)
+            self.levels.heard(ctl, await self.link.set(ctl, value))
+            if self.stream is not None:
+                await self.stream.read_back(self.link, ctl.get("key"))
         except (LinkError, ValueError) as err:
             raise HomeAssistantError(str(err)) from err
         self.async_set_updated_data(dict(self.box.state))

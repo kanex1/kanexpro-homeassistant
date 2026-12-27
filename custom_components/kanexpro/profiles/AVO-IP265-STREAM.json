@@ -1,6 +1,6 @@
 {
  "model": "AVO-IP265-STREAM",
- "version": "1.0.75",
+ "version": "1.0.79",
  "wire": {
   "end": "!",
   "port": 8000,
@@ -459,6 +459,7 @@
    "value": "x",
    "min": 1,
    "max": 65535,
+   "key": "stream_ts_port",
    "group": "Delivery"
   },
   {
@@ -485,6 +486,7 @@
     "H.264"
    ],
    "lo": 1,
+   "key": "stream_codec",
    "group": "Main stream"
   },
   {
@@ -501,6 +503,7 @@
     "720p"
    ],
    "lo": 1,
+   "key": "stream_resolution",
    "group": "Main stream"
   },
   {
@@ -527,6 +530,7 @@
     "Constant"
    ],
    "lo": 1,
+   "key": "stream_rate_control",
    "group": "Main stream"
   },
   {
@@ -623,6 +627,7 @@
     "480p"
    ],
    "lo": 1,
+   "key": "stream_resolution2",
    "group": "Second stream"
   },
   {
@@ -649,6 +654,7 @@
     "Constant"
    ],
    "lo": 1,
+   "key": "stream_rate_control2",
    "group": "Second stream"
   },
   {
@@ -715,6 +721,7 @@
     "High"
    ],
    "lo": 1,
+   "key": "stream_level2",
    "group": "Second stream"
   },
   {
@@ -729,6 +736,7 @@
     "Audio in"
    ],
    "lo": 1,
+   "key": "stream_audio_source",
    "group": "Sound"
   },
   {
@@ -745,6 +753,7 @@
     "Its uploaded EDID"
    ],
    "lo": 1,
+   "key": "stream_edid",
    "group": "Input"
   },
   {
@@ -1025,13 +1034,6 @@
    "label": "802.1X network login",
    "kind": "led",
    "key": "dot1x",
-   "group": "Readings"
-  },
-  {
-   "name": "close_mode",
-   "label": "Closed system mode",
-   "kind": "text",
-   "key": "close_mode",
    "group": "Readings"
   }
  ],
@@ -1735,21 +1737,6 @@
    },
    "first": "#1",
    "on": "^([oO][nN]|[eE][nN][aA][bB][lL][eE])$"
-  },
-  {
-   "key": "close_mode",
-   "kind": "scalar",
-   "as": "str",
-   "re": {
-    "re": "\\*[gG][eE][tT][cC][lL][oO][sS][eE][sS][yY][sS][tT][eE][mM][mM][oO][dD][eE]_\\[([^\\]]*)\\]",
-    "names": [
-     null
-    ],
-    "m": false,
-    "a0": false,
-    "a1": false
-   },
-   "first": "#1"
   }
  ],
  "asks": [
@@ -2304,18 +2291,6 @@
      "n": 0
     }
    ]
-  },
-  {
-   "cmd": "STMR GETCLOSESYSTEMMODE",
-   "keys": [
-    "close_mode"
-   ],
-   "qs": [
-    {
-     "q": 47,
-     "n": 0
-    }
-   ]
   }
  ],
  "events": [],
@@ -2490,6 +2465,72 @@
      "^cbr$"
     ],
     "base": 1
+   },
+   {
+    "cmd": "STMR GETSECONDENCODERRESOLUTION",
+    "key": "resolution2",
+    "re": "\\*GETSECONDENCODERRESOLUTION_\\[([^\\]]*)\\]",
+    "pick": [
+     "^1080",
+     "^720",
+     "^480"
+    ],
+    "base": 1,
+    "seldom": true
+   },
+   {
+    "cmd": "STMR GETSECONDENCODERBITRATECONTROL",
+    "key": "rate_control2",
+    "re": "\\*GETSECONDENCODERBITRATECONTROL_\\[([^\\]]*)\\]",
+    "pick": [
+     "^vbr$",
+     "^cbr$"
+    ],
+    "base": 1,
+    "seldom": true
+   },
+   {
+    "cmd": "STMR GETSECONDENCODERH264LEVEL",
+    "key": "level2",
+    "re": "\\*GETSECONDENCODERH264LEVEL_\\[([^\\]]*)\\]",
+    "pick": [
+     "^baseline$",
+     "^main$",
+     "^high$"
+    ],
+    "base": 1,
+    "seldom": true
+   },
+   {
+    "cmd": "STMR GETAUDIOSOURCE",
+    "key": "audio_source",
+    "re": "\\*GETAUDIOSOURCE_\\[([^\\]]*)\\]",
+    "pick": [
+     "^hdmi$",
+     "^audio ?in$"
+    ],
+    "base": 1,
+    "seldom": true
+   },
+   {
+    "cmd": "STMR GETEDID",
+    "key": "edid",
+    "re": "\\*GETEDID_\\[?([^\\]!]*)",
+    "pick": [
+     "^2160",
+     "^1080",
+     "^720",
+     "^custom"
+    ],
+    "base": 1,
+    "seldom": true
+   },
+   {
+    "cmd": "STMR GETMAINMULTICAST",
+    "key": "ts_port",
+    "re": "\\*GETMAINMULTICAST_TS\\[[^\\]]*\\]:\\[(\\d+)",
+    "int": true,
+    "seldom": true
    }
   ],
   "labels": {

@@ -12,7 +12,7 @@ import time
 from typing import Any, Callable, Dict, List, Optional
 
 from . import proof
-from .core import Box, BoxItself, PROMPT_RE, untelnet
+from .core import Box, BoxItself, E00_RE, PROMPT_RE, STANDBY_SAID, untelnet
 from .health import Health
 
 SLOW_LINE, SLOW_CAP = 1.0, 12.0
@@ -22,13 +22,32 @@ WALL_FIRST = 4.0
 SETTLE, BUSY_RETRY = 0.5, 0.5
 BUSY_RE = re.compile(r"^\s*E00\s*$")
 BUSY_TRIES = 4
+AGAIN_TRIES, AGAIN_EVERY = 2, (1.0, 1.5)
+E00_WAIT = 0.5
+OWN_WAIT = 0.4
+SLOW_EVERY = 60.0
 READ_AGAIN, AGAIN_AFTER = 5.0, 0.25
+CODEC_AGAIN = 8.0
 SILENT_AFTER = "The box has not answered since this change was sent, so its new setting could not be read back yet. It is read again by itself."
+LEVEL_REST = 3.0
+STANDBY = "the box is in standby: turn it on first"
+SLOW_ANSWER = 2.0
+NEVER = 4
 SELF_INDEXED = ("inout", "iv")
+NAMES_ITS_VALUE = ("toggle", "combo", "knob", "text")
 
 
 class LinkError(Exception):
     """The box could not be reached, or closed the link."""
+
+
+class LinkClosed(LinkError):
+    """The box closed the connection as a line was sent, and answered nothing. The message is what a person reads; when is
+    for the box's record in the diagnostics: how long the link had been open, and how long quiet."""
+
+    def __init__(self, when: str = ""):
+        super().__init__("the box closed the link")
+        self.when = when
 
 
 class NotProven(LinkError):
@@ -62,6 +81,7 @@ class Conn:
         self.proven = False
         self.unproven: Optional[NotProven] = None
         self.unproven_at = 0.0
+        self.opened_at = self.last_at = 0.0
 
     async def prove(self) -> None:
         """NotProven unless the box here is the streaming encoder (the caller holds the lock). Nothing is dialled on the
@@ -97,6 +117,7 @@ class Conn:
             self.reader, self.writer = await asyncio.wait_for(asyncio.open_connection(self.host, self.port), 5)
         except (OSError, asyncio.TimeoutError) as err:
             raise LinkError("cannot reach %s:%s (%s)" % (self.host, self.port, err)) from err
+        self.opened_at = self.last_at = time.monotonic()
         for lk in self.links:
             if lk.listens:
                 lk.health.link_up()
@@ -122,6 +143,7 @@ class Conn:
                 data = await reader.read(4096)
                 if not data:
                     break
+                self.last_at = time.monotonic()
                 if self.telnet:
                     data = untelnet(data)
                 chunk = data.decode("utf-8", "replace")
@@ -171,6 +193,19 @@ class Link:
         self.wire = box.wire
         self.conn: Optional[Conn] = None
         self.health = Health()
+        self.level_now: Optional[tuple] = None
+        self.well = False
+        self.powered = 0
+        self.never: Dict[str, int] = {}
+        self.known: set = set()
+        self.worded: set = set()
+        self.read_at: Dict[str, float] = {}
+        self.whole = True
+        self.due_at = self.owed = 0.0
+        self.soon: set = set()
+        self.no_at = 0.0
+        self.on_taken: Optional[Callable[[], None]] = None
+        self.changes = 0
         self.guarded = bool(box.p.get("stream")) or any(proof.STMR.match(a["cmd"]) for a in box.asks())
         self.listens = not box.asks() and not box.wall_asks()
 
@@ -187,6 +222,14 @@ class Link:
     @property
     def connected(self) -> bool:
         return self.conn is not None and self.conn.connected
+
+    @property
+    def peer(self) -> str:
+        """The address the open connection is on (the host may be a name); "" when there is none."""
+        if not self.connected:
+            return ""
+        at = self.conn.writer.get_extra_info("peername")
+        return str(at[0]) if at else ""
 
     @property
     def proven(self) -> bool:
@@ -244,15 +287,16 @@ class Link:
         async with self.lock:
             return await self._send(cmd, ask, first)
 
-    async def _send(self, cmd: str, ask: Optional[Dict[str, Any]] = None, first: Optional[float] = None) -> str:
-        """send with the link already held; what came back (or did not) is kept in self.health."""
+    async def _send(self, cmd: str, ask: Optional[Dict[str, Any]] = None, first: Optional[float] = None,
+                    own: Optional[Callable[[List[str]], bool]] = None, listen: Optional[float] = None, e00_wait: float = E00_WAIT) -> str:
+        """send with the link already held; what came back (or did not) is kept in self.health. own, listen: see _window."""
         try:
-            raw = await self._send_raw(cmd, ask, first)
+            raw = await self._send_raw(cmd, ask, first, own, listen, e00_wait)
         except NotProven as err:
             self.health.silent("(nothing sent)", str(err))
             raise
         except LinkError as err:
-            self.health.silent(cmd, str(err))
+            self.health.silent(cmd, str(err) + getattr(err, "when", ""))
             raise
         if raw.strip():
             self.health.reply(cmd, raw)
@@ -260,14 +304,71 @@ class Link:
             self.health.silent(cmd, "no answer", offline=False)
         return raw
 
-    async def _send_raw(self, cmd: str, ask: Optional[Dict[str, Any]] = None, first: Optional[float] = None) -> str:
+    async def _window(self, c: Conn, cmd: str, ask: Optional[Dict[str, Any]], own: Optional[Callable[[List[str]], bool]],
+                      listen: Optional[float], t0: float, e00_wait: float) -> None:
+        """The reply window on a box that sends every answer to every open line. Others may talk without a pause, so it does not wait
+        for one: it closes when our own answer is in (a read: OWN_WAIT after that), however much others say; e00_wait after an E00 that others'
+        lines stand beside; and `timeout` after the line went out when nothing of ours came. A longer answer of ours that has begun
+        gets SLOW_LINE for each further part, up to SLOW_CAP. Where the box's prompt ends an answer (Box.own_part), it closes there. A line that does go quiet closes it as on any box.
+        own: these lines hold our answer (a read: Box.complete). listen: a change whose yes is known by its words is listened for
+        through a pause too, after an E00 until this many seconds after it was sent (0: only as above)."""
+        box, quiet = self.box, self.wire.get("quiet", 0.25)
+        end, last, had, mine, self.no_at = t0 + self.wire.get("timeout", 1.5), None, 0, False, 0.0
+        while True:
+            gap = quiet if ask is not None else max(quiet, 0.25)
+            if last is not None and not mine:
+                got = box.clean_reply(c.buf, cmd)
+                e00 = [x for x in got if E00_RE.match(x)]
+                if ask is not None and (not got or len(e00) < len(got)):
+                    gap = max(quiet, SLOW_LINE)
+                elif listen is not None and not (e00 and not listen and len(e00) == len(got)) \
+                        and not any(x not in e00 and box.refuse.first([x]) is not None for x in got):
+                    gap = SLOW_CAP
+            left = (end if last is None else min(end, last + gap)) - time.monotonic()
+            if left <= 0:
+                return
+            try:
+                await asyncio.wait_for(c.got.wait(), left)
+            except asyncio.TimeoutError:
+                return
+            c.got.clear()
+            if not c.connected:
+                return
+            now = last = time.monotonic()
+            part = box.own_part(c.buf, cmd)
+            if part:
+                c.buf = part
+                if any(E00_RE.match(x) for x in box.clean_reply(part, cmd)):
+                    self.no_at = now
+                return
+            whole = c.buf[:c.buf.rfind("\n") + 1]
+            if mine or not whole:
+                continue
+            got = box.clean_reply(whole, cmd)
+            words = [x for x in got if not E00_RE.match(x)]
+            if words and (box.complete(ask, whole) if ask is not None else own is not None and own(words)) \
+                    or (words and ask is None and box.said_back(whole, cmd)):
+                if ask is None:
+                    return
+                mine, end = True, now + OWN_WAIT
+                continue
+            n = box.parts(ask, whole) if ask is not None and words else 0
+            if len(got) > len(words) and not self.no_at:
+                self.no_at = now
+                end = max(now + e00_wait, t0 + (listen or 0.0))
+            elif n > had:
+                end = min(now + SLOW_LINE, t0 + SLOW_CAP)
+            had = max(had, n)
+
+    async def _send_raw(self, cmd: str, ask: Optional[Dict[str, Any]] = None, first: Optional[float] = None,
+                        own: Optional[Callable[[List[str]], bool]] = None, listen: Optional[float] = None, e00_wait: float = E00_WAIT) -> str:
         streamer = self.guarded or proof.STMR.match(cmd) is not None
         if streamer:
             await self.prove()
         await self.connect()
         c = self._c()
         if c.writer is None or (streamer and not c.proven):
-            raise LinkError("the box closed the link")
+            raise LinkClosed(" before the line went out")
         c.buf, c.asker = "", self
         c.got.clear()
         t0 = time.monotonic()
@@ -275,7 +376,9 @@ class Link:
             c.writer.write((cmd + self.wire["end"]).encode("utf-8"))
             await c.writer.drain()
             wait = max(self.wire.get("timeout", 1.5), first or 0)
-            while True:
+            if self.box.shared:
+                await self._window(c, cmd, ask, own, listen, t0, e00_wait)
+            while not self.box.shared:
                 try:
                     await asyncio.wait_for(c.got.wait(), wait)
                 except asyncio.TimeoutError:
@@ -299,8 +402,25 @@ class Link:
             c.proven = False
         if not c.connected and not buf:
             await c.drop()
-            raise LinkError("the box closed the link")
+            raise LinkClosed(" (open %.0f s, quiet %.1f s before the line)" % (t0 - c.opened_at, max(0.0, t0 - c.last_at)))
         return buf
+
+    async def once_more(self, go: Callable[[], Any]) -> Any:
+        """go, with the link already held, and once more on a new connection if a streaming encoder closed this one instead
+        of answering (seen once on a real box, 12-23). Only for a line that names its value outright: sent twice, it leaves the
+        box as sent once. No other model, and no press of a button, is sent twice."""
+        try:
+            return await go()
+        except LinkClosed as err:
+            if not self.guarded:
+                raise
+            await asyncio.sleep(AGAIN_AFTER)
+            try:
+                return await go()
+            except NotProven as again:
+                if again.why == proof.NO:
+                    raise
+                raise err from again
 
     async def _read_until(self, cmd: str, ask: Optional[Dict[str, Any]], until: float) -> str:
         """One read of a streaming encoder with the link already held, asked again while it says nothing, up to until
@@ -346,9 +466,39 @@ class Link:
     def _asks_for(self, keys: Optional[List[str]]) -> List[Dict[str, Any]]:
         return [a for a in self.box.asks() if keys is None or any(k in a["keys"] for k in keys)]
 
-    async def poll(self, keys: Optional[List[str]] = None) -> None:
-        """Ask every read (or only those that report one of keys) and keep the readings. A box with nothing to read is
-        kept connected instead, so its events reach on_event and its link says whether it is there."""
+    def _asks_of(self, ctl: Dict[str, Any], key: str) -> List[Dict[str, Any]]:
+        """The reads that report this control. On a box that answers every open line, of those that ask one output or input each, only
+        its own: sixteen questions for one level held the line for seconds."""
+        asks, idx = self._asks_for([key]), ctl.get("idx")
+        if not self.box.shared or idx is None:
+            return asks
+        mine = [a for a in asks if any(self.box.qs[x["q"] - 1].get("key") == key and str(x.get("n") or idx) == str(idx) for x in a["qs"])]
+        return mine or asks
+
+    async def poll_due(self) -> None:
+        """The round the clock asks for: every read, or, for a box whose profile names its fast readings, those and as many of
+        the others as it takes to ask each about once in SLOW_EVERY, the longest unasked first."""
+        fast = self.box.p.get("fast")
+        if not fast or self.listens:
+            return await self.poll()
+        fast = [*fast, *self.soon]
+        self.soon.clear()
+        now, whole, asks = time.monotonic(), self.whole, self.box.asks()
+        slow = sorted((a for a in asks if not any(k in a["keys"] for k in fast)), key=lambda a: self.read_at.get(a["cmd"], 0.0))
+        self.owed = 0.0 if whole else min(float(len(slow)), self.owed + len(slow) * (now - self.due_at) / SLOW_EVERY)
+        n = len(slow) if whole else int(self.owed + 1e-6)
+        self.owed -= 0 if whole else n
+        self.due_at, self.whole = now, False
+        due = {a["cmd"] for a in slow[:n]}
+        try:
+            await self.poll(None, [a for a in asks if any(k in a["keys"] for k in fast) or a["cmd"] in due])
+        except LinkError:
+            self.whole = True
+            raise
+
+    async def poll(self, keys: Optional[List[str]] = None, only: Optional[List[Dict[str, Any]]] = None) -> None:
+        """Ask every read (or only those that report one of keys, or only these) and keep the readings. A box with nothing to
+        read is kept connected instead, so its events reach on_event and its link says whether it is there."""
         if self.listens:
             async with self.lock:
                 try:
@@ -357,10 +507,21 @@ class Link:
                     self.health.silent("connect", str(err))
                     raise
             return
-        asks = self._asks_for(keys)
+        asks = self._asks_for(keys) if only is None else only
         silent = 0
-        for ask in asks:
-            raw = await self.send(ask["cmd"], ask)
+        well, powered = bool(asks), self.powered
+        for k, ask in enumerate(asks):
+            if k and self.box.p.get("prompt"):
+                await asyncio.sleep(self.wire.get("quiet", 0.25))
+            async with self.lock:
+                t0 = time.monotonic()
+                raw = await self._send(ask["cmd"], ask)
+                if ask["cmd"] not in self.read_at or not self.busy(raw, ask["cmd"], ask):
+                    self.read_at[ask["cmd"]] = t0
+                if self._is_well(ask["cmd"], raw, time.monotonic() - t0):
+                    self.never.pop(ask["cmd"], None)
+                elif not self._never_answered(ask["cmd"], raw):
+                    self.well = well = False
             if not raw.strip():
                 silent += 1
                 continue
@@ -368,6 +529,8 @@ class Link:
         if asks and silent == len(asks) and any(self.box.qs[x["q"] - 1].get("kind") == "ctl" for a in asks for x in a["qs"]):
             raise LinkError("no answer to %s" % ", ".join(a["cmd"] for a in asks))
         if keys is None:
+            self.well = well and powered == self.powered and any(self.never.get(a["cmd"], 0) <= NEVER for a in asks) \
+                and self.box.state.get("power") is not False
             await self.read_walls()
             await self.read_names()
 
@@ -416,9 +579,12 @@ class Link:
         self.box.walls = got
         self.box.walls_at = time.monotonic()
 
-    def busy(self, raw: str, cmd: str) -> bool:
-        """The box answered E00: busy with the last set, not a refusal of this read."""
+    def busy(self, raw: str, cmd: str, ask: Optional[Dict[str, Any]] = None) -> bool:
+        """The box answered E00: busy with the last set, not a refusal of this read. Beside other lines, on a box that answers
+        every open line, only when this read's own answer is not among them."""
         lines = self.box.clean_reply(raw, cmd)
+        if self.box.shared and ask is not None:
+            return any(E00_RE.match(x) for x in lines) and not self.box.hear(ask, raw)
         return len(lines) == 1 and BUSY_RE.match(lines[0]) is not None
 
     def _echoes(self, key: Optional[str]) -> bool:
@@ -437,30 +603,263 @@ class Link:
                 if q["kind"] in SELF_INDEXED and q.get("key") == key:
                     self.box.parse(q, qn.get("n"), lines)
 
-    async def set(self, ctl: Dict[str, Any], value: Any = None) -> None:
-        """Send a control's command, take its own reply into the readings, then (after the box's busy window) read back
-        what it changed."""
-        cmd = self.box.command(ctl, value)
+    def _is_well(self, cmd: str, raw: str, took: float) -> bool:
+        """This answer is one of a box that is on and not busy: it came, at once, with no E00 and no standby line in it."""
+        lines = self.box.clean_reply(raw, cmd)
+        return bool(raw.strip()) and took <= SLOW_ANSWER and not any(E00_RE.match(x) or STANDBY_SAID.match(x) for x in lines)
+
+    def _never_answered(self, cmd: str, raw: str) -> bool:
+        """A read this box's firmware does not know gets E00, or nothing, every time: after NEVER rounds in a row that is no
+        sign of a busy box. A standby line or a slow answer never counts so."""
+        lines = self.box.clean_reply(raw, cmd)
+        if lines and not all(E00_RE.match(x) for x in lines):
+            self.never.pop(cmd, None)
+            return False
+        self.never[cmd] = self.never.get(cmd, 0) + 1
+        return self.never[cmd] > NEVER
+
+    async def quiet_level(self, ctl: Dict[str, Any], within: float) -> Optional[float]:
+        """One output's level for showing, asked once: None, and nothing sent, unless the box was well at its last regular
+        reads and no change holds the line within this many seconds. An answer that is not well stops these questions
+        until the regular reads find the box well again."""
+        until = time.monotonic() + within
+        while True:
+            if not self.well or not self.connected or self.box.state.get("power") is False:
+                return None
+            left = until - time.monotonic()
+            if left <= 0:
+                return None
+            if self.changes:
+                await asyncio.sleep(0.05)
+                continue
+            lock = self.lock
+            try:
+                await asyncio.wait_for(lock.acquire(), left)
+            except asyncio.TimeoutError:
+                return None
+            try:
+                if self.changes or not self.well:
+                    continue
+                cmd, t0 = self.box.level_ask(ctl), time.monotonic()
+                raw = await self._send(cmd, own=lambda got: self.box.level_in(ctl, got) is not None)
+                if not self._is_well(cmd, raw, time.monotonic() - t0):
+                    self.well = False
+                return self.box.level_in(ctl, self.box.clean_reply(raw, cmd))
+            finally:
+                lock.release()
+
+    async def level(self, ctl: Dict[str, Any]) -> float:
+        """_level, before any question asked only for showing."""
+        self.changes += 1
+        try:
+            return await self._level(ctl)
+        finally:
+            self.changes -= 1
+
+    async def _level(self, ctl: Dict[str, Any]) -> float:
+        """The level a step up or down of this control counts from: as just set here (LEVEL_REST), else asked of the box now,
+        that one question only. LinkError when the box does not say it, so nothing is sent: never the level last sent."""
         async with self.lock:
-            lines = await self._send_lines(self.box, cmd, echo=self._echoes(ctl.get("key")), ctl=ctl)
+            was = self.level_now
+            if was is not None and was[0] == ctl["name"] and time.monotonic() - was[2] <= LEVEL_REST:
+                return was[1]
+            self.level_now = None
+            if self.box.state.get("power") is False:
+                for ask in self._asks_for(["power"]):
+                    self.box.read(ask, await self._send(ask["cmd"], ask))
+                if self.box.state.get("power") is False:
+                    raise LinkError(STANDBY)
+            cmd = self.box.level_ask(ctl)
+            asks = [{"cmd": cmd, "qs": None}] if cmd else self._asks_of(ctl, ctl["key"]) if ctl.get("key") else []
+            if not asks:
+                raise LinkError("the box does not report this level, so it cannot be stepped up or down: set a level instead")
+            said = ""
+            for ask in asks:
+                for k in (1, 2):
+                    raw = await self._send(ask["cmd"], ask if ask["qs"] else None, own=lambda got: self.box.level_in(ctl, got) is not None)
+                    lines = self.box.clean_reply(raw, ask["cmd"])
+                    v = self.box.level_in(ctl, lines) if cmd else self._level_read(ctl, ask, raw)
+                    if v is not None or k == 2 or not (any(E00_RE.match(x) for x in lines) or self._not_ours(raw, lines)):
+                        break
+                    await asyncio.sleep(BUSY_RETRY)
+                if self.box.state.get("power") is False or any(STANDBY_SAID.match(x) for x in lines):
+                    raise LinkError(STANDBY)
+                if v is not None:
+                    self.known.add(self._form(self.box.command(ctl, v)))
+                    return v
+                said = said or (lines[0] if lines else "")
+            raise LinkError("the box did not say its level%s, so nothing was sent: try again, or set a level instead"
+                            % (" (it said: %s)" % said[:80] if said else ""))
+
+    def _level_read(self, ctl: Dict[str, Any], ask: Dict[str, Any], raw: str) -> Any:
+        """A level a regular read reports, from this reply alone: None when this reply does not hold it (the last reading
+        then stays for what is shown)."""
+        raw = "\n".join(x for x in raw.replace("\r", "").split("\n") if not E00_RE.match(PROMPT_RE.sub("", x.strip())))
+        key, had = ctl["key"], self.box.state.pop(ctl["key"], None)
+        self.box.read(ask, raw)
+        v = self.box.reading(ctl)
+        if had is not None:
+            new = self.box.state.get(key)
+            self.box.state[key] = {**had, **new} if isinstance(had, dict) and isinstance(new, dict) else had if new is None else new
+        return v
+
+    async def set(self, ctl: Dict[str, Any], value: Any = None) -> Optional[float]:
+        """_set, and a level set here is kept for the steps that follow at once (level), and returned. Any other change, or
+        one that failed, leaves none: the next step asks the box."""
+        self.level_now = None
+        if ctl.get("op") == "power":
+            self.well = False
+            self.powered += 1
+        self.changes += 1
+        try:
+            now = await self._set(ctl, value)
+        finally:
+            self.changes -= 1
+        self.level_now = None if now is None else (ctl["name"], now, time.monotonic())
+        return now
+
+    async def _set(self, ctl: Dict[str, Any], value: Any = None) -> Optional[float]:
+        """Send a control's command, take its own reply into the readings, then (after the box's busy window) read back
+        what it changed. For a level: where the box says it is now, or the value it took if it does not say."""
+        cmd = self.box.command(ctl, value)
+        knob = ctl.get("kind") == "knob"
+        async with self.lock:
+            if self.box.shared:
+                return await self._set_shared(cmd, ctl, value)
+
+            def go():
+                return self._send_lines(self.box, cmd, echo=self._echoes(ctl.get("key")), ctl=ctl)
+            lines = await (self.once_more(go) if ctl.get("kind") in NAMES_ITS_VALUE else go())
             key = ctl.get("key")
             if not key:
-                return
+                now = self.box.level_in(ctl, lines) if knob else None
+                return now if now is not None or not knob else float(int(round(float(value))))
             if lines:
                 self.take_reply(key, lines)
             await asyncio.sleep(SETTLE)
             if self.guarded:
                 if not await self._read_keys([key], time.monotonic() + READ_AGAIN):
                     raise LinkError(SILENT_AFTER)
-                return
+                return None
+            now = None
             for ask in self._asks_for([key]):
                 raw = await self._send(ask["cmd"], ask)
                 if self.busy(raw, ask["cmd"]):
                     await asyncio.sleep(BUSY_RETRY)
                     raw = await self._send(ask["cmd"], ask)
                 if raw.strip():
-                    self.box.read(ask, raw)
+                    if knob:
+                        now = self._level_read(ctl, ask, raw)
+                    else:
+                        self.box.read(ask, raw)
+            return now
 
+    @staticmethod
+    def _form(line: str) -> str:
+        return re.sub(r"\d+", "#", line)
+
+    def _not_ours(self, raw: str, lines: List[str]) -> bool:
+        """Something came, and our own answer is not known to be in it (a box that answers every open line)."""
+        return self.box.shared and bool(raw.strip()) and not any(STANDBY_SAID.match(x) for x in lines)
+
+    async def _read_back(self, ctl: Dict[str, Any], value: Any, times: int = 2, since: float = 0.0) -> Optional[bool]:
+        """What a change left, read once the box has settled (since: from then on): it is there (True), it is not (False), or the
+        box does not say (None). A read that got an E00, or only somebody else's answer, is asked again, `times` in all."""
+        box, key, said = self.box, self.box.read_key(ctl), None
+        cmd = box.level_ask(ctl) if not key and ctl.get("kind") == "knob" else None
+        asks = [{"cmd": cmd, "qs": []}] if cmd else self._asks_of(ctl, key) if key else []
+        if asks:
+            await asyncio.sleep(min(SETTLE, max(0.0, since + SETTLE - time.monotonic())) if since else SETTLE)
+        for ask in asks:
+            for k in range(1, times + 1):
+                raw = await self._send(ask["cmd"], None if cmd else ask, own=lambda got: box.level_in(ctl, got) is not None,
+                                       e00_wait=E00_WAIT if times > 1 else self.wire.get("quiet", 0.25))
+                if cmd:
+                    v = box.level_in(ctl, box.clean_reply(raw, cmd))
+                    got = None if v is None else v == float(int(round(float(value))))
+                    new = v is not None
+                else:
+                    heard = box.hear(ask, raw)
+                    got, new = box.checked(ctl, value, heard), key in heard
+                if new or not raw.strip():
+                    break
+                if k < times:
+                    await asyncio.sleep(BUSY_RETRY)
+            said = got if got is not None else said
+        return said
+
+    async def _set_shared(self, cmd: str, ctl: Dict[str, Any], value: Any) -> Optional[float]:
+        """_set for a box that sends every answer to every open line: another client's answer can come before ours, beside it
+        or in its place, so a change counts as taken when the box names it, or when it is there on reading back."""
+        box, step = self.box, self.box.step(ctl)
+        key, there = ctl.get("key"), None
+        level = float(int(round(float(value)))) if ctl.get("kind") == "knob" else None
+        for line in [x for x in re.split(r"\r?\n", cmd) if x.strip()]:
+            form, silent_again = self._form(line), self._echoes(key)
+            sure = "routes" in (box.p.get("fast") or ()) or form in self.worded
+            k, n, others = 0, 0, False
+            while True:
+                t0, gap, n = time.monotonic(), AGAIN_EVERY[min(n, 1)], n + 1
+                seen = form in self.known or (box.read_key(ctl) or "") in box.state
+                more = seen and not step and k < AGAIN_TRIES
+                raw = await self._send(line, own=lambda got: bool(box.took(ctl, value, got)), listen=(gap if more else 0.0) if sure else None)
+                there, got = None, box.clean_reply(raw, line)
+                own = box.took(ctl, value, got)
+                if own:
+                    self.worded.add(form)
+                    if key:
+                        box.take(key, own)
+                        if self.on_taken:
+                            self.on_taken()
+                    await asyncio.sleep(self.wire.get("quiet", 0.25))
+                    break
+                no_at, e00 = self.no_at, [x for x in got if E00_RE.match(x)]
+                others = others or len(got) != 1
+                why = [x for x in got if not E00_RE.match(x) and box.refuse.first([x]) is not None]
+                no = bool(e00 or why)
+                if box.went_to_standby(ctl, got):
+                    break
+                if not raw.strip():
+                    if not silent_again:
+                        break
+                    silent_again = False
+                elif got and box.wire.get("says_back") and (not no or (box.refuse.a0 and box.refuse.first(got) is None)):
+                    break
+                else:
+                    refused = bool(e00) and not why and sure
+                    if not (refused and more) and (not e00 or len(e00) < len(got) or (others and not more)):
+                        there = await self._read_back(ctl, value, 1 if more else 2, no_at or t0)
+                    maybe = there is None and not refused and no and box.refuse.a0 and not E00_RE.match(got[0]) and box.refuse.first(got) is None
+                    if there or (there is None and not no) or (maybe and not box.read_key(ctl)):
+                        break
+                    k += 1
+                    if not no and not sure and (step or not seen or k > AGAIN_TRIES):
+                        break
+                    if not more or why:
+                        self.health.refusal(line, raw)
+                        if not no:
+                            raise LinkError("the box did not take %s" % line)
+                        if maybe:
+                            raise LinkError("busy: the box did not say whether it took %s" % line)
+                        if not why and seen and not step and any(BUSY_RE.match(x) for x in got):
+                            raise LinkError("busy: the box did not take %s" % line)
+                        raise LinkError(box.refusal(line, why or e00))
+                await asyncio.sleep(max(0.0, gap - (time.monotonic() - t0)))
+            if raw.strip():
+                self.known.add(form)
+        if not box.read_key(ctl):
+            moved = (box.p.get("after") or {}).get(ctl.get("op"))
+            if moved is None:
+                self.whole = True
+            else:
+                self.soon.update(moved)
+        if key and there is None:
+            there = await self._read_back(ctl, value)
+            if there is None:
+                self.soon.add(key)
+            if level is not None and not there:
+                return None if there is None else box.reading(ctl)
+        return level
 
     async def read_name(self, role: str, n: Optional[int]) -> Optional[str]:
         """An encoder's or decoder's own name as the box reads it now (Box.name_cmds), or None."""
@@ -579,6 +978,9 @@ class BoxLink:
             raise LinkError("no answer from %s:%s" % (self.host, self.port))
         self.health.reply(path, "HTTP %d %s" % (code, text))
         return code, text
+
+    async def poll_due(self) -> None:
+        await self.poll()
 
     async def poll(self, keys: Optional[List[str]] = None) -> None:
         """Ask every fixed read (or those named) and keep the readings."""

@@ -1,11 +1,21 @@
 {
  "model": "MMX-4X4CAT-150M",
- "version": "1.0.70",
+ "version": "1.0.74",
  "wire": {
   "end": "!",
   "port": 8000,
   "quiet": 0.25,
-  "timeout": 1.5
+  "timeout": 1.5,
+  "shared": true
+ },
+ "fast": [
+  "routes",
+  "power"
+ ],
+ "says": {
+  "preset": "recall from preset {x}",
+  "preset_save": "save to preset {x}",
+  "preset_clear": "clear preset {x}"
  },
  "refuse": {
   "re": "^\\s*E0\\d\\s*$",

@@ -45,7 +45,8 @@ def oui(mac: str) -> str:
 def mac_of(text: str) -> str:
     """A whole MAC in an announced name (a decoder's name ends in it), as aa:bb:cc:dd:ee:ff; '' when there is none."""
     t = (text or "").lower()
-    m = re.search(r"(6cdffb[0-9a-f]{6})(?![0-9a-f])", t) or re.search(r"(?<![0-9a-f])(6c:df:fb(?::[0-9a-f]{2}){3})(?![0-9a-f:])", t)
+    m = (re.search(r"((?:6cdffb[0-9a-f]{3}|8c1f643bf)[0-9a-f]{3})(?![0-9a-f])", t)
+         or re.search(r"(?<![0-9a-f])((?:6c:df:fb:[0-9a-f]{2}:[0-9a-f]|8c:1f:64:3b:f)[0-9a-f]:[0-9a-f]{2})(?![0-9a-f:])", t))
     if not m:
         return ""
     h = m.group(1).replace(":", "")

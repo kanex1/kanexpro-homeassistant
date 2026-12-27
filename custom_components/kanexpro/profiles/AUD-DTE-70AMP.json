@@ -1,11 +1,12 @@
 {
  "model": "AUD-DTE-70AMP",
- "version": "1.0.90",
+ "version": "1.0.94",
  "wire": {
   "end": "\r\n",
   "port": 8000,
   "quiet": 0.3,
-  "timeout": 1.5
+  "timeout": 1.5,
+  "shared": true
  },
  "refuse": {
   "re": "^\\s*[eE]\\d{2}\\b|[sS][eE][tT][tT][iI][nN][gG] [iI][nN][vV][aA][lL][iI][dD]",

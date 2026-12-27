@@ -22,6 +22,8 @@ class KanexProNumber(KanexProEntity, NumberEntity):
 
     @property
     def native_value(self):
+        if self.level_asked:
+            return self.coordinator.levels.level(self.ctl)
         r = self.reading
         return self._sent if r is None else r
 

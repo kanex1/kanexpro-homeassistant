@@ -1,11 +1,13 @@
 {
  "model": "AUD-DTE-2X2XLR",
- "version": "1.0.71",
+ "version": "1.0.75",
  "wire": {
   "end": "\r\n",
   "port": 8000,
   "quiet": 0.3,
-  "timeout": 1.5
+  "timeout": 1.5,
+  "shared": true,
+  "says_back": true
  },
  "refuse": {
   "re": "^\\s*[eE]\\d{2}\\b|[sS][eE][tT][tT][iI][nN][gG] [iI][nN][vV][aA][lL][iI][dD]|^\\s*[pP][oO][wW][eE][rR]:\\s*[oO][fF][fF]\\b",

@@ -51,6 +51,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     entry.async_on_unload(entry.add_update_listener(_reload))
     _watch_listed(hass, entry, coord)
     _watch_firmware(hass, entry, coord)
+    coord.levels.start(hass, entry)
     await _offer_listed(hass, entry, box)
     start_search(hass, entry)
     async_start_serial(hass, entry)

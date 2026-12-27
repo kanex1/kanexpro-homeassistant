@@ -19,6 +19,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from .const import DOMAIN
 from .coordinator import KanexProCoordinator
 from .link import LinkError
+from .no_picture import NoPictureCamera
 from .stream import (CUSTOM, GO_LIVE, INPUT_NOW, LIVE, LIVE_FOR, LIVE_STATES, LIVE_STATUS, PUSH_SENDS, QUALITY, STREAM_PREVIEW,
                      StreamError, WebPreview, input_text, live_state, names_for, push_sends, push_target, quality_of, web_login)
 
@@ -154,8 +155,9 @@ class PushSends(_StreamEntity, SensorEntity):
         return {"h265_back_at_end": self.strm.codec_back is not None}
 
 
-class StreamPreview(_StreamEntity, Camera):
-    """The unit's own 1280x720 web preview, up to 5 frames a second while a card shows it."""
+class StreamPreview(NoPictureCamera, _StreamEntity, Camera):
+    """The unit's own 1280x720 web preview, up to 5 frames a second while a card shows it. When the unit gives its gray card
+    instead of a picture, KanexPro's still and why (no_picture.py)."""
     _attr_frame_interval = 0.2
 
     def __init__(self, coord, entry):
@@ -163,10 +165,12 @@ class StreamPreview(_StreamEntity, Camera):
         Camera.__init__(self)
         self.preview = WebPreview(async_get_clientsession(coord.hass), entry.data.get(CONF_HOST) or coord.host,
                                   coord.stream.spec, web_login(entry.options), coord.link)
+        self._np_start()
 
     async def async_camera_image(self, width=None, height=None):
-        return await self.preview.picture()
+        return await self._np_show(await self.preview.picture(), None, self.st)
 
     @property
     def extra_state_attributes(self):
-        return {"why": self.preview.why} if self.preview.why else {}
+        self._np_state = self.st
+        return dict({"why": self.preview.why} if self.preview.why else {}, **self._np_attrs())

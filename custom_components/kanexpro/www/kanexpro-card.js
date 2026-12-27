@@ -104,6 +104,33 @@ const NOTHING = new Set(["nothing", "off", "none"]);
 const PART_WORDS = { audio: ["Sound from", "sound"], usb: ["Keyboard and mouse from", "keyboard and mouse"] };
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const dead = (st) => !st || st.state === "unavailable";
+// ---- no picture: the designed card. The camera says which (no_picture.py): the box's own
+// gray card never shows.
+// npcard-begin
+function npSay(state,o){o=o||{};const f=o.format?o.format+' is':'A source is';
+ return {off:['Not answering',(o.seen?`Last seen ${o.seen}. `:'')+'Check its power and network cable.'],
+  none:['No source','Plug a source into HDMI in, or wake it.'],
+  held:['Protected video','Try a laptop or a camera.'],
+  away:['No preview here',o.away||'The preview shows on the box’s own network.'],
+  wait:['Looking for the picture…',''],
+  idle:['Not streaming','It starts when a display shows it.'],
+  asleep:['Its source is off','Turn it on with its remote.'],
+  unsent:['Not sending','A display is set to it, but nothing is arriving.'],
+  blank:['No preview from this source',`${f} coming in, but the box gives no preview of it.`],
+  empty:['Nothing showing','Pick a source for it.']}[state].map((w,i)=>[o.head,o.line][i]||w)}
+// the headline where the card is no wider than a list's thumbnail
+const NP_SHORT={off:'Offline',none:'No source',held:'Protected',away:'No preview',wait:'Loading…',idle:'Not streaming',asleep:'Source off',unsent:'Not sending',blank:'No preview',empty:'Nothing'};
+const NP_MARK='<svg viewBox="0 0 595 472" aria-hidden="true"><path fill="currentColor" d="M8 156C42.2 22.7 179.3 0.4 296.5 0.5C411.9 0.8 550.7 24.1 583 156L521.6 156C483.8 64.1 380.3 60.1 295.5 58.5C214.2 59.4 102.1 65.4 69.4 156Z"/><path fill="currentColor" d="M8.4 314C39.6 447.7 179.7 471.8 296.5 472C414.9 471 551.2 448.7 584.7 314L524.5 314C482.3 407.1 384.8 410.6 296.5 413C210.6 411.2 106.1 407.8 68.6 314Z"/><path fill="#EB6313" d="M0.7 205L58.9 205C56.7 226.2 56.7 244.8 59 266L0.9 266C-0.5 245.8 -0.2 225.2 0.7 205Z"/><path fill="#EB6313" d="M534 204L593.1 204C595.1 224 594 244.9 593 265L534 265C536.3 243.7 536.3 225.3 534 204Z"/></svg>';
+function npCard(state,o){o=o||{};const [h,l]=npSay(state,o);
+ return `<div class="nopic${(o.both===undefined?state==='held':o.both)?' npboth':''}" data-state="${state}" role="img" aria-label="${esc([o.name,h,l].filter(Boolean).join('. '))}"><i class="npbig">${NP_MARK}</i><div class="nptop"><i>${NP_MARK}</i><span>${esc(o.name||'KanexPro')}</span></div><div class="npsay"><b data-s="${esc(o.short||NP_SHORT[state])}">${esc(h)}</b>${l?`<span>${esc(l)}</span>`:''}</div></div>`}
+// npcard-end
+// "7:31 AM" today, "Dec 20, 7:31 AM" before; "" when Home Assistant started with the box already away
+function npSeen(st) {
+  if (!st || !st.last_changed || (st.attributes || {}).restored) return "";
+  const d = new Date(st.last_changed), t = { hour: "numeric", minute: "2-digit" };
+  if (isNaN(d)) return "";
+  try { return d.toDateString() === new Date().toDateString() ? d.toLocaleTimeString([], t) : d.toLocaleString([], { month: "short", day: "numeric", ...t }); } catch { return ""; }
+}
 // drawn, not typed: a phone's font draws the pencil and menu characters about 9 px wide in their 44 px buttons (app walk 12-23)
 const kxIcon = (d, w) => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block">${d}</svg>`;
 const KX_PENCIL = kxIcon('<path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19z"/><path d="M14.5 6l3.5 3.5"/>', 18);
@@ -125,12 +152,21 @@ function kxInView(el) {
   if (!r.width && !r.height) return false;
   return r.bottom > -200 && r.top < window.innerHeight + 200;
 }
+// when a frame was asked for (ms), from its kx=: 13 digits, or the 10 s picture's count of tens of seconds
+const kxAt = (u) => { const m = String(u || "").match(/[?&]kx=(\d+)$/); return m ? +m[1] * (m[1].length === 13 ? 1 : 10000) : 0; };
+// keep a frame that loaded, unless a newer one is kept already (1.4.43): one asked for before a re-draw may load after
+// a newer one, and the page would go back to it. False: it came too late, and is not shown either
+function kxKeep(k, u) {
+  if (kxAt(_kxFrame.get(k)) > kxAt(u)) return false;
+  _kxFrame.set(k, u);
+  return true;
+}
 // load the next frame off screen, then show it; three misses in a row (about 6 s) and the picture says so in words
 function kxSwap(img, want) {
   const pre = new Image();
   img.dataset.busy = "1";
   const k = img.dataset.k || want;
-  pre.onload = () => { img.setAttribute("src", want); _kxFrame.set(k, want); _kxMiss.delete(k); delete img.dataset.busy; delete img.dataset.want; };
+  pre.onload = () => { if (kxKeep(k, want)) img.setAttribute("src", want); _kxMiss.delete(k); delete img.dataset.busy; delete img.dataset.want; };
   pre.onerror = () => { delete img.dataset.busy; _kxMiss.set(k, (_kxMiss.get(k) || 0) + 1); if (_kxMiss.get(k) >= 3 && img.isConnected) kxNoPic(img); };
   pre.src = want;
 }
@@ -687,9 +723,20 @@ const RCSS = `
 .src{flex:none;width:148px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .pic{position:relative;aspect-ratio:16/9;background:var(--thumb);overflow:hidden;display:flex;align-items:center;justify-content:center;color:#8fa9b7;font-size:12px;font-weight:600}
 .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.pic .pn{padding:0 8px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.nopic{position:absolute;inset:0;container-type:size;overflow:hidden;background:linear-gradient(135deg,#00506f,#003C53 45%,#002737);color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;text-align:left}
+.nopic i{display:block;line-height:0;font-style:normal}.nopic svg{width:100%;height:auto;display:block}
+.nopic .npbig{position:absolute;right:-16cqw;top:50%;width:58cqw;transform:translateY(-50%);color:rgba(255,255,255,.08)}.nopic .npbig path[fill^="#"]{display:none}
+.nopic .nptop{position:absolute;left:5cqw;right:5cqw;top:7cqh;display:flex;align-items:center;gap:10px;font-weight:600;font-size:clamp(13px,3.2cqw,26px);line-height:1.2}
+.nopic .nptop i{flex:none;width:clamp(26px,6.5cqw,52px)}.nopic .nptop span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nopic .npsay{position:absolute;left:5cqw;right:5cqw;bottom:8cqh;border-left:4px solid #EB6313;padding-left:clamp(10px,2.4cqw,20px);display:flex;flex-direction:column;gap:4px}
+.nopic .npsay b{font-size:clamp(17px,5.4cqw,42px);line-height:1.15;letter-spacing:-.01em}.nopic .npsay span{font-size:clamp(13px,3.1cqw,26px);line-height:1.35;color:#d5e4eb;max-width:34em}
+/* on a small tile: the mark and what is wrong; the name is under the tile, what to do is in the big view and for a screen reader */
+.pic .nopic+.lv{left:auto;right:6px}
+@container (max-width:300px){.nopic .nptop span,.nopic .npsay span{display:none}.nopic .npsay{border-left-width:3px;padding-left:8px}.nopic .npsay b{font-size:14px;line-height:1.2}}
+.pic .pn{padding:0 8px;text-align:center;overflow:hidden;overflow-wrap:anywhere;text-wrap:balance;max-width:100%}
 .pic .np{position:absolute;left:0;right:0;bottom:4px;padding:0 6px;font-size:11px;font-weight:600;text-align:center;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bign .np{position:static;font-size:12px;opacity:.8}
+.pic .pn.np{font-size:12px;line-height:1.3;white-space:normal;overflow-wrap:anywhere}
 .pic .lv{position:absolute;top:6px;left:6px;z-index:1;border-radius:6px;padding:2px 7px;font-size:10.5px;font-weight:750;letter-spacing:.04em;background:rgba(0,0,0,.6);color:#fff;
   max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pic .lv.red::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff4d4d;margin-right:5px;vertical-align:0}
@@ -838,6 +885,9 @@ class KanexProRoute extends HTMLElement {
   _srcState(s) {
     // [badge, badge class, words, dot class]
     const st = this._s(s && s.state);
+    if (s && !s.state && s.live && this._s(s.preview) && dead(this._s(s.preview))) return ["OFFLINE", "", "Offline", "b"];
+    const why = s && !s.state && s.live && ((this._s(s.preview) || {}).attributes || {}).no_picture;
+    if (why) return ["", "", why === "none" ? "No signal" : "No picture right now", "w"];
     if (!s || !s.state) return ["", "", "Ready", "off"];
     if (dead(st) || st.state === "Offline") return ["OFFLINE", "", "Offline", "b"];
     if (st.state === "Live" || st.state === "on") return ["LIVE", "red", "Live", ""];
@@ -854,6 +904,15 @@ class KanexProRoute extends HTMLElement {
     const st = this._s(s && s.preview);
     return st && !dead(st) && st.attributes.entity_picture ? st.attributes.entity_picture : "";
   }
+  // the card for a box of ours that gives no picture, "" while it gives one. The <img> stays under it and keeps asking, so a
+  // picture takes the card's place by itself
+  _noPic(s) {
+    const st = s && s.live ? this._s(s.preview) : null;
+    if (!st) return "";
+    if (dead(st)) return s.state ? "" : npCard("off", { name: s.show, seen: npSeen(st) });
+    const w = st.attributes.no_picture;
+    return w === "none" || w === "held" || w === "wait" ? npCard(w, { name: s.show, format: st.attributes.no_picture_format || "" }) : "";
+  }
   // the <img> of a source's picture: an encoder's own (s.live) is asked again every ~2 s (_liveTick)
   _img(url, s) {
     const k = (s && s.preview) || url, had = _kxFrame.get(k);
@@ -867,7 +926,9 @@ class KanexProRoute extends HTMLElement {
     const [b, bc] = s ? this._srcState(s) : ["", ""];
     const live = b === "LIVE";
     const lab = badge != null ? badge : b;
-    const shown = url && (live || !s.state);
+    const shown = url && (live || !s.state), np = live || (s && !s.state) ? this._noPic(s) : "";
+    // the card says what the source's own badge would; a badge given (PICKED, SHOWING) stays
+    if (np) return `<div class="pic ${cls || ""}">${url ? this._img(url, s) : ""}${np}${badge ? `<span class="lv">${esc(badge)}</span>` : ""}</div>`;
     // no picture: the source's name, or why there is none (s.nopic), never a made-up picture
     const why = !url && s && s.nopic ? `<span class="np">${esc(s.nopic)}</span>` : "";
     return `<div class="pic ${cls || ""}">${shown ? this._img(url, s) : `<span class="pn">${esc(empty || (s ? (live ? s.show : this._srcState(s)[2]) : ""))}</span>${why}`}${lab ? `<span class="lv ${badge != null && live ? "red" : bc}">${esc(lab)}</span>` : ""}</div>`;
@@ -911,7 +972,7 @@ class KanexProRoute extends HTMLElement {
   // shown at once and the newer one asked for replaces it once loaded
   _wireImgs() {
     for (const img of this.shadowRoot.querySelectorAll(".pic img")) {
-      img.addEventListener("load", () => { delete img.dataset.busy; if (img.dataset.k && !img.dataset.want) _kxFrame.set(img.dataset.k, img.getAttribute("src")); });
+      img.addEventListener("load", () => { delete img.dataset.busy; if (img.dataset.k && !img.dataset.want) kxKeep(img.dataset.k, img.getAttribute("src")); });
       img.addEventListener("error", () => {
         // the kept frame is gone (an expired picture address): ask for the new one, words only if that fails too
         if (img.dataset.want) { const w = img.dataset.want; delete img.dataset.want; if (img.dataset.k) _kxFrame.delete(img.dataset.k); img.setAttribute("src", w); return; }
@@ -932,7 +993,7 @@ class KanexProRoute extends HTMLElement {
     }
     this._cams = ids.some((i) => i.startsWith("camera."));
     return [this._dark(), this._tab, JSON.stringify(this._sheet || ""), this._toast || "", [...(this._more || [])].join(","),
-      ...ids.map((i) => { const x = h.states[i]; return x ? i + "=" + x.state + "|" + (x.attributes.entity_picture || "") + "|" + JSON.stringify(x.attributes.options || "") : i; })].join(";");
+      ...ids.map((i) => { const x = h.states[i]; return x ? i + "=" + x.state + "|" + (x.attributes.entity_picture || "") + "|" + (x.attributes.no_picture || "") + (x.attributes.no_picture_format || "") + "|" + JSON.stringify(x.attributes.options || "") : i; })].join(";");
   }
 
   _render() {
@@ -1571,8 +1632,8 @@ const HCSS = `
 .bx{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
 .bx .ic{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;background:var(--card2);color:var(--ink2);letter-spacing:.02em}
 .bx .ic.dec{background:#1B4D70;color:#fff}.bx .ic.enc{background:#EB6313;color:#fff}
-.bx b{display:block;font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bx .d{display:block;font-size:13.5px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bx b{display:block;font-size:15px;font-weight:700;overflow-wrap:anywhere}
+.bx .d{display:block;font-size:13.5px;line-height:1.35;color:var(--mut);overflow-wrap:anywhere}
 .bx .s{font-size:14px;font-weight:650;text-align:right;white-space:nowrap}
 .bx .s.w{color:var(--warn)}.bx .s.b{color:var(--bad)}.bx .s.ok{color:var(--ok)}.bx .s.m{color:var(--mut)}
 .bx.off b,.bx.off .d{opacity:.6}
@@ -1799,12 +1860,12 @@ class KanexProHome extends KanexProRouting {
     const s = this._site && this._site.srcs.find((x) => this._srcKey(x) === sh.v);
     const url = s && this._online(s) ? this._picUrl(s) : "";
     if (!url) return "";
-    const [b, bc, w] = this._srcState(s), set = this._setTo(s);
+    const [b, bc, w] = this._srcState(s), set = this._setTo(s), np = this._noPic(s);
     const sub = [s.where, s.feeds, set.length ? `On ${set.map((d) => d.name).join(", ")}` : w].filter(Boolean).join(" · ");
     return `<div class="sheet" data-act="close"><div class="in zin" data-act="stay"><div class="grab"></div>`
       + `<div class="sh"><div class="grow"><b>${esc(s.show)}</b><span>${esc(sub)}</span></div><button class="btn" data-act="close">Done</button></div>`
-      + `<div class="pic zoom">${this._img(url, Object.assign({}, s, { live: true }))}${b ? `<span class="lv ${bc}">${esc(b)}</span>` : ""}</div>`
-      + `<div class="zsay">A new picture about every 2 seconds while this is open.</div></div></div>`;
+      + `<div class="pic zoom">${this._img(url, Object.assign({}, s, { live: true }))}${np || (b ? `<span class="lv ${bc}">${esc(b)}</span>` : "")}</div>`
+      + `<div class="zsay">${np ? "The picture shows here by itself when it comes." : "A new picture about every 2 seconds while this is open."}</div></div></div>`;
   }
 
   // a display's sheet says what its tile says: one with no screen connected is not "Off" (its controller still sends the
@@ -1823,7 +1884,9 @@ class KanexProHome extends KanexProRouting {
     else if (st.noscreen) { badge = "NO SCREEN"; bc = "w"; }
     else if (st.off) { badge = "OFF"; }
     else if (s && this._srcState(s)[0] === "LIVE") { badge = "LIVE"; bc = "red"; }
-    const inner = url ? this._img(url, s)
+    const np = s && (!st.off || this._picOff(st)) ? this._noPic(s) : "";
+    const inner = np ? (url ? this._img(url, s) : "") + np
+      : url ? this._img(url, s)
       : st.none ? `<span class="bign none"><b>Nothing on</b><i>Tap to pick a source</i></span>`
       : `<span class="bign"><b>${esc(s ? s.show : st.cur)}</b><i>${esc(s ? s.feeds || "" : "")}</i>${s && s.nopic ? `<i class="np">${esc(s.nopic)}</i>` : ""}</span>`;
     return `<div class="pic${st.off || st.na ? " dimp" : ""}">${inner}${badge ? `<span class="lv ${bc}">${badge}</span>` : ""}</div>`;
@@ -1908,10 +1971,11 @@ class KanexProHome extends KanexProRouting {
   _srcCard(s, act) {
     const [, , w] = this._srcState(s), k = this._srcKey(s), on = act === "arm" && k === this._arm, dim = !this._online(s);
     const set = this._setTo(s);
-    const sl = dim ? "Not answering" : set.length ? `On ${set.map((d) => d.name).join(", ")}` : w;
+    const seen = dim && s.live && !s.state ? npSeen(this._s(s.preview)) : "";
+    const sl = dim ? "Not answering" + (seen ? `. Last seen ${seen}.` : "") : set.length ? `On ${set.map((d) => d.name).join(", ")}` : w;
     // no picture linked: a slim strip with its state, not a dark box repeating the name below it
     // with why it has none (s.nopic): those words get their own line under the badge and the pencil (1.4.4)
-    const pic = this._picUrl(s) ? this._pic(s, "", on ? "PICKED" : null) : this._pic(s, s.nopic ? "nop npw" : "nop", on ? "PICKED" : null, " ");
+    const pic = this._picUrl(s) || this._noPic(s) ? this._pic(s, "", on ? "PICKED" : null) : this._pic(s, s.nopic ? "nop npw" : "nop", on ? "PICKED" : null, " ");
     // on the Sources tab (no act) a source with a picture opens it big when tapped (_bigHTML)
     const a = act || (this._picUrl(s) && !dim ? "big" : "");
     return `<button class="so${on ? " on" : ""}${dim ? " dim" : ""}" ${a && !dim ? `data-act="${a}" data-v="${esc(k)}"${a === "big" ? ` aria-label="${esc(s.show)}: see the picture bigger"` : ""}` : "disabled"}>${pic}<span class="nm">${esc(s.show)}</span><span class="sl">${esc(s.feeds).replace(/(input) (?=\d)/gi, "$1&nbsp;")}</span><span class="sl">${esc(sl)}</span></button>`;
@@ -2597,7 +2661,7 @@ const ACSS = `
 .rd .rs{font-size:13.5px;font-weight:650;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rd .rs.ok{color:var(--ok)}.rd .rs.w{color:var(--warn)}.rd .rs.b{color:var(--bad)}
 .rd .rp{display:flex;align-items:center;gap:8px;margin-top:4px;border:1px solid var(--line2);background:var(--card2);border-radius:999px;padding:8px 12px;min-height:40px;min-width:0;font-weight:700;font-size:14.5px}
-.rd .rp .v{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rd .rp .v{flex:1;min-width:0;line-height:1.25;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 .rd .rp .c{color:var(--or);flex:none;font-weight:800}
 .rd .rp.b{border-color:var(--bad);color:var(--bad)}
 .av .sheet .so.on{border-color:var(--or);background:var(--sel)}

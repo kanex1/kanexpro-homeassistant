@@ -1,6 +1,6 @@
 {
  "model": "VW-HDUSBC1X4",
- "version": "1.0.70",
+ "version": "1.0.75",
  "wire": {
   "end": "!",
   "port": 8001,
@@ -47,6 +47,19 @@
      "Bool": false,
      "Lo": 1,
      "Hi": 8
+    }
+   ]
+  },
+  "mute": {
+   "Cmd": "s output audio mute {on}",
+   "Args": [
+    {
+     "Name": "on",
+     "Bool": true,
+     "On": "1",
+     "Off": "0",
+     "Lo": 0,
+     "Hi": 0
     }
    ]
   },
@@ -136,6 +149,16 @@
    "lo": 1,
    "key": "wall",
    "group": "Video wall"
+  },
+  {
+   "name": "mute",
+   "label": "Mute",
+   "kind": "toggle",
+   "op": "mute",
+   "fixed": {},
+   "value": "on",
+   "key": "mute",
+   "group": "Sound"
   },
   {
    "name": "wall_res",
@@ -333,6 +356,22 @@
    "first": "#1"
   },
   {
+   "key": "mute",
+   "kind": "scalar",
+   "as": "bool",
+   "re": {
+    "re": "[oO][uU][tT][pP][uU][tT] [aA][uU][dD][iI][oO] [mM][uU][tT][eE]:\\s*([oO][nN]|[oO][fF][fF])",
+    "names": [
+     null
+    ],
+    "m": false,
+    "a0": false,
+    "a1": false
+   },
+   "first": "#1",
+   "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
    "key": "wall_res",
    "kind": "scalar",
    "as": "choice",
@@ -399,13 +438,25 @@
    ]
   },
   {
+   "cmd": "r output audio mute",
+   "keys": [
+    "mute"
+   ],
+   "qs": [
+    {
+     "q": 5,
+     "n": 0
+    }
+   ]
+  },
+  {
    "cmd": "r tw res",
    "keys": [
     "wall_res"
    ],
    "qs": [
     {
-     "q": 5,
+     "q": 6,
      "n": 0
     }
    ]
@@ -417,7 +468,7 @@
    ],
    "qs": [
     {
-     "q": 6,
+     "q": 7,
      "n": 0
     }
    ]
@@ -427,7 +478,8 @@
  "zones": [
   {
    "name": "zone",
-   "source": "source"
+   "source": "source",
+   "mute": "mute"
   }
  ]
 }

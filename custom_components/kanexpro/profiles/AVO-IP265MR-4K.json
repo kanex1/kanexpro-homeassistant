@@ -1,6 +1,6 @@
 {
  "model": "AVO-IP265MR-4K",
- "version": "1.0.71",
+ "version": "1.0.75",
  "wire": {
   "end": "\r\n",
   "port": 23,
@@ -161,9 +161,10 @@
     {
      "Name": "in",
      "Bool": false,
-     "Lo": 1,
+     "Lo": 0,
      "Hi": 64,
      "Words": [
+      "000",
       "001",
       "002",
       "003",
@@ -335,6 +336,7 @@
    "fixed": {},
    "value": "in",
    "choices": [
+    "Nothing",
     "Encoder 1",
     "Encoder 2",
     "Encoder 3",
@@ -400,10 +402,11 @@
     "Encoder 63",
     "Encoder 64"
    ],
-   "lo": 1,
+   "lo": 0,
    "key": "source",
    "group": "Decoder",
-   "role": "dec"
+   "role": "dec",
+   "def": "Encoder 1"
   },
   {
    "name": "show_id_on",
