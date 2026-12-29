@@ -1,12 +1,13 @@
 {
  "model": "AVO-IPCTL-SDV",
- "version": "1.0.94",
+ "version": "1.0.95",
  "wire": {
   "end": "\r\n",
   "port": 23,
   "quiet": 0.6,
   "timeout": 3,
   "telnet": true,
+  "echo": true,
   "prompts": true
  },
  "refuse": {

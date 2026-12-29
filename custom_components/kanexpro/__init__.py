@@ -20,7 +20,7 @@ from .panel import async_setup_frontend, sync_panels
 from .places import async_is_stray
 from .search import async_start as start_search, async_start_serial
 from .services import async_setup_services
-from .view import listed
+from .view import is_controller, listed
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
@@ -106,9 +106,9 @@ def _version() -> str:
 def _watch_listed(hass: HomeAssistant, entry: ConfigEntry, coord) -> None:
     """A controller's entities are made for the boxes it lists at setup; one that joins its list later gets its
     entities by reloading the entry (once), one that leaves reads unavailable until it is back."""
-    made = listed(coord.box)
-    if made is None:
+    if not is_controller(coord.box.p):
         return
+    made = listed(coord.box) or set()
     asked = []
 
     def check() -> None:

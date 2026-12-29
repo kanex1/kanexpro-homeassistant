@@ -161,14 +161,78 @@ function kxKeep(k, u) {
   _kxFrame.set(k, u);
   return true;
 }
+// an H.265 encoder's still is often squeezed: a 16:9 picture in 240 x 240 or 352 x 288. No video is narrower than 5:4, so a frame
+// that is gets 16:9 back. By entity: how high its frame is drawn, 1 = as it comes; kept across re-draws, so none starts squeezed
+const _kxSquash = new Map();
+const kxSquashCss = (k) => (_kxSquash.get(k) < 1 ? `--sq:${_kxSquash.get(k)}` : "");
+function kxShape(img, w, h) {
+  if (!("own" in img.dataset) || !w || !h) return;
+  _kxSquash.set(img.dataset.k, w / h < 1.24 ? +((w / h) * (9 / 16)).toFixed(4) : 1);
+  img.style.cssText = kxSquashCss(img.dataset.k);
+}
 // load the next frame off screen, then show it; three misses in a row (about 6 s) and the picture says so in words
 function kxSwap(img, want) {
   const pre = new Image();
   img.dataset.busy = "1";
   const k = img.dataset.k || want;
-  pre.onload = () => { if (kxKeep(k, want)) img.setAttribute("src", want); _kxMiss.delete(k); delete img.dataset.busy; delete img.dataset.want; };
+  pre.onload = () => { if (kxKeep(k, want)) { kxShape(img, pre.naturalWidth, pre.naturalHeight); img.setAttribute("src", want); } _kxMiss.delete(k); delete img.dataset.busy; delete img.dataset.want; };
   pre.onerror = () => { delete img.dataset.busy; _kxMiss.set(k, (_kxMiss.get(k) || 0) + 1); if (_kxMiss.get(k) >= 3 && img.isConnected) kxNoPic(img); };
   pre.src = want;
+}
+
+// ---- the page covered, to be shown on a screen for others: ?walk=<until, ms> in its address, at most 20 minutes ahead, so it ends by
+// itself. No live picture is asked for or drawn, names a person gave become plain ones, addresses go, and a frame of one colour goes
+// round the page. The frame is the proof: it is drawn only when all of that holds, and whatever lies over the page breaks it
+const kxWalk = () => {
+  if (typeof location === "undefined") return false;
+  const left = Number(new URLSearchParams(location.search).get("walk")) - Date.now();
+  return left > 0 && left < 20 * 60000;
+};
+const KX_FRAME = "#ff00c8";   // on nothing else of the page
+const KX_IP = /\b\d{1,3}(\.\d{1,3}){3}\b/g;
+// a name that says only which box or kind of source it is: "B19 Google TV", "AVO-IP265HDK-DEC 2", "Source 3"
+const KX_PLAIN = /\b(B\d+|[A-Z]{2,4}(-[A-Z0-9]+)+|\d+\w*|source|input|display|output|encoder|decoder|controller|streamer|preset|wall|home|google|apple|fire|android|roku|tv|kanexpro|avoip)\b/gi;
+const kxPlain = (n) => !/\p{L}/u.test(n.replace(KX_IP, "").replace(KX_PLAIN, ""));
+// [name, what to say instead] for every name a person gave, the longest first
+function kxNames(hass, boxes, saved) {
+  const out = new Map(), count = {};   // letters, not numbers: a box has a "Source 2" of its own
+  const add = (kind, ...names) => { for (const n of names) if (n && !out.has(n) && !kxPlain(n)) out.set(n, `${kind} ${String.fromCharCode(65 + (count[kind] = (count[kind] ?? -1) + 1) % 26)}`); };
+  add("Room", ...Object.values(hass.areas || {}).map((a) => a.name));
+  add("Person", (hass.user || {}).name, ...Object.keys(hass.states).filter((i) => i.startsWith("person.")).map((i) => hass.states[i].attributes.friendly_name));
+  add("Site", (hass.config || {}).location_name);
+  for (const b of boxes) {
+    add("Room", b.area, ...(b.displays || []).map((d) => d.area));
+    add("Box", b.title, ...(b.endpoints || []).map((e) => e.title));
+    add("Display", ...(b.displays || []).map((d) => d.name));
+    add("Source", ...(b.sources || []).flatMap((x) => [x.label, x.name]));
+    add("Preset", ...[...(b.presets || []), ...(b.walls || [])].map((x) => x.name));
+  }
+  add("Preset", ...(saved || []).map((x) => x.name));
+  return [...out].sort((a, b) => b[0].length - a[0].length);
+}
+const kxTexts = (el) => {
+  const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, (n) => (n.data.trim() && !n.parentElement.closest("style") ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT)), out = [];
+  while (w.nextNode()) out.push(w.currentNode);
+  return out;
+};
+function kxCover(root, names) {
+  const page = root.querySelector(".rv");
+  page.style.paddingTop = "12px";   // the frame's upper side covers nothing
+  // what a button is called stays as on the plain page: whoever drives the page finds it by that name
+  for (const b of page.querySelectorAll("button:not([aria-label])")) b.setAttribute("aria-label", kxTexts(b).filter((t) => !t.parentElement.closest(".nopic")).map((t) => t.data.trim()).join(" "));
+  for (const t of kxTexts(page)) {
+    let v = t.data.replace(KX_IP, "");
+    for (const [name, say] of names) v = v.split(name).join(say);
+    if (v !== t.data) t.data = v;
+  }
+  // a picture, the Network tab (every device of the house), or a field with something in it: no frame, so nobody shows this one
+  const field = [...page.querySelectorAll("select,input:not([type=range])")].some((f) => f.tagName === "SELECT" || f.value);
+  if (field || page.querySelector(".pic img,video,iframe,canvas,.htab.on[data-v=network]")) return;
+  const r = root.host.getBoundingClientRect(), f = document.createElement("div");
+  f.setAttribute("aria-hidden", "true");
+  // up from the lower edge: a phone draws its own line there
+  f.style.cssText = `position:fixed;z-index:99;pointer-events:none;box-sizing:border-box;border:12px solid ${KX_FRAME};left:${r.left}px;width:${r.width}px;top:env(safe-area-inset-top,0px);bottom:24px`;
+  page.appendChild(f);
 }
 
 // the boxes, from the integration (cached for a few seconds: a dashboard may hold several cards)
@@ -722,7 +786,7 @@ const RCSS = `
 .srcs::-webkit-scrollbar{display:none}
 .src{flex:none;width:148px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .pic{position:relative;aspect-ratio:16/9;background:var(--thumb);overflow:hidden;display:flex;align-items:center;justify-content:center;color:#8fa9b7;font-size:12px;font-weight:600}
-.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pic img{position:absolute;inset:0;width:100%;height:calc(100% / var(--sq,1));transform:scaleY(var(--sq,1));transform-origin:top;object-fit:cover}
 .nopic{position:absolute;inset:0;container-type:size;overflow:hidden;background:linear-gradient(135deg,#00506f,#003C53 45%,#002737);color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;text-align:left}
 .nopic i{display:block;line-height:0;font-style:normal}.nopic svg{width:100%;height:auto;display:block}
 .nopic .npbig{position:absolute;right:-16cqw;top:50%;width:58cqw;transform:translateY(-50%);color:rgba(255,255,255,.08)}.nopic .npbig path[fill^="#"]{display:none}
@@ -731,7 +795,7 @@ const RCSS = `
 .nopic .npsay{position:absolute;left:5cqw;right:5cqw;bottom:8cqh;border-left:4px solid #EB6313;padding-left:clamp(10px,2.4cqw,20px);display:flex;flex-direction:column;gap:4px}
 .nopic .npsay b{font-size:clamp(17px,5.4cqw,42px);line-height:1.15;letter-spacing:-.01em}.nopic .npsay span{font-size:clamp(13px,3.1cqw,26px);line-height:1.35;color:#d5e4eb;max-width:34em}
 /* on a small tile: the mark and what is wrong; the name is under the tile, what to do is in the big view and for a screen reader */
-.pic .nopic+.lv{left:auto;right:6px}
+.pic .nopic+.lv{left:auto!important;right:6px}
 @container (max-width:300px){.nopic .nptop span,.nopic .npsay span{display:none}.nopic .npsay{border-left-width:3px;padding-left:8px}.nopic .npsay b{font-size:14px;line-height:1.2}}
 .pic .pn{padding:0 8px;text-align:center;overflow:hidden;overflow-wrap:anywhere;text-wrap:balance;max-width:100%}
 .pic .np{position:absolute;left:0;right:0;bottom:4px;padding:0 6px;font-size:11px;font-weight:600;text-align:center;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -901,25 +965,29 @@ class KanexProRoute extends HTMLElement {
   }
   _lab(d, x) { const s = d.srcBy[x]; return s ? s.show : x; }
   _picUrl(s) {
+    if (kxWalk()) return "";
     const st = this._s(s && s.preview);
     return st && !dead(st) && st.attributes.entity_picture ? st.attributes.entity_picture : "";
   }
   // the card for a box of ours that gives no picture, "" while it gives one. The <img> stays under it and keeps asking, so a
   // picture takes the card's place by itself
   _noPic(s) {
+    if (s && kxWalk()) return npCard("blank", { name: s.show, head: "No picture", line: "Not shown on this screen.", short: "No picture" });
     const st = s && s.live ? this._s(s.preview) : null;
     if (!st) return "";
     if (dead(st)) return s.state ? "" : npCard("off", { name: s.show, seen: npSeen(st) });
     const w = st.attributes.no_picture;
     return w === "none" || w === "held" || w === "wait" ? npCard(w, { name: s.show, format: st.attributes.no_picture_format || "" }) : "";
   }
-  // the <img> of a source's picture: an encoder's own (s.live) is asked again every ~2 s (_liveTick)
-  _img(url, s) {
+  // the <img> of a source's picture: an encoder's own (s.live), and any in the big view, is asked again every ~2 s (_liveTick).
+  // decoding="sync": a new frame is shown only once it can be drawn; async left the tile empty for an instant
+  _img(url, s, big) {
+    const own = !!(s && s.live);
     const k = (s && s.preview) || url, had = _kxFrame.get(k);
     // a live frame from these same 10 s stays: the 10 s picture (_fresh) may be older, and the next live frame is on its way
     const at = had && had.startsWith(url) ? +(had.match(/[?&]kx=(\d{13})$/) || [])[1] : 0;
     const want = at >= Math.floor(Date.now() / 10000) * 10000 ? had : this._fresh(url, s);
-    return `<img src="${esc(had || want)}" alt="" decoding="async" data-k="${esc(k)}"${had && had !== want ? ` data-want="${esc(want)}"` : ""}${s && s.live ? ` data-live="${esc(url)}"` : ""} data-np="No picture right now">`;
+    return `<img src="${esc(had || want)}" alt="" decoding="sync" data-k="${esc(k)}"${had && had !== want ? ` data-want="${esc(want)}"` : ""}${own || big ? ` data-live="${esc(url)}"` : ""}${own ? ` data-own style="${kxSquashCss(k)}"` : ""} data-np="No picture right now">`;
   }
   _pic(s, cls, badge, empty) {
     const url = s ? this._picUrl(s) : "";
@@ -961,6 +1029,7 @@ class KanexProRoute extends HTMLElement {
   disconnectedCallback() { clearInterval(this._tick); clearInterval(this._live); }
   _liveTick() {
     if (!this.shadowRoot || (typeof document !== "undefined" && document.hidden)) return;
+    this._render();   // covered or not any more (kxWalk); else there is nothing new to draw
     if (this._htab === "network" && this._patLoad) this._patLoad();
     for (const img of this.shadowRoot.querySelectorAll("img[data-live]")) {
       if (!img.complete || img.dataset.busy || !kxInView(img)) continue;   // a picture scrolled off the screen is not asked for (1.4.24)
@@ -972,7 +1041,7 @@ class KanexProRoute extends HTMLElement {
   // shown at once and the newer one asked for replaces it once loaded
   _wireImgs() {
     for (const img of this.shadowRoot.querySelectorAll(".pic img")) {
-      img.addEventListener("load", () => { delete img.dataset.busy; if (img.dataset.k && !img.dataset.want) kxKeep(img.dataset.k, img.getAttribute("src")); });
+      img.addEventListener("load", () => { delete img.dataset.busy; kxShape(img, img.naturalWidth, img.naturalHeight); if (img.dataset.k && !img.dataset.want) kxKeep(img.dataset.k, img.getAttribute("src")); });
       img.addEventListener("error", () => {
         // the kept frame is gone (an expired picture address): ask for the new one, words only if that fails too
         if (img.dataset.want) { const w = img.dataset.want; delete img.dataset.want; if (img.dataset.k) _kxFrame.delete(img.dataset.k); img.setAttribute("src", w); return; }
@@ -992,7 +1061,7 @@ class KanexProRoute extends HTMLElement {
       Object.values(b.box || {}).forEach((v) => (Array.isArray(v) ? v.forEach(add) : add(v)));
     }
     this._cams = ids.some((i) => i.startsWith("camera."));
-    return [this._dark(), this._tab, JSON.stringify(this._sheet || ""), this._toast || "", [...(this._more || [])].join(","),
+    return [kxWalk(), this._dark(), this._tab, JSON.stringify(this._sheet || ""), this._toast || "", [...(this._more || [])].join(","),
       ...ids.map((i) => { const x = h.states[i]; return x ? i + "=" + x.state + "|" + (x.attributes.entity_picture || "") + "|" + (x.attributes.no_picture || "") + (x.attributes.no_picture_format || "") + "|" + JSON.stringify(x.attributes.options || "") : i; })].join(";");
   }
 
@@ -1864,7 +1933,7 @@ class KanexProHome extends KanexProRouting {
     const sub = [s.where, s.feeds, set.length ? `On ${set.map((d) => d.name).join(", ")}` : w].filter(Boolean).join(" · ");
     return `<div class="sheet" data-act="close"><div class="in zin" data-act="stay"><div class="grab"></div>`
       + `<div class="sh"><div class="grow"><b>${esc(s.show)}</b><span>${esc(sub)}</span></div><button class="btn" data-act="close">Done</button></div>`
-      + `<div class="pic zoom">${this._img(url, Object.assign({}, s, { live: true }))}${np || (b ? `<span class="lv ${bc}">${esc(b)}</span>` : "")}</div>`
+      + `<div class="pic zoom">${this._img(url, s, true)}${np || (b ? `<span class="lv ${bc}">${esc(b)}</span>` : "")}</div>`
       + `<div class="zsay">${np ? "The picture shows here by itself when it comes." : "A new picture about every 2 seconds while this is open."}</div></div></div>`;
   }
 
@@ -2089,6 +2158,7 @@ class KanexProHome extends KanexProRouting {
       el.addEventListener(el.tagName === "INPUT" ? "change" : "click", (e) => this._act(el.dataset, e, el));
       if (el.tagName === "INPUT") el.addEventListener("input", () => { const v = el.nextElementSibling; if (v) v.textContent = el.value; el.style.setProperty("--p", ((el.value - el.min) / ((el.max - el.min) || 1)) * 100 + "%"); });
     });
+    if (kxWalk()) kxCover(this.shadowRoot, kxNames(h, this._all, this._saved));
   }
 
 

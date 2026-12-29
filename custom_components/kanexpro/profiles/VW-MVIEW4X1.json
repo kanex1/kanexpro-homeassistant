@@ -1,6 +1,6 @@
 {
  "model": "VW-MVIEW4X1",
- "version": "1.0.91",
+ "version": "1.0.92",
  "wire": {
   "end": "!",
   "port": 8001,

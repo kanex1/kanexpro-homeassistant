@@ -345,6 +345,7 @@ def found(hass: HomeAssistant) -> List[Dict[str, str]]:
     for f in hass.config_entries.flow.async_progress_by_handler(DOMAIN):
         name = ((f.get("context") or {}).get("title_placeholders") or {}).get("name") or ""
         m = _FOUND_RE.match(name)
-        if m and {"model": m.group(1), "host": m.group(2)} not in out:
-            out.append({"model": m.group(1), "host": m.group(2)})
+        one = m and {"model": "KanexPro box" if m.group(1) == "box" else m.group(1), "host": m.group(2)}
+        if one and one not in out:
+            out.append(one)
     return sorted(out, key=lambda x: (x["model"], x["host"]))

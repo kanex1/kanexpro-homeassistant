@@ -1,12 +1,13 @@
 {
  "model": "AVO-IPSDV-4K",
- "version": "1.0.86",
+ "version": "1.0.87",
  "wire": {
   "end": "\r\n",
   "port": 23,
   "quiet": 0.6,
   "timeout": 3,
   "telnet": true,
+  "echo": true,
   "prompts": true,
   "box": "Box Number",
   "set_as": "Set as",

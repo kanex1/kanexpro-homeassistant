@@ -1,12 +1,13 @@
 {
  "model": "AVO-IPJP2KD-ENC",
- "version": "1.0.79",
+ "version": "1.0.80",
  "wire": {
   "end": "\r\n",
   "port": 23,
   "quiet": 0.6,
   "timeout": 3,
   "telnet": true,
+  "echo": true,
   "prompts": true,
   "box": "Encoder Number",
   "via": "Through the AVO-IPCTL-JP2K: its IP address, Telnet 23."

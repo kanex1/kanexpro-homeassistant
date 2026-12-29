@@ -376,6 +376,7 @@ class Link:
             c.writer.write((cmd + self.wire["end"]).encode("utf-8"))
             await c.writer.drain()
             wait = max(self.wire.get("timeout", 1.5), first or 0)
+            begun_by = t0 + wait
             if self.box.shared:
                 await self._window(c, cmd, ask, own, listen, t0, e00_wait)
             while not self.box.shared:
@@ -388,6 +389,9 @@ class Link:
                     break
                 if self._prompt_after_echo(cmd):
                     break
+                if self.wire.get("echo") and not self.box.clean_reply(c.buf, cmd):
+                    wait = max(0.0, begun_by - time.monotonic())
+                    continue
                 quiet = self.wire.get("quiet", 0.25)
                 slow = ask is not None and SLOW_LINE > quiet and time.monotonic() - t0 < SLOW_CAP and not self.box.complete(ask, c.buf)
                 wait = SLOW_LINE if slow else quiet
@@ -522,7 +526,7 @@ class Link:
                     self.never.pop(ask["cmd"], None)
                 elif not self._never_answered(ask["cmd"], raw):
                     self.well = well = False
-            if not raw.strip():
+            if not self.box.clean_reply(raw, ask["cmd"]):
                 silent += 1
                 continue
             self.box.read(ask, raw)

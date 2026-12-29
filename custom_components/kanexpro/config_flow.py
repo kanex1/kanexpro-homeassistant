@@ -77,6 +77,22 @@ def _why(err: Exception) -> str:
     return {NO: "not_that_model", STARTING: "still_starting"}.get(getattr(err, "why", ""), "cannot_connect")
 
 
+def _card_name(cands: List[str], host: str, part: str = "", other: str = "box") -> str:
+    """A card's title: the model only when the box can be no other ("KanexPro box (192.168.4.34)" when it can)."""
+    return "KanexPro %s (%s)" % (" ".join(x for x in (cands[0] if len(cands) == 1 else other, part) if x), host)
+
+
+def _pick_model(have: List[str]) -> Dict[Any, Any]:
+    """The Model field, with nothing picked and a search box. Home Assistant's page fills a required list with its first
+    option unless a value is suggested (here: none), and draws the search box only when typed text is allowed (_picked checks it)."""
+    return {vol.Required(CONF_MODEL, description={"suggested_value": ""}): selector.SelectSelector(selector.SelectSelectorConfig(
+        options=have, custom_value=True, mode=selector.SelectSelectorMode.DROPDOWN))}
+
+
+def _picked(have: List[str], typed: str) -> Optional[str]:
+    return next((m for m in have if m.lower() == typed.strip().lower()), None)
+
+
 class KanexProFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
@@ -115,15 +131,19 @@ class KanexProFlow(config_entries.ConfigFlow, domain=DOMAIN):
         have = await self.hass.async_add_executor_job(models)
         if not have:
             return self.async_abort(reason="no_models")
+        errors = dict(errors or {})
         if user_input is not None:
-            self.model = user_input[CONF_MODEL]
+            self.model = _picked(have, user_input[CONF_MODEL])
+            if self.model is None:
+                errors[CONF_MODEL] = "unknown_model"
+        if user_input is not None and not errors:
             self.profile = await self.hass.async_add_executor_job(load_profile, self.model)
             if self.profile.get("box_only"):
                 return await self.async_step_box_itself()
             if self.profile.get("box_itself"):
                 return await self.async_step_connect()
             return await self.async_step_box()
-        return self.async_show_form(step_id="manual", data_schema=vol.Schema({vol.Required(CONF_MODEL): vol.In(have)}), errors=errors or {})
+        return self.async_show_form(step_id="manual", data_schema=vol.Schema(_pick_model(have)), errors=errors)
 
     async def async_step_connect(self, user_input: Optional[Dict[str, Any]] = None):
         """Connect to: Controller (default) or The box itself."""
@@ -285,7 +305,7 @@ class KanexProFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 return self.async_abort(reason="through_controller")
         self.found = {"host": host, "models": cands}
         self.context["kanexpro_model"] = cands[0]
-        return await self._ask_found("KanexPro %s (%s)" % (cands[0], host))
+        return await self._ask_found(_card_name(cands, host))
 
     def _card_at(self, host: str, port: Optional[int] = None) -> bool:
         """Another KanexPro card for this address (and serial port) is already up."""
@@ -312,7 +332,7 @@ class KanexProFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if not cands:
             return self.async_abort(reason="not_kanexpro")
         self.found = {"host": host, "models": cands, "box": n, "role": role}
-        return await self._ask_found("KanexPro %s %s %d (%s)" % (cands[0], ROLE_WORD.get(role, role), n, host))
+        return await self._ask_found(_card_name(cands, host, "%s %d" % (ROLE_WORD.get(role, role), n), other=""))
 
     async def _searched_card(self, info: Dict[str, Any]):
         """A box our own search named: already identified (read-only), no MAC (the address is its id until DHCP brings one)."""
@@ -337,7 +357,7 @@ class KanexProFlow(config_entries.ConfigFlow, domain=DOMAIN):
         self.context["kanexpro_host"] = host
         self.context["kanexpro_model"] = cands[0]
         self.found = {"host": host, "models": cands}
-        return await self._ask_found("KanexPro %s (%s)" % (cands[0], host))
+        return await self._ask_found(_card_name(cands, host))
 
     async def _serial_card(self, info: Dict[str, Any]):
         """The box on a control expander's serial port: reached on the expander's address and that port's TCP port."""
@@ -351,7 +371,7 @@ class KanexProFlow(config_entries.ConfigFlow, domain=DOMAIN):
         self.context["kanexpro_host"] = host
         self.context["kanexpro_port"] = port
         self.found = {"host": host, "models": cands, "port": port}
-        return await self._ask_found("KanexPro %s on serial port %d (%s)" % (cands[0], port, host))
+        return await self._ask_found(_card_name(cands, host, "on serial port %d" % port))
 
     async def _ask_found(self, name: str):
         self.found["name"] = name
@@ -364,7 +384,10 @@ class KanexProFlow(config_entries.ConfigFlow, domain=DOMAIN):
         cands = f["models"]
         errors: Dict[str, str] = {}
         if user_input is not None:
-            self.model = user_input.get(CONF_MODEL) or cands[0]
+            self.model = cands[0] if len(cands) == 1 else _picked(cands, user_input[CONF_MODEL])
+            if self.model is None:
+                errors[CONF_MODEL] = "unknown_model"
+        if user_input is not None and not errors:
             self.profile = await self.hass.async_add_executor_job(load_profile, self.model)
             p = self.profile
             if f.get("box"):
@@ -384,7 +407,7 @@ class KanexProFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 return done
         schema: Dict[Any, Any] = {}
         if len(cands) > 1:
-            schema[vol.Required(CONF_MODEL, default=cands[0])] = vol.In(cands)
+            schema = _pick_model(cands)
         else:
             self._set_confirm_only()
         return self.async_show_form(step_id="discovery_confirm", data_schema=vol.Schema(schema), errors=errors,

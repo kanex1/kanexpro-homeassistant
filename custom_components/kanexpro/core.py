@@ -470,12 +470,14 @@ class Box:
             self.state = kept
 
     @staticmethod
-    def own_lines(raw: str, cmd: str, says_back: bool = False) -> List[str]:
+    def own_lines(raw: str, cmd: str, says_back: bool = False, echoes: bool = False) -> List[str]:
         """The lines that answer cmd. A shared console (Home's AVO-IPCTL-265HD) prints every client's command and answer
         on every connection, so another client's '[ERROR] unknown parameter' can land in our reply window and read as our
         set refused (12-05: 'refused: SET DEC 2 OUTPUT MUTE OFF' while the unit said [SUCCESS]). When the reply holds our
         own echoed command, only the lines after its last echo, up to the next prompt, are ours; with no echo, all of it.
-        says_back: this box always says a command back, so an answer behind another command only is not ours at all."""
+        says_back: this box always says a command back, so an answer behind another command only is not ours at all.
+        echoes (wire "echo"): so does this one, and whatever comes with no echo of ours is not ours: another client's answer
+        can stand there alone before ours begins."""
         lines = raw.replace("\r", "").split("\n")
         want = cmd.strip().lower()
 
@@ -488,7 +490,7 @@ class Box:
 
         echo = [i for i, line in enumerate(lines) if want and bare(line).lower() == want]
         if not echo:
-            return [] if says_back and any(SAID_BACK.match(x.strip()) for x in lines) else lines
+            return [] if echoes or says_back and any(SAID_BACK.match(x.strip()) for x in lines) else lines
         out: List[str] = []
         for line in lines[echo[-1] + 1:]:
             if PROMPT_RE.match(line.strip().lstrip(">").strip()):
@@ -500,7 +502,7 @@ class Box:
 
     def clean_reply(self, raw: str, cmd: str) -> List[str]:
         out = []
-        for line in self.own_lines(raw, cmd, bool(self.wire.get("says_back"))):
+        for line in self.own_lines(raw, cmd, bool(self.wire.get("says_back")), bool(self.wire.get("echo"))):
             t = line.strip()
             while t.startswith(">"):
                 t = t[1:].strip()

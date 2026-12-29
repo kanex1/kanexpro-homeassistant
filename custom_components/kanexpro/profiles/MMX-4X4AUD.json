@@ -1,6 +1,6 @@
 {
  "model": "MMX-4X4AUD",
- "version": "1.0.77",
+ "version": "1.0.80",
  "wire": {
   "end": "!",
   "port": 8000,
@@ -8,14 +8,11 @@
   "timeout": 1.5
  },
  "refuse": {
-  "re": "(\\b[eE][rR][rR][oO][rR]\\b|\\b[eE][rR][rR]\\b|[uU][nN][kK][nN][oO][wW][nN]|[iI][nN][vV][aA][lL][iI][dD]|[iI][lL][lL][eE][gG][aA][lL]|\\b[fF][aA][iI][lL]([eE][dD]|[uU][rR][eE])?\\b|[nN][oO][tT] [sS][uU][pP][pP][oO][rR][tT]|[uU][nN][sS][uU][pP][pP][oO][rR][tT][eE][dD]|[wW][rR][oO][nN][gG]|[oO][uU][tT] [oO][fF] [rR][aA][nN][gG][eE]|[cC][oO][mM][mM][aA][nN][dD] [nN][oO][tT] [fF][oO][uU][nN][dD])",
-  "names": [
-   null,
-   null
-  ],
-  "m": false,
-  "a0": false,
-  "a1": false
+  "re": "^\\s*E0\\d\\s*$",
+  "names": [],
+  "m": true,
+  "a0": true,
+  "a1": true
  },
  "inputs": [
   "Input 1",
@@ -82,7 +79,7 @@
      "Name": "x",
      "Bool": false,
      "Lo": 1,
-     "Hi": 8
+     "Hi": 4
     }
    ]
   },
@@ -93,7 +90,7 @@
      "Name": "x",
      "Bool": false,
      "Lo": 1,
-     "Hi": 8
+     "Hi": 4
     }
    ]
   },
@@ -111,6 +108,23 @@
      "Bool": false,
      "Lo": 1,
      "Hi": 3
+    }
+   ]
+  },
+  "edid": {
+   "Cmd": "s edid in {in} from {x}",
+   "Args": [
+    {
+     "Name": "in",
+     "Bool": false,
+     "Lo": 0,
+     "Hi": 4
+    },
+    {
+     "Name": "x",
+     "Bool": false,
+     "Lo": 1,
+     "Hi": 27
     }
    ]
   },
@@ -138,7 +152,7 @@
      "Name": "x",
      "Bool": false,
      "Lo": 1,
-     "Hi": 8
+     "Hi": 4
     }
    ]
   },
@@ -378,46 +392,6 @@
    "group": "Presets"
   },
   {
-   "name": "preset_5",
-   "label": "Presets 5",
-   "kind": "trigger",
-   "op": "preset",
-   "fixed": {
-    "x": 5
-   },
-   "group": "Presets"
-  },
-  {
-   "name": "preset_6",
-   "label": "Presets 6",
-   "kind": "trigger",
-   "op": "preset",
-   "fixed": {
-    "x": 6
-   },
-   "group": "Presets"
-  },
-  {
-   "name": "preset_7",
-   "label": "Presets 7",
-   "kind": "trigger",
-   "op": "preset",
-   "fixed": {
-    "x": 7
-   },
-   "group": "Presets"
-  },
-  {
-   "name": "preset_8",
-   "label": "Presets 8",
-   "kind": "trigger",
-   "op": "preset",
-   "fixed": {
-    "x": 8
-   },
-   "group": "Presets"
-  },
-  {
    "name": "preset_save_1",
    "label": "Save 1",
    "kind": "trigger",
@@ -454,46 +428,6 @@
    "op": "preset_save",
    "fixed": {
     "x": 4
-   },
-   "group": "Presets"
-  },
-  {
-   "name": "preset_save_5",
-   "label": "Save 5",
-   "kind": "trigger",
-   "op": "preset_save",
-   "fixed": {
-    "x": 5
-   },
-   "group": "Presets"
-  },
-  {
-   "name": "preset_save_6",
-   "label": "Save 6",
-   "kind": "trigger",
-   "op": "preset_save",
-   "fixed": {
-    "x": 6
-   },
-   "group": "Presets"
-  },
-  {
-   "name": "preset_save_7",
-   "label": "Save 7",
-   "kind": "trigger",
-   "op": "preset_save",
-   "fixed": {
-    "x": 7
-   },
-   "group": "Presets"
-  },
-  {
-   "name": "preset_save_8",
-   "label": "Save 8",
-   "kind": "trigger",
-   "op": "preset_save",
-   "fixed": {
-    "x": 8
    },
    "group": "Presets"
   },
@@ -570,6 +504,178 @@
    ],
    "lo": 1,
    "key": "scaler",
+   "idx": 4,
+   "group": "Video"
+  },
+  {
+   "name": "edid_in1",
+   "label": "Input 1 EDID",
+   "kind": "combo",
+   "op": "edid",
+   "fixed": {
+    "in": 1
+   },
+   "value": "x",
+   "choices": [
+    "1080p,Stereo Audio 2.0",
+    "1080p,Dolby/DTS 5.1",
+    "1080p,HD Audio 7.1",
+    "1080i,Stereo Audio 2.0",
+    "1080i,Dolby/DTS 5.1",
+    "1080i,HD Audio 7.1",
+    "3D,Stereo Audio 2.0",
+    "3D,Dolby/DTS 5.1",
+    "3D,HD Audio 7.1",
+    "4K2K30_444,Stereo Audio 2.0",
+    "4K2K30_444,Dolby/DTS 5.1",
+    "4K2K30_444,HD Audio 7.1",
+    "4K2K60_420,Stereo Audio 2.0",
+    "4K2K60_420,Dolby/DTS 5.1",
+    "4K2K60_420,HD Audio 7.1",
+    "4K2K60_444,Stereo Audio 2.0",
+    "4K2K60_444,Dolby/DTS 5.1",
+    "4K2K60_444,HD Audio 7.1",
+    "4K2K60_444,Stereo Audio 2.0 HDR",
+    "4K2K60_444,Dolby/DTS 5.1 HDR",
+    "4K2K60_444,HD Audio 7.1 HDR",
+    "User define1",
+    "User define2",
+    "copy from hdmi output 1",
+    "copy from hdmi output 2",
+    "copy from hdmi output 3",
+    "copy from hdmi output 4"
+   ],
+   "lo": 1,
+   "key": "edid",
+   "idx": 1,
+   "group": "Video"
+  },
+  {
+   "name": "edid_in2",
+   "label": "Input 2 EDID",
+   "kind": "combo",
+   "op": "edid",
+   "fixed": {
+    "in": 2
+   },
+   "value": "x",
+   "choices": [
+    "1080p,Stereo Audio 2.0",
+    "1080p,Dolby/DTS 5.1",
+    "1080p,HD Audio 7.1",
+    "1080i,Stereo Audio 2.0",
+    "1080i,Dolby/DTS 5.1",
+    "1080i,HD Audio 7.1",
+    "3D,Stereo Audio 2.0",
+    "3D,Dolby/DTS 5.1",
+    "3D,HD Audio 7.1",
+    "4K2K30_444,Stereo Audio 2.0",
+    "4K2K30_444,Dolby/DTS 5.1",
+    "4K2K30_444,HD Audio 7.1",
+    "4K2K60_420,Stereo Audio 2.0",
+    "4K2K60_420,Dolby/DTS 5.1",
+    "4K2K60_420,HD Audio 7.1",
+    "4K2K60_444,Stereo Audio 2.0",
+    "4K2K60_444,Dolby/DTS 5.1",
+    "4K2K60_444,HD Audio 7.1",
+    "4K2K60_444,Stereo Audio 2.0 HDR",
+    "4K2K60_444,Dolby/DTS 5.1 HDR",
+    "4K2K60_444,HD Audio 7.1 HDR",
+    "User define1",
+    "User define2",
+    "copy from hdmi output 1",
+    "copy from hdmi output 2",
+    "copy from hdmi output 3",
+    "copy from hdmi output 4"
+   ],
+   "lo": 1,
+   "key": "edid",
+   "idx": 2,
+   "group": "Video"
+  },
+  {
+   "name": "edid_in3",
+   "label": "Input 3 EDID",
+   "kind": "combo",
+   "op": "edid",
+   "fixed": {
+    "in": 3
+   },
+   "value": "x",
+   "choices": [
+    "1080p,Stereo Audio 2.0",
+    "1080p,Dolby/DTS 5.1",
+    "1080p,HD Audio 7.1",
+    "1080i,Stereo Audio 2.0",
+    "1080i,Dolby/DTS 5.1",
+    "1080i,HD Audio 7.1",
+    "3D,Stereo Audio 2.0",
+    "3D,Dolby/DTS 5.1",
+    "3D,HD Audio 7.1",
+    "4K2K30_444,Stereo Audio 2.0",
+    "4K2K30_444,Dolby/DTS 5.1",
+    "4K2K30_444,HD Audio 7.1",
+    "4K2K60_420,Stereo Audio 2.0",
+    "4K2K60_420,Dolby/DTS 5.1",
+    "4K2K60_420,HD Audio 7.1",
+    "4K2K60_444,Stereo Audio 2.0",
+    "4K2K60_444,Dolby/DTS 5.1",
+    "4K2K60_444,HD Audio 7.1",
+    "4K2K60_444,Stereo Audio 2.0 HDR",
+    "4K2K60_444,Dolby/DTS 5.1 HDR",
+    "4K2K60_444,HD Audio 7.1 HDR",
+    "User define1",
+    "User define2",
+    "copy from hdmi output 1",
+    "copy from hdmi output 2",
+    "copy from hdmi output 3",
+    "copy from hdmi output 4"
+   ],
+   "lo": 1,
+   "key": "edid",
+   "idx": 3,
+   "group": "Video"
+  },
+  {
+   "name": "edid_in4",
+   "label": "Input 4 EDID",
+   "kind": "combo",
+   "op": "edid",
+   "fixed": {
+    "in": 4
+   },
+   "value": "x",
+   "choices": [
+    "1080p,Stereo Audio 2.0",
+    "1080p,Dolby/DTS 5.1",
+    "1080p,HD Audio 7.1",
+    "1080i,Stereo Audio 2.0",
+    "1080i,Dolby/DTS 5.1",
+    "1080i,HD Audio 7.1",
+    "3D,Stereo Audio 2.0",
+    "3D,Dolby/DTS 5.1",
+    "3D,HD Audio 7.1",
+    "4K2K30_444,Stereo Audio 2.0",
+    "4K2K30_444,Dolby/DTS 5.1",
+    "4K2K30_444,HD Audio 7.1",
+    "4K2K60_420,Stereo Audio 2.0",
+    "4K2K60_420,Dolby/DTS 5.1",
+    "4K2K60_420,HD Audio 7.1",
+    "4K2K60_444,Stereo Audio 2.0",
+    "4K2K60_444,Dolby/DTS 5.1",
+    "4K2K60_444,HD Audio 7.1",
+    "4K2K60_444,Stereo Audio 2.0 HDR",
+    "4K2K60_444,Dolby/DTS 5.1 HDR",
+    "4K2K60_444,HD Audio 7.1 HDR",
+    "User define1",
+    "User define2",
+    "copy from hdmi output 1",
+    "copy from hdmi output 2",
+    "copy from hdmi output 3",
+    "copy from hdmi output 4"
+   ],
+   "lo": 1,
+   "key": "edid",
    "idx": 4,
    "group": "Video"
   },
@@ -666,46 +772,6 @@
    "group": "Presets"
   },
   {
-   "name": "preset_clear_5",
-   "label": "Clear a preset 5",
-   "kind": "trigger",
-   "op": "preset_clear",
-   "fixed": {
-    "x": 5
-   },
-   "group": "Presets"
-  },
-  {
-   "name": "preset_clear_6",
-   "label": "Clear a preset 6",
-   "kind": "trigger",
-   "op": "preset_clear",
-   "fixed": {
-    "x": 6
-   },
-   "group": "Presets"
-  },
-  {
-   "name": "preset_clear_7",
-   "label": "Clear a preset 7",
-   "kind": "trigger",
-   "op": "preset_clear",
-   "fixed": {
-    "x": 7
-   },
-   "group": "Presets"
-  },
-  {
-   "name": "preset_clear_8",
-   "label": "Clear a preset 8",
-   "kind": "trigger",
-   "op": "preset_clear",
-   "fixed": {
-    "x": 8
-   },
-   "group": "Presets"
-  },
-  {
    "name": "front_lock",
    "label": "Lock the front panel",
    "kind": "toggle",
@@ -787,6 +853,39 @@
    "kind": "led",
    "key": "power",
    "group": "Readings"
+  },
+  {
+   "name": "ip_mode",
+   "label": "IP mode",
+   "kind": "text",
+   "choices": [
+    "Static",
+    "DHCP"
+   ],
+   "lo": 0,
+   "key": "ip_mode",
+   "group": "Readings"
+  },
+  {
+   "name": "ip",
+   "label": "Address",
+   "kind": "text",
+   "key": "ip",
+   "group": "Readings"
+  },
+  {
+   "name": "subnet",
+   "label": "Subnet mask",
+   "kind": "text",
+   "key": "subnet",
+   "group": "Readings"
+  },
+  {
+   "name": "gateway",
+   "label": "Gateway",
+   "kind": "text",
+   "key": "gateway",
+   "group": "Readings"
   }
  ],
  "qs": [
@@ -811,34 +910,51 @@
    "kind": "iv",
    "as": "bool",
    "re": {
-    "re": "[iI][nN](?:[pP][uU][tT])?\\s*(\\d+)\\s*:\\s*(\\w+)",
+    "re": "^[hH][dD][mM][iI] [iI][nN](?:[pP][uU][tT])?\\s*(\\d+)\\s*:\\s*(\\w+)",
     "names": [
      "i",
      "v"
     ],
-    "m": false,
-    "a0": false,
+    "m": true,
+    "a0": true,
     "a1": false
    },
    "first": "i",
-   "on": "^[cC][oO][nN][nN][eE][cC][tT]"
+   "on": "^([cC][oO][nN][nN][eE][cC][tT]|[sS][yY][nN][cC])$"
   },
   {
    "key": "connected",
    "kind": "iv",
    "as": "bool",
    "re": {
-    "re": "[oO][uU][tT](?:[pP][uU][tT])?\\s*(\\d+)\\s*:\\s*(\\w+)",
+    "re": "^[hH][dD][mM][iI] [oO][uU][tT](?:[pP][uU][tT])?\\s*(\\d+)\\s*:\\s*(\\w+)",
     "names": [
      "i",
      "v"
     ],
-    "m": false,
-    "a0": false,
+    "m": true,
+    "a0": true,
     "a1": false
    },
    "first": "i",
-   "on": "^[cC][oO][nN][nN][eE][cC][tT]"
+   "on": "^[cC][oO][nN][nN][eE][cC][tT]$"
+  },
+  {
+   "key": "stream",
+   "kind": "iv",
+   "as": "bool",
+   "re": {
+    "re": "^([eE][nN][aA][bB][lL][eE]|[dD][iI][sS][aA][bB][lL][eE]) (?:[hH][dD][mM][iI] )?[oO][uU][tT](?:[pP][uU][tT])? (\\d+) [sS][tT][rR][eE][aA][mM]",
+    "names": [
+     "v",
+     "i"
+    ],
+    "m": true,
+    "a0": true,
+    "a1": false
+   },
+   "first": "v",
+   "on": "^[eE][nN][aA][bB][lL][eE]"
   },
   {
    "key": "power",
@@ -857,35 +973,20 @@
    "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
   },
   {
-   "key": "stream",
-   "kind": "each",
-   "as": "bool",
-   "re": {
-    "re": "\\b([eE][nN][aA][bB][lL][eE]|[dD][iI][sS][aA][bB][lL][eE])",
-    "names": [
-     null
-    ],
-    "m": false,
-    "a0": false,
-    "a1": false
-   },
-   "first": "#1",
-   "on": "^[eE][nN][aA][bB][lL][eE]"
-  },
-  {
    "key": "scaler",
-   "kind": "each",
+   "kind": "iv",
    "as": "choice",
    "re": {
-    "re": "[sS][eE][tT] [tT][oO]\\s*(.+?)\\s*[mM][oO][dD][eE]",
+    "re": "^[hH][dD][mM][iI] (?:[oO][uU][tT][pP][uU][tT] )?(\\d+) [sS][eE][tT] [tT][oO] (.+?) [mM][oO][dD][eE]",
     "names": [
-     null
+     "i",
+     "v"
     ],
-    "m": false,
-    "a0": false,
+    "m": true,
+    "a0": true,
     "a1": false
    },
-   "first": "#1",
+   "first": "i",
    "choices": [
     "bypass",
     "4k->1080p",
@@ -894,19 +995,66 @@
    "base": 1
   },
   {
+   "key": "edid",
+   "kind": "iv",
+   "as": "choice",
+   "re": {
+    "re": "^[iI][nN](?:[pP][uU][tT] )?(\\d+) [eE][dD][iI][dD]:\\s*(.+?)\\s*$",
+    "names": [
+     "i",
+     "v"
+    ],
+    "m": true,
+    "a0": true,
+    "a1": true
+   },
+   "first": "i",
+   "choices": [
+    "1080p,Stereo Audio 2.0",
+    "1080p,Dolby/DTS 5.1",
+    "1080p,HD Audio 7.1",
+    "1080i,Stereo Audio 2.0",
+    "1080i,Dolby/DTS 5.1",
+    "1080i,HD Audio 7.1",
+    "3D,Stereo Audio 2.0",
+    "3D,Dolby/DTS 5.1",
+    "3D,HD Audio 7.1",
+    "4K2K30_444,Stereo Audio 2.0",
+    "4K2K30_444,Dolby/DTS 5.1",
+    "4K2K30_444,HD Audio 7.1",
+    "4K2K60_420,Stereo Audio 2.0",
+    "4K2K60_420,Dolby/DTS 5.1",
+    "4K2K60_420,HD Audio 7.1",
+    "4K2K60_444,Stereo Audio 2.0",
+    "4K2K60_444,Dolby/DTS 5.1",
+    "4K2K60_444,HD Audio 7.1",
+    "4K2K60_444,Stereo Audio 2.0 HDR",
+    "4K2K60_444,Dolby/DTS 5.1 HDR",
+    "4K2K60_444,HD Audio 7.1 HDR",
+    "User define1",
+    "User define2",
+    "copy from hdmi output 1",
+    "copy from hdmi output 2",
+    "copy from hdmi output 3",
+    "copy from hdmi output 4"
+   ],
+   "base": 1
+  },
+  {
    "key": "arc",
-   "kind": "each",
+   "kind": "iv",
    "as": "bool",
    "re": {
-    "re": "[aA][rR][cC]\\s+([oO][nN]|[oO][fF][fF])",
+    "re": "^[hH][dD][mM][iI] [oO][uU][tT](?:[pP][uU][tT] )?(\\d+) [aA][rR][cC] ([oO][nN]|[oO][fF][fF])",
     "names": [
-     null
+     "i",
+     "v"
     ],
-    "m": false,
-    "a0": false,
+    "m": true,
+    "a0": true,
     "a1": false
    },
-   "first": "#1",
+   "first": "i",
    "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
   },
   {
@@ -940,6 +1088,70 @@
    },
    "first": "#1",
    "on": "^([oO][nN]|1|[tT][rR][uU][eE]|[eE][nN][aA][bB][lL][eE][dD]?|[yY][eE][sS]|[mM][uU][tT][eE][dD]?)$"
+  },
+  {
+   "key": "ip_mode",
+   "kind": "scalar",
+   "as": "choice",
+   "re": {
+    "re": "^[iI][pP] [mM][oO][dD][eE]:\\s*(\\S+)",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": false
+   },
+   "first": "#1",
+   "choices": [
+    "Static",
+    "DHCP"
+   ]
+  },
+  {
+   "key": "ip",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "^[iI][pP]:\\s*(\\S+)",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "subnet",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "^[sS][uU][bB][nN][eE][tT] [mM][aA][sS][kK]:\\s*(\\S+)",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": false
+   },
+   "first": "#1"
+  },
+  {
+   "key": "gateway",
+   "kind": "scalar",
+   "as": "str",
+   "re": {
+    "re": "^[gG][aA][tT][eE][wW][aA][yY]:\\s*(\\S+)",
+    "names": [
+     null
+    ],
+    "m": true,
+    "a0": true,
+    "a1": false
+   },
+   "first": "#1"
   }
  ],
  "asks": [
@@ -980,9 +1192,9 @@
    ]
   },
   {
-   "cmd": "r power",
+   "cmd": "r out 0 stream",
    "keys": [
-    "power"
+    "stream"
    ],
    "qs": [
     {
@@ -992,146 +1204,50 @@
    ]
   },
   {
-   "cmd": "r out 1 stream",
+   "cmd": "r power",
    "keys": [
-    "stream"
+    "power"
    ],
    "qs": [
     {
      "q": 5,
-     "n": 1
+     "n": 0
     }
    ]
   },
   {
-   "cmd": "r out 2 stream",
-   "keys": [
-    "stream"
-   ],
-   "qs": [
-    {
-     "q": 5,
-     "n": 2
-    }
-   ]
-  },
-  {
-   "cmd": "r out 3 stream",
-   "keys": [
-    "stream"
-   ],
-   "qs": [
-    {
-     "q": 5,
-     "n": 3
-    }
-   ]
-  },
-  {
-   "cmd": "r out 4 stream",
-   "keys": [
-    "stream"
-   ],
-   "qs": [
-    {
-     "q": 5,
-     "n": 4
-    }
-   ]
-  },
-  {
-   "cmd": "r hdmi 1 scaler",
+   "cmd": "r hdmi 0 scaler",
    "keys": [
     "scaler"
    ],
    "qs": [
     {
      "q": 6,
-     "n": 1
+     "n": 0
     }
    ]
   },
   {
-   "cmd": "r hdmi 2 scaler",
+   "cmd": "r edid in 0",
    "keys": [
-    "scaler"
+    "edid"
    ],
    "qs": [
     {
-     "q": 6,
-     "n": 2
+     "q": 7,
+     "n": 0
     }
    ]
   },
   {
-   "cmd": "r hdmi 3 scaler",
-   "keys": [
-    "scaler"
-   ],
-   "qs": [
-    {
-     "q": 6,
-     "n": 3
-    }
-   ]
-  },
-  {
-   "cmd": "r hdmi 4 scaler",
-   "keys": [
-    "scaler"
-   ],
-   "qs": [
-    {
-     "q": 6,
-     "n": 4
-    }
-   ]
-  },
-  {
-   "cmd": "r hdmi 1 arc",
+   "cmd": "r hdmi 0 arc",
    "keys": [
     "arc"
    ],
    "qs": [
     {
-     "q": 7,
-     "n": 1
-    }
-   ]
-  },
-  {
-   "cmd": "r hdmi 2 arc",
-   "keys": [
-    "arc"
-   ],
-   "qs": [
-    {
-     "q": 7,
-     "n": 2
-    }
-   ]
-  },
-  {
-   "cmd": "r hdmi 3 arc",
-   "keys": [
-    "arc"
-   ],
-   "qs": [
-    {
-     "q": 7,
-     "n": 3
-    }
-   ]
-  },
-  {
-   "cmd": "r hdmi 4 arc",
-   "keys": [
-    "arc"
-   ],
-   "qs": [
-    {
-     "q": 7,
-     "n": 4
+     "q": 8,
+     "n": 0
     }
    ]
   },
@@ -1142,7 +1258,7 @@
    ],
    "qs": [
     {
-     "q": 8,
+     "q": 9,
      "n": 0
     }
    ]
@@ -1154,7 +1270,34 @@
    ],
    "qs": [
     {
-     "q": 9,
+     "q": 10,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "r ipconfig",
+   "keys": [
+    "ip_mode",
+    "ip",
+    "subnet",
+    "gateway"
+   ],
+   "qs": [
+    {
+     "q": 11,
+     "n": 0
+    },
+    {
+     "q": 12,
+     "n": 0
+    },
+    {
+     "q": 13,
+     "n": 0
+    },
+    {
+     "q": 14,
      "n": 0
     }
    ]

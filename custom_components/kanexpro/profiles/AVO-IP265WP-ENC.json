@@ -1,12 +1,13 @@
 {
  "model": "AVO-IP265WP-ENC",
- "version": "1.0.78",
+ "version": "1.0.79",
  "wire": {
   "end": "\r\n",
   "port": 23,
   "quiet": 0.6,
   "timeout": 3,
   "telnet": true,
+  "echo": true,
   "prompts": true,
   "box": "Encoder Number",
   "box_pad": 3,

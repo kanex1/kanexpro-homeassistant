@@ -1,12 +1,13 @@
 {
  "model": "AVO-SDVLITE-DEC",
- "version": "1.0.30",
+ "version": "1.0.31",
  "wire": {
   "end": "\r\n",
   "port": 23,
   "quiet": 0.6,
   "timeout": 3,
   "telnet": true,
+  "echo": true,
   "prompts": true,
   "box": "Decoder Number",
   "via": "Through the AVO-IPCTL-SDV: its IP address, Telnet 23."
