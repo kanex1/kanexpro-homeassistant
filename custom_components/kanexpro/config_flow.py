@@ -39,6 +39,7 @@ from . import stream as S
 from .link import LinkError, NotProven, link_for
 from .proof import NO, STARTING
 from .search import _found_models, async_offer, async_search
+from .strangers import answered, async_let_be, async_note
 from .view import is_controller, listed
 
 _LOGGER = logging.getLogger(__name__)
@@ -110,7 +111,7 @@ class KanexProFlow(config_entries.ConfigFlow, domain=DOMAIN):
     async def async_step_search(self, user_input: Optional[Dict[str, Any]] = None):
         """Our own search, with a progress screen; then each box it names is a Discovered card."""
         if self._search_task is None:
-            self._search_task = self.hass.async_create_task(async_search(self.hass))
+            self._search_task = self.hass.async_create_task(async_search(self.hass, person=True))
         if not self._search_task.done():
             return self.async_show_progress(step_id="search", progress_action="search", progress_task=self._search_task)
         try:
@@ -238,6 +239,8 @@ class KanexProFlow(config_entries.ConfigFlow, domain=DOMAIN):
             return self.async_abort(reason="already_configured")
         if self._card_at(host):
             return self.async_abort(reason="already_in_progress")
+        if await async_let_be(self.hass, host, mac, (name, inst)):
+            return self.async_abort(reason="not_kanexpro")
         self.context["kanexpro_host"] = host
         d = await self.hass.async_add_executor_job(disc_data)
         return await self._identified(host, mac, name, d, inst)
@@ -292,9 +295,10 @@ class KanexProFlow(config_entries.ConfigFlow, domain=DOMAIN):
             res = await identify(host, mac, name, d, inst)
         except Exception:
             _LOGGER.debug("no answer from %s", host, exc_info=True)
-            return self.async_abort(reason="not_kanexpro")
-        cands = await self.hass.async_add_executor_job(_found_models, res, d["fps"])
+            res = {}
+        cands = await self.hass.async_add_executor_job(_found_models, res, d["fps"]) if res else []
         if not cands:
+            await async_note(self.hass, host, mac, (name, inst), answered(res))
             return self.async_abort(reason="not_kanexpro")
         if await self._back_home(host, mac, cands):
             return self.async_abort(reason="already_configured")

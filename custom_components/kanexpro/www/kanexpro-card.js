@@ -941,8 +941,8 @@ function kxSite(all, hass, cfg) {
 
 class KanexProRoute extends HTMLElement {
   setConfig(c) { this._config = c || {}; }
-  set boxes(b) { this._all = b; this._sig = null; this._render(); }
-  set hass(h) { this._hass = h; this._render(); }
+  set boxes(b) { this._all = b; this._redraw(true); }
+  set hass(h) { this._hass = h; this._redraw(); }
   _dark() { const t = (this._config || {}).theme; return t === "dark" ? true : t === "light" ? false : !!(this._hass && this._hass.themes && this._hass.themes.darkMode); }
   _s(id) { return id ? this._hass.states[id] : null; }
 
@@ -979,7 +979,7 @@ class KanexProRoute extends HTMLElement {
     const w = st.attributes.no_picture;
     return w === "none" || w === "held" || w === "wait" ? npCard(w, { name: s.show, format: st.attributes.no_picture_format || "" }) : "";
   }
-  // the <img> of a source's picture: an encoder's own (s.live), and any in the big view, is asked again every ~2 s (_liveTick).
+  // the <img> of a source's picture: an encoder's own (s.live), and any in the big view, is asked again every ~2 s, the big one every second (_frames).
   // decoding="sync": a new frame is shown only once it can be drawn; async left the tile empty for an instant
   _img(url, s, big) {
     const own = !!(s && s.live);
@@ -1022,16 +1022,25 @@ class KanexProRoute extends HTMLElement {
 
   connectedCallback() {
     // a camera picture is a still: drawn again every 10 s while the page is open
-    this._tick = setInterval(() => { if (this._cams) { this._sig = null; this._render(); } }, 10000);
+    this._tick = setInterval(() => { if (this._cams) { this._redraw(true); } }, 10000);
     // an encoder's own picture: a new frame about every 2 s while the page is in view, one at a time
     this._live = setInterval(() => this._liveTick(), 2000);
+    // the one picture open big: about every second (kxSwap asks for one at a time)
+    this._bigLive = setInterval(() => { if (this._sheet && this._sheet.kind === "big") this._frames(); }, 1000);
   }
-  disconnectedCallback() { clearInterval(this._tick); clearInterval(this._live); }
+  disconnectedCallback() { clearInterval(this._tick); clearInterval(this._live); clearInterval(this._bigLive); }
   _liveTick() {
     if (!this.shadowRoot || (typeof document !== "undefined" && document.hidden)) return;
     this._render();   // covered or not any more (kxWalk); else there is nothing new to draw
     if (this._htab === "network" && this._patLoad) this._patLoad();
-    for (const img of this.shadowRoot.querySelectorAll("img[data-live]")) {
+    this._frames();
+  }
+  // a new frame for each live picture on the screen. With a sheet open only the sheet's: a controller makes one picture at a time,
+  // and the ones for the page behind it came first
+  _frames() {
+    if (!this.shadowRoot || (typeof document !== "undefined" && document.hidden)) return;
+    const sheet = this.shadowRoot.querySelector(".sheet");
+    for (const img of (sheet || this.shadowRoot).querySelectorAll("img[data-live]")) {
       if (!img.complete || img.dataset.busy || !kxInView(img)) continue;   // a picture scrolled off the screen is not asked for (1.4.24)
       const u = img.dataset.live;
       kxSwap(img, u + (u.includes("?") ? "&" : "?") + "kx=" + Date.now());   // the frame on screen stays until this one loads
@@ -1050,6 +1059,21 @@ class KanexProRoute extends HTMLElement {
       if (img.dataset.want && img.complete && img.naturalWidth) kxSwap(img, img.dataset.want);
       else if (img.dataset.want) img.addEventListener("load", () => { if (img.dataset.want && !img.dataset.busy) kxSwap(img, img.dataset.want); }, { once: true });
     }
+  }
+
+  // a redraw nobody asked for on this page (a change in the house, a new camera still). It waits while a name is typed: drawing makes a
+  // new field, without the keyboard, and the letters after that are lost (iPhone, 12-30). all: also when no state it shows has changed
+  _redraw(all) {
+    if (all) this._sig = null;
+    if (!this._typing()) this._render();
+  }
+  // the keyboard is in a field, and something was typed there within the last minute: a field left open doesn't stop the page
+  _typing() {
+    const a = this.shadowRoot && this.shadowRoot.activeElement;
+    if (!a || a.tagName !== "INPUT" || a.type !== "text") return false;
+    const was = this._field;
+    if (!was || was.el !== a || was.value !== a.value) this._field = { el: a, value: a.value, at: Date.now() };
+    return Date.now() - this._field.at < 60000;
   }
 
   // Home Assistant sets hass on every state change in the house: draw again only when something this page shows changed
@@ -1270,7 +1294,7 @@ class KanexProRoute extends HTMLElement {
   _say(t) {
     this._toast = t;
     clearTimeout(this._tt);
-    this._tt = setTimeout(() => { this._toast = null; this._render(); }, 1800);
+    this._tt = setTimeout(() => { this._toast = null; this._redraw(); }, 1800);
   }
 
   _act(ds, e, el) {
@@ -1364,16 +1388,16 @@ class KanexProRouting extends KanexProRoute {
     const first = !this._hass;
     this._hass = h;
     if (first) this._loadAll();
-    this._render();
+    this._redraw();
   }
-  set presets(p) { this._saved = p || []; this._sig = null; this._render(); }
+  set presets(p) { this._saved = p || []; this._redraw(true); }
   _loadAll() {
-    if (!this._all) kxBoxes(this._hass).then((all) => { this._all = this._pickBoxes(all); this._sig = null; this._render(); }, () => {});
+    if (!this._all) kxBoxes(this._hass).then((all) => { this._all = this._pickBoxes(all); this._redraw(true); }, () => {});
     this._loadSaved();
   }
   _loadSaved() {
     if (!this._hass || !this._hass.callWS) return;
-    this._hass.callWS({ type: "kanexpro/presets" }).then((r) => { this._saved = (r && r.presets) || []; this._sig = null; this._render(); }, () => {});
+    this._hass.callWS({ type: "kanexpro/presets" }).then((r) => { this._saved = (r && r.presets) || []; this._redraw(true); }, () => {});
   }
   _pickBoxes(all) {
     const c = this._config || {};
@@ -1382,7 +1406,7 @@ class KanexProRouting extends KanexProRoute {
     if (c.area) b = b.filter((x) => (x.area || "") === c.area);
     return b;
   }
-  set boxes(b) { this._all = this._pickBoxes(b); this._sig = null; this._render(); }
+  set boxes(b) { this._all = this._pickBoxes(b); this._redraw(true); }
 
   _sigOf(h) {
     return [super._sigOf(h), this._arm || "", JSON.stringify(this._saved || []), JSON.stringify(this._busy || {}), JSON.stringify(this._said || {}), this._saving ? 1 : 0].join("#");
@@ -1809,7 +1833,7 @@ class KanexProHome extends KanexProRouting {
   // quick picks (parity R5a): up to 4 sources per display, kept by Home Assistant (websocket kanexpro/picks)
   _loadPicks() {
     if (!this._hass || !this._hass.callWS) return;
-    Promise.resolve(this._hass.callWS({ type: "kanexpro/picks" })).then((r) => { this._picks = (r && r.picks) || {}; this._sig = null; this._render(); }, () => {});
+    Promise.resolve(this._hass.callWS({ type: "kanexpro/picks" })).then((r) => { this._picks = (r && r.picks) || {}; this._redraw(true); }, () => {});
   }
   _picksOf(d) { const ch = this._choices(d); return ((this._picks || {})[d.zone] || []).filter((x) => ch.includes(x)); }
   // a display's quick picks as chips on its card: one tap routes (kanexpro.route, read back like any route)
@@ -1923,8 +1947,8 @@ class KanexProHome extends KanexProRouting {
   _setTo(s) { return this._site.video.filter((d) => d.box === s.box && this._dec(d).cur === s.name); }
   _online(s) { const w = this._srcState(s)[2]; return w !== "Offline"; }
 
-  // a source's picture, big: the whole frame (not cropped), a new one about every 2 s while open, one at a time, the
-  // frame on screen kept until the next has loaded (_liveTick); a source gone or without a picture since: no sheet
+  // a source's picture, big: the whole frame (not cropped), a new one about every second while open, one at a time, the
+  // frame on screen kept until the next has loaded (_frames); a source gone or without a picture since: no sheet
   _bigHTML(sh) {
     const s = this._site && this._site.srcs.find((x) => this._srcKey(x) === sh.v);
     const url = s && this._online(s) ? this._picUrl(s) : "";
@@ -1934,7 +1958,7 @@ class KanexProHome extends KanexProRouting {
     return `<div class="sheet" data-act="close"><div class="in zin" data-act="stay"><div class="grab"></div>`
       + `<div class="sh"><div class="grow"><b>${esc(s.show)}</b><span>${esc(sub)}</span></div><button class="btn" data-act="close">Done</button></div>`
       + `<div class="pic zoom">${this._img(url, s, true)}${np || (b ? `<span class="lv ${bc}">${esc(b)}</span>` : "")}</div>`
-      + `<div class="zsay">${np ? "The picture shows here by itself when it comes." : "A new picture about every 2 seconds while this is open."}</div></div></div>`;
+      + `<div class="zsay">${np ? "The picture shows here by itself when it comes." : "A new picture about every second while this is open."}</div></div></div>`;
   }
 
   // a display's sheet says what its tile says: one with no screen connected is not "Off" (its controller still sends the
@@ -2340,7 +2364,7 @@ class KanexProHome extends KanexProRouting {
     this._patBusy = true;
     Promise.resolve(h.callWS({ type: "kanexpro_patrol/report" })).then((r) => { this._pat = r; this._patErr = null; },
       (e) => { const c = (e && e.code) || ""; this._patErr = c === "unknown_command" || c === "not_loaded" ? "none" : c === "unauthorized" ? "admin" : (e && e.message) || "error"; })
-      .finally(() => { this._patBusy = false; this._patAt = Date.now(); this._sig = null; this._render(); });
+      .finally(() => { this._patBusy = false; this._patAt = Date.now(); this._redraw(true); });
   }
   // Patrol is set up and has checked nothing yet: no result, clean or not, is said for it anywhere on the page
   _patNew() { return !!this._pat && !this._pat.at; }
@@ -2767,7 +2791,7 @@ class KanexProAvoip extends KanexProHome {
     super._liveTick();
     this._ticks = (this._ticks || 0) + 1;
     if (this._ticks % 30 || !this._hass || (typeof document !== "undefined" && document.hidden)) return;
-    kxBoxes(this._hass, true).then((all) => { this._all = this._pickBoxes(all); this._render(); }, () => {});
+    kxBoxes(this._hass, true).then((all) => { this._all = this._pickBoxes(all); this._redraw(); }, () => {});
   }
   _none(cx) { return !(this._all || []).length && !cx.downs.length; }
 

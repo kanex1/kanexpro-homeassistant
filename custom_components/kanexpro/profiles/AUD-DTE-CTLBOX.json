@@ -1,6 +1,6 @@
 {
  "model": "AUD-DTE-CTLBOX",
- "version": "1.0.86",
+ "version": "1.0.87",
  "wire": {
   "end": "\r\n",
   "port": 23,

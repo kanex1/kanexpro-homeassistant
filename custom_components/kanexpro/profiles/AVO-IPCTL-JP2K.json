@@ -1,6 +1,6 @@
 {
  "model": "AVO-IPCTL-JP2K",
- "version": "1.0.92",
+ "version": "1.0.93",
  "wire": {
   "end": "\r\n",
   "port": 23,

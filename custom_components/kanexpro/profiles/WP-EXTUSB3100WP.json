@@ -1,6 +1,6 @@
 {
  "model": "WP-EXTUSB3100WP",
- "version": "1.0.78",
+ "version": "1.0.79",
  "wire": {
   "end": "\r\n",
   "port": 8001,

@@ -1,6 +1,6 @@
 {
  "model": "CR-HOST8R",
- "version": "1.0.92",
+ "version": "1.0.93",
  "wire": {
   "end": "\r\n",
   "port": 6971,

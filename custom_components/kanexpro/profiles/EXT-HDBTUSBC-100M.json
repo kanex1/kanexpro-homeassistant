@@ -1,6 +1,6 @@
 {
  "model": "EXT-HDBTUSBC-100M",
- "version": "1.0.91",
+ "version": "1.0.92",
  "wire": {
   "end": "\r\n",
   "port": 8001,

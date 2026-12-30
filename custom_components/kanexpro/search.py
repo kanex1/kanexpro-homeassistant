@@ -31,6 +31,7 @@ from .core import load_profile, models
 from .discovery import candidates, identify, serial_look
 from .discovery import data as disc_data
 from .places import async_keep, async_places, went, whose
+from .strangers import answered as gave_answer, async_let_be, async_note
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -70,10 +71,11 @@ def _known_hosts(hass: HomeAssistant) -> List[str]:
 
 
 async def async_search(hass: HomeAssistant, on_found: Optional[Callable[[Dict[str, Any]], None]] = None,
-                       **kw: Any) -> List[Dict[str, Any]]:
+                       person: bool = False) -> List[Dict[str, Any]]:
     """Look for KanexPro boxes on Home Assistant's own networks; each one the look names: {host, models, name}.
     on_found: called with each box as soon as its own look names it, not when the whole search ends (a search of the
-    Office /22 takes about 140 s; the 12-20 walk gave it 90 s and saw nothing offered)."""
+    Office /22 takes about 140 s; the 12-20 walk gave it 90 s and saw nothing offered).
+    person: somebody picked Search the network, so a box known to be none of ours is asked too (strangers.py)."""
     d = await hass.async_add_executor_job(disc_data)
     nets = await async_networks(hass)
     own = [a for a, _ in nets]
@@ -113,13 +115,18 @@ async def async_search(hass: HomeAssistant, on_found: Optional[Callable[[Dict[st
                 if on_found is not None:
                     on_found(f)
             return
+        mac = macs.get(host, "")
+        if not person and await async_let_be(hass, host, mac):
+            return
         async with sem:
             try:
-                res = await identify(host, macs.get(host, ""), "", d)
+                res = await identify(host, mac, "", d)
             except Exception:
                 _LOGGER.debug("no answer from %s", host, exc_info=True)
-                return
-        cands = await hass.async_add_executor_job(_found_models, res, d["fps"])
+                res = {}
+        cands = await hass.async_add_executor_job(_found_models, res, d["fps"]) if res else []
+        if not cands:
+            await async_note(hass, host, mac, answered=gave_answer(res))
         if cands:
             f = {"host": host, "models": cands, "mac": macs.get(host, "")}
             found.append(f)
