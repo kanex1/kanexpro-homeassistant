@@ -1,6 +1,6 @@
 {
  "model": "SP-HDMI2X4-8K",
- "version": "1.0.79",
+ "version": "1.0.80",
  "wire": {
   "end": "\r\n",
   "port": 8001,

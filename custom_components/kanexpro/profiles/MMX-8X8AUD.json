@@ -1,6 +1,6 @@
 {
  "model": "MMX-8X8AUD",
- "version": "1.0.97",
+ "version": "1.0.98",
  "wire": {
   "end": "!",
   "port": 8000,

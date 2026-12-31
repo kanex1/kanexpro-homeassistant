@@ -1,6 +1,6 @@
 {
  "model": "MMX-4X4VWMV",
- "version": "1.0.97",
+ "version": "1.0.98",
  "wire": {
   "end": "!",
   "port": 8000,

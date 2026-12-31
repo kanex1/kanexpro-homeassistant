@@ -1,6 +1,6 @@
 {
  "model": "MMX-4X4AUD",
- "version": "1.0.81",
+ "version": "1.0.82",
  "wire": {
   "end": "!",
   "port": 8000,

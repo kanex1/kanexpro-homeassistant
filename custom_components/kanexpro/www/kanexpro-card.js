@@ -749,6 +749,14 @@ class KanexProPanel extends HTMLElement {
 // (a person's name for it in Home Assistant, else "Source N"); "name" stays the choice the Picture from lists send.
 const kxNat = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
 const kxSort = (a, b) => kxNat.compare(a, b);
+// a redraw keeps the page's place: WebKit (every iPhone and iPad) gave the page no height for a moment and went back to the top
+function kxDraw(card, html) {
+  const h = card.offsetHeight, st = card.style, was = [st.display, st.minHeight];
+  st.display = "block"; st.minHeight = `${h}px`;
+  card.shadowRoot.innerHTML = html;
+  void card.offsetHeight;
+  [st.display, st.minHeight] = was;
+}
 const REMOTE_KEYS = {
   appletv: { label: "Apple TV", keys: { up: "up", down: "down", left: "left", right: "right", ok: "select", back: "menu", home: "home", play: "play_pause" }, back: "Menu", home: "TV" },
   roku: { label: "Roku", keys: { up: "up", down: "down", left: "left", right: "right", ok: "select", back: "back", home: "home", play: "play" }, back: "Back", home: "Home" },
@@ -1021,6 +1029,7 @@ class KanexProRoute extends HTMLElement {
   _watching(s) { return this._site.video.filter((d) => d.box === s.box && !this._dec(d).off && this._dec(d).cur === s.name).length; }
 
   connectedCallback() {
+    this._walk = kxWalk();
     // a camera picture is a still: drawn again every 10 s while the page is open
     this._tick = setInterval(() => { if (this._cams) { this._redraw(true); } }, 10000);
     // an encoder's own picture: a new frame about every 2 s while the page is in view, one at a time
@@ -1031,7 +1040,8 @@ class KanexProRoute extends HTMLElement {
   disconnectedCallback() { clearInterval(this._tick); clearInterval(this._live); clearInterval(this._bigLive); }
   _liveTick() {
     if (!this.shadowRoot || (typeof document !== "undefined" && document.hidden)) return;
-    this._render();   // covered or not any more (kxWalk); else there is nothing new to draw
+    const walk = kxWalk();   // covered or not any more: drawn at once, also while a name is typed
+    if (walk !== this._walk) { this._walk = walk; this._render(); } else this._redraw();
     if (this._htab === "network" && this._patLoad) this._patLoad();
     this._frames();
   }
@@ -1195,7 +1205,7 @@ class KanexProRoute extends HTMLElement {
     o += `</div>`;
     const keep = this.shadowRoot.querySelector(".sheet .in");
     const top = keep ? keep.scrollTop : 0;
-    this.shadowRoot.innerHTML = o;
+    kxDraw(this, o);
     if (this._wireImgs) this._wireImgs();
     const nin = this.shadowRoot.querySelector(".sheet .in");
     if (nin && top) nin.scrollTop = top;
@@ -1512,7 +1522,7 @@ class KanexProRouting extends KanexProRoute {
     o += `</div>`;
     const name = this.shadowRoot.querySelector("#pname");
     const typed = name ? name.value : "";
-    this.shadowRoot.innerHTML = o;
+    kxDraw(this, o);
     if (this._wireImgs) this._wireImgs();
     const n2 = this.shadowRoot.querySelector("#pname");
     if (n2) { n2.value = typed; if (this._saving === 1) { this._saving = 2; n2.focus(); } }
@@ -2157,7 +2167,7 @@ class KanexProHome extends KanexProRouting {
     const typed = name ? name.value : "";
     const keep = this.shadowRoot.querySelector(".sheet .in");
     const top = keep ? keep.scrollTop : 0;
-    this.shadowRoot.innerHTML = o;
+    kxDraw(this, o);
     this._after(tab, cx);
     if (this._wireImgs) this._wireImgs();
     if (tab === "network") this._patEmbed();
